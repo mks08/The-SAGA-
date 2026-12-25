@@ -3,6 +3,7 @@ import { isPlatformBrowser } from '@angular/common';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { PROPERTY, mapLinks } from '../../config/property.config';
 import { NEARBY_DISTANCES } from '../../config/location.config';
+import { PREVIEW } from '../../preview';
 import { AnalyticsService } from '../../core/services/analytics.service';
 
 /**
@@ -12,6 +13,7 @@ import { AnalyticsService } from '../../core/services/analytics.service';
 @Component({
   selector: 'app-place-map',
   templateUrl: './place-map.component.html',
+  styleUrls: ['./place-map.component.scss'],
 })
 export class PlaceMapComponent implements AfterViewInit, OnDestroy {
   @ViewChild('stage', { static: true }) stage!: ElementRef<HTMLElement>;
@@ -24,6 +26,8 @@ export class PlaceMapComponent implements AfterViewInit, OnDestroy {
   @Input() heading = '';
   @Input() lead = '';
 
+  /** Review copy only: outside pages cannot load there, so a captured map stands in for the live one. */
+  readonly preview = PREVIEW ? 'assets/images/preview-map.jpg' : '';
   property = PROPERTY;
   links = mapLinks();
   mode: 'sat' | 'map' = 'sat';

@@ -79,11 +79,23 @@ Old URLs (`/property`, `/spaces/*`, `/infrastructure`, `/growth`, `/gallery`, `/
 
 `node tools/brochure/build-brochure.js` rebuilds both PDFs and the brochure cover image (needs Playwright and `pdftoppm`; the pictures are shrunk first by `prep-images.py`, so the brochure stays under 2 MB). The brochure's four A4 portrait pages are: 1 cover (kept calm on purpose: the 3D render top right, one headline and sentence, a brass **Get directions** button that opens the location in Google Maps, five key facts and five short chips, the nearby landmarks with the sentence "The Apollo Hospital is upcoming and under construction" highlighted underneath, an address card with a map QR, and a dark strip with the leasing desk and an index of pages 2 to 4 that links to them), 2 floor plans (ground, then floors 1 to 3, each with floor area and floor height), 3 project timeline with uncut site photographs, 4 location (illustrated map, not to scale, with links) and the specification table, then the leasing desk contacts. There are no 3D views in the brochure; the separate plan set keeps them. Contacts (the one phone, which is also the WhatsApp number, leasing@shrineva.in, shrineva.in) and the map / WhatsApp QR codes (`qr-*.png`, made from the brochure coordinates and 918114080609) are inside; every one is a live link. `tools/brochure/site-plan.png` is a screenshot of the site-plan drawing on `/floor-plans` (re-capture it if that drawing changes). The facts in the script mirror `src/app/config`; change both together.
 
-**Brochure and plan-set downloads are handed out through the enquiry form** (name, mobile number and email), so the PDFs are not in the sitemap, `llms.txt` or the structured data, and `.htaccess` sends `X-Robots-Tag: noindex, noarchive` for every `.pdf` (delete that block to let search engines index them).
+**The brochure and the floor plans download without a form** (25 Dec 2026). `assets/shrineva-floor-plans.pdf` has three A3 pages: the Google location, the ground level, floors 1 to 3; the two single sheets are beside it. `.htaccess` keeps the PDF files out of search results; the pages carry the same facts. The December files are made by `tools/plans/` and `tools/brochure-2026-12/`.
 
 ## Project timeline and site photographs
 
 `PROJECT_STATUS` in `content.config.ts` drives the section on the home page (stages, real photographs, the "want changes to your floor?" note), the stage list on `/leasing` and `/walkthrough`, the FAQ answer "When will the SHRINEVA building be complete…", the structured data (`Place` properties and `dateModified`), `llms.txt` / `llms-full.txt` and brochure page 3. **To update it:** change a stage's `state` (`done`, `active`, `next`, `target`), `updated`, `updatedISO` and, when there are new photographs, `photosTaken` and the `SITE_PHOTOS` list; then rebuild the brochure (`node tools/brochure/build-brochure.js`), run `npm run build`, upload, and run `npm run indexnow`. `updatedISO` is also the sitemap `lastmod`, so keep it honest.
+
+## See your business on the floor
+
+`config/fit.config.ts` holds the seven tabs (bank, clinic or lab, coaching, office, showroom, café, empty floor). `explorer3d/fitouts.ts` holds the furniture of each layout in feet; the live 3D (`explorer3d/furnish.ts`) and the rendered pictures in `assets/images/fit/` are both made from it (`tools/fit/`). Change a layout there, render the pictures again, and update the counts in `fit.config.ts`.
+
+## Review copy
+
+`npx ng build --configuration preview` builds `dist/preview`, a copy that runs inside another page: the address stays in memory and a captured map stands in for the live one. The real build is not affected (`src/app/preview.ts`).
+
+## Files that live only on the web server
+
+`assets/video/shrineva-walkthrough.mp4` (the film), `api/config.php` and the saved enquiries. An upload must add and replace files, never empty the folder first.
 
 ## SEO and AI discoverability
 
@@ -97,11 +109,11 @@ Old URLs (`/property`, `/spaces/*`, `/infrastructure`, `/growth`, `/gallery`, `/
 - Facts only. No rent, price, deposit or other charge is quoted anywhere, and no footfall figure is published ("footfall potential" is the only wording). Approvals are limited to the owner's own statements, "VDA approved" and "Vastu compliant" (see the VDA badge note below). The completion month (March 2027) is shown only as a target, always with "subject to approvals"; the word is "project completion", never "handover" (tenants may ask for changes and the works then continue). There is no fit-out stage and no stage has its own date. The Apollo Hospital is always "upcoming / under construction". Use of any floor is "subject to floor suitability and applicable statutory approvals".
 - Areas are about 3,500 sq ft gross and about 3,100 sq ft carpet per upper floor, approximate and subject to final measurement.
 - Renders are labelled indicative. Photographs are labelled as construction progress. The renders themselves are not edited. No time-of-day labels anywhere (one hero image, no toggle).
-- The road is "a 24 m (80 ft) wide north-facing road"; "Stadium Road" is not used (the build fails on it). The lift is a 10-passenger lift; no operating hours are shown.
+- The road is "a 24 m (80 ft) wide north-facing road"; "Stadium Road" is not used (the build fails on it). The lift is an 8-passenger lift (architect's plan, December brochure and Google listing).
 - The space finder (a planning aid) is retired from the site and kept in `parked/space-finder/` for reference; nothing on the site refers to it.
 - The studio / residential plan is not mentioned anywhere (there is no switch for it: the old proposed-residential form was removed, and the build fails if "studio", "2 BHK" or "serviced stay" appear).
 - Floors are described as "Open-plan commercial floor plates with flexible tenant layouts". Never "column-free" (the build fails on it).
-- **VDA badge:** shown on the owner's instruction (20 Nov 2026) as the short label "VDA approved" only (`approvals.vda` in `property.config.ts`; set `show: false` to remove it). Its scope (plan sanction, number, date) is still to be confirmed with the owner; no wider approval wording is allowed.
+- **VDA badge:** off since 25 Dec 2026 (`approvals.vda.show: false` in `property.config.ts`), because its scope was never confirmed. Set it to `true` to show "VDA approved" again; no wider approval wording is allowed.
 
 ## Add a page
 
@@ -120,7 +132,7 @@ npm run build
 
 ## Where enquiries go
 
-**One form, everywhere.** Every enquiry form on the site asks for the same four things: **name, mobile number and email (all required) and a query** (the placeholder shows an example question; the query is optional on "Schedule a visit" and "Brochure", required on "Ask a question"). It is one component (`lead-form`) with three paths: **Schedule a visit**, **Brochure** (the PDF downloads straight away) and **Ask a question**. The home page, the contact, leasing and business pages and the pop-up (the header and the phone bar open it; on `/hi` it is in Hindi) all use it, and ChaiX's "Send my question to the team" has the same four fields.
+**One form, everywhere.** Name and mobile number are required; the business, the space needed, a question and the email are optional. It is one component (`components/lead-form`), used in the dialog, the contact section and the inner pages.
 
 ```
 visitor's browser ──► /api/lead.php (this site's hosting)

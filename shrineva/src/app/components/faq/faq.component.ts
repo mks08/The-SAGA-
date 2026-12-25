@@ -8,12 +8,12 @@ import { openChaix } from '../../core/ui-events';
  * Visible FAQ block. The same items are written into the FAQPage JSON-LD (core/seo/schema.ts), the static HTML (scripts/build-seo.js)
  * and llms.txt, so what visitors read is exactly what search and AI engines are given.
  *
- * On wide screens the heading stays in view in its own column beside the questions, with a shortcut to ChaiX and the phone number.
- * On phones and tablets the layout stacks and the shortcut is left out (the action bar and the ChaiX button are always on screen there).
+ * An accordion: the first question is open, every answer is in the page's HTML.
  */
 @Component({
   selector: 'app-faq',
   templateUrl: './faq.component.html',
+  styleUrls: ['./faq.component.scss'],
 })
 export class FaqComponent {
   @Input() items: Faq[] = [];

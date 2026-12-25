@@ -1,24 +1,26 @@
 <!--
-  ChaiX, the SHRINEVA leasing assistant. The dock is on every page and every screen size: a round avatar with a green "online" dot, and
-  beside it a speech bubble that says "How can I help you?" as the page loads, then "My name is ChaiX · Online" a few seconds later,
-  then leaves only the avatar. Phones: the dock sits above the Call / WhatsApp / Visit bar.
+  ChaiX, the SHRINEVA leasing assistant. The button is on every page and every screen size and says what it is: "Ask ChaiX".
+  A moment after the page loads it gives a small sideways nudge, then a card slides open above it with one real question at a time
+  ("How big is one floor?"). A tap on the question opens the chat with the answer already there. Phones: above the Call / WhatsApp / Visit bar.
 -->
-<div *ngIf="!open" class="chaix-dock" [class.is-away]="away" [class.has-bubble]="bubble !== 'none'" [class.hi-copy]="hindiUi" [attr.lang]="hindiUi ? 'hi' : null">
-  <div *ngIf="bubble !== 'none'" class="chaix-bubble" [class.is-name]="bubble === 'name'" role="group" [attr.aria-label]="ui.promptAria"
-       (pointerenter)="holdBubble()" (pointerleave)="releaseBubble()" (focusin)="holdBubble()" (focusout)="releaseBubble()">
-    <button type="button" class="chaix-bubble-main" (click)="openFromBubble()">
-      <span class="b-line">{{ bubble === 'help' ? ui.promptHelp : ui.promptName }}</span>
-      <span *ngIf="bubble === 'name'" class="b-sub"><i class="b-dot" aria-hidden="true"></i>{{ ui.online }}</span>
+<div *ngIf="!open" class="chaix-dock" [class.is-away]="away" [class.is-open]="pop" [class.is-nudge]="nudge" [class.hi-copy]="hindiUi" [attr.lang]="hindiUi ? 'hi' : null">
+  <div *ngIf="pop" class="chaix-pop" [class.is-out]="popOut" role="group" [attr.aria-label]="ui.promptAria"
+       (pointerenter)="holdPop()" (pointerleave)="releasePop()" (focusin)="holdPop()" (focusout)="releasePop()">
+    <button type="button" class="chaix-pop-main" (click)="askTeaser()">
+      <span class="p-lead">{{ ui.promptLead }}</span>
+      <span class="p-line"><span *ngFor="let l of [line]; trackBy: trackLine" class="p-q">{{ l }}</span></span>
+      <span class="p-go" aria-hidden="true">{{ ui.promptGo }} <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
     </button>
-    <button type="button" class="chaix-bubble-x" (click)="dismissBubble()" [attr.aria-label]="ui.promptDismiss">
+    <button type="button" class="chaix-pop-x" (click)="dismissPop()" [attr.aria-label]="ui.promptDismiss">
       <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
     </button>
   </div>
 
   <button type="button" class="chaix-launcher" (click)="openFrom({ source: 'launcher' })" (pointerenter)="warm()" (focus)="warm()"
           aria-haspopup="dialog" [attr.aria-label]="ui.launcherAria" id="chaix-launcher">
-    <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H11l-4.2 3.6a.5.5 0 0 1-.8-.4V16H6.5A2.5 2.5 0 0 1 4 13.5z"/><path d="M12 6.6l.9 2 2 .9-2 .9-.9 2-.9-2-2-.9 2-.9z" fill="currentColor" stroke="none"/></svg>
-    <i class="chaix-online" aria-hidden="true"></i>
+    <span class="chaix-face" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H11l-4.2 3.6a.5.5 0 0 1-.8-.4V16H6.5A2.5 2.5 0 0 1 4 13.5z"/><path d="M12 6.6l.9 2 2 .9-2 .9-.9 2-.9-2-2-.9 2-.9z" fill="currentColor" stroke="none"/></svg>
+    </span>
     <span class="chaix-launcher-label" aria-hidden="true">{{ ui.launcher }}</span>
   </button>
 </div>
@@ -106,7 +108,7 @@
           <p class="field-error" *ngIf="invalid('phone')" id="chaix-phone-err">{{ lt.errPhone }}</p>
         </div>
         <div>
-          <label class="field-label" for="chaix-email">{{ lt.email }} *</label>
+          <label class="field-label" for="chaix-email">{{ lt.email }}</label>
           <input id="chaix-email" type="email" inputmode="email" class="field-input" [class.is-invalid]="invalid('email')" formControlName="email"
                  autocomplete="email" autocapitalize="off" spellcheck="false" [attr.placeholder]="lt.emailPh" enterkeyhint="next"
                  [attr.aria-invalid]="invalid('email')" [attr.aria-describedby]="invalid('email') ? 'chaix-email-err' : null">

@@ -16,7 +16,7 @@ const EMAIL = PROPERTY.contact.publicEmail;
 /** Answer-first block at the top of the home page body (visible, and repeated in the static HTML and llms.txt). 40–60 words. */
 export const HOME_ANSWER: Faq = {
   q: 'Where can I lease commercial space in Bada Lalpur, Varanasi?',
-  a: `SHRINEVA is a commercial building on a 24 m wide north-facing road in Bada Lalpur, Varanasi, opposite the upcoming Apollo Hospital and about 100 metres from NIFT Varanasi. Three open floors of ${MARKETING_AREA.gross} gross can be leased whole or in part, with a 10-passenger lift, parking for 12+ cars and about 50 ft of frontage.`,
+  a: `SHRINEVA is a commercial building on a 24 m wide north-facing road in Bada Lalpur, Varanasi, opposite the upcoming Apollo Hospital and about 100 metres from NIFT Varanasi. Three open floors of ${MARKETING_AREA.gross} gross can be leased whole or in part, with an 8-passenger lift, parking for 12+ cars and about 50 ft of frontage.`,
 };
 
 /** The five tenant questions asked most often, plus the two transparency answers. */
@@ -31,7 +31,7 @@ export const CORE_FAQ: Faq[] = [
   },
   {
     q: 'How much car parking and lift capacity does SHRINEVA provide?',
-    a: 'SHRINEVA offers parking for 12+ cars at ground level and one 10-passenger lift serving every floor. Each level has a dedicated fire exit, and the layout is Vastu-compliant. Exact parking and floor arrangements for a tenant are confirmed during the site visit and leasing discussion.',
+    a: 'SHRINEVA offers parking for 12+ cars at ground level and one 8-passenger lift serving every floor. Each level has a dedicated fire exit, and the layout is Vastu-compliant. Exact parking and floor arrangements for a tenant are confirmed during the site visit and leasing discussion.',
   },
   {
     q: 'Which businesses can lease space at SHRINEVA?',
@@ -42,6 +42,12 @@ export const CORE_FAQ: Faq[] = [
     a: `Call or WhatsApp ${p1}, email ${EMAIL}, or fill in the enquiry form on this page to request a site visit. Tell the leasing team which floor or business use you have in mind: they reply with the floor options, the plans and a visit time that suits you.`,
   },
 ];
+
+/** Terms: what decides them, and who gives them. No figure is published. */
+export const TERMS_FAQ: Faq = {
+  q: 'What is the rent at SHRINEVA, and how long is the lease?',
+  a: `The rent depends on the floor and the area you take, and the leasing team gives it to you directly on ${p1}. Long leases are welcome, for a whole floor, part of a floor or several floors. The deposit, lock-in period, yearly increase and fit-out time are agreed with you and written into the lease.`,
+};
 
 export const STATUS_FAQ: Faq[] = [
   {
@@ -59,7 +65,7 @@ export function faqForPath(path: string, extra: Faq[] = []): Faq[] {
   switch (path) {
     case '':
     case 'leasing':
-      return [...CORE_FAQ, STATUS_FAQ[0]];
+      return [TERMS_FAQ, ...CORE_FAQ, STATUS_FAQ[0]];
     case 'location-contact':
       return [...CORE_FAQ, ...STATUS_FAQ];
     case 'hi':

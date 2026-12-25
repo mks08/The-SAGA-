@@ -1,0 +1,45 @@
+<section id="explorer" data-rail="Your floor" class="fx" aria-labelledby="explorer-title">
+  <div class="container-srineva">
+    <header class="fx-head">
+      <h2 id="explorer-title" class="font-display text-display-lg text-ink">See your business on the floor</h2>
+      <p>One floor of about 3,500 sq ft, laid out for six kinds of business. Choose yours, step inside, or turn it in 3D.</p>
+    </header>
+
+    <div class="fx-tabs" role="tablist" aria-label="Kind of business">
+      <button *ngFor="let u of uses; let i = index" type="button" role="tab" [id]="'fx-tab-' + u.id" [attr.aria-selected]="i === sel" aria-controls="fx-panel"
+              [attr.tabindex]="i === sel ? 0 : -1" (click)="pick(i)" (keydown)="key($event)">{{ u.tab }}</button>
+    </div>
+
+    <div class="fx-grid" id="fx-panel" role="tabpanel" [attr.aria-labelledby]="'fx-tab-' + use.id">
+      <div class="fx-stage" [class.is-inside]="view === 'eye'" [class.is-3d]="view === '3d'" [class.is-ready]="ready3d">
+        <!-- Only the chosen picture is in the page, so only it is loaded -->
+        <img *ngFor="let p of [picture]; trackBy: trackSrc" class="fx-img" [src]="p.sm" [attr.srcset]="p.sm + ' 800w, ' + p.src + ' ' + p.w + 'w'" sizes="(min-width: 1024px) 62vw, 100vw"
+             [attr.width]="p.w" [attr.height]="p.h" loading="lazy" decoding="async" [alt]="p.alt">
+        <div class="fx-live" tabindex="0" role="group" aria-roledescription="3D model" [attr.aria-label]="use.title + ' in 3D. Arrow keys turn it, plus and minus zoom.'" [attr.aria-hidden]="view !== '3d'"></div>
+        <p *ngIf="view === '3d' && !ready3d" class="fx-note" role="status">Opening the 3D floor</p>
+        <p *ngIf="view === '3d' && ready3d && hint" class="fx-note" aria-hidden="true">Drag to turn, pinch to zoom</p>
+        <p *ngIf="view !== '3d'" class="fx-cap">Example layout</p>
+        <div *ngIf="view === '3d' && ready3d" class="fx-zoom" role="group" aria-label="Zoom">
+          <button type="button" aria-label="Zoom in" (click)="zoom(0.8)">+</button>
+          <button type="button" aria-label="Zoom out" (click)="zoom(1.25)">−</button>
+        </div>
+        <div class="fx-views" role="group" aria-label="How to look at it">
+          <button type="button" [attr.aria-pressed]="view === 'cut'" (click)="look('cut')">From above</button>
+          <button type="button" [attr.aria-pressed]="view === 'eye'" (click)="look('eye')">Inside</button>
+          <button *ngIf="can3d" type="button" [attr.aria-pressed]="view === '3d'" (click)="look('3d')" (pointerenter)="warm()">Turn in 3D</button>
+        </div>
+      </div>
+
+      <div class="fx-info">
+        <h3 class="font-display">{{ use.title }}</h3>
+        <p class="fx-line">{{ use.line }}</p>
+        <ul><li *ngFor="let p of use.points">{{ p }}</li></ul>
+        <div class="fx-cta">
+          <button type="button" class="btn-primary" (click)="ask()" aria-haspopup="dialog">Ask about this floor</button>
+          <a class="btn-outline" [href]="plansPdf" download="SHRINEVA-floor-plans.pdf" data-track-source="fit">Floor plan PDF <span aria-hidden="true">↓</span></a>
+        </div>
+        <a *ngIf="links && use.page" class="fx-more" [routerLink]="use.page">More for {{ use.tab.toLowerCase() === 'café' ? 'cafés and showrooms' : moreLabel }} <span aria-hidden="true">→</span></a>
+      </div>
+    </div>
+  </div>
+</section>

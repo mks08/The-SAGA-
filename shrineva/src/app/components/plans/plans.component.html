@@ -49,11 +49,6 @@
             <img [src]="view.item.src" [alt]="view.item.alt" [attr.width]="view.item.width" [attr.height]="view.item.height" loading="eager" decoding="async" draggable="false"
                  class="plan-img mx-auto block h-auto select-none" [style.width.%]="is2d ? (zoom === 1 ? null : zoom * 100) : 100" [ngClass]="is2d && zoom === 1 ? 'max-h-[78vh] w-auto max-w-full' : 'w-full'">
           </div>
-          <!-- Overlays on the drawing -->
-          <div class="pointer-events-none absolute right-5 top-4 md:right-7" aria-hidden="true">
-            <svg viewBox="0 0 44 56" width="38" height="48" class="drop-shadow-sm"><circle cx="22" cy="34" r="19" fill="#fff" stroke="#1b1714" stroke-width="1.5"/><path d="M22 19l7 23-7-5-7 5z" fill="#1b1714"/><text x="22" y="12" text-anchor="middle" font-family="DM Sans, sans-serif" font-size="12" font-weight="700" fill="#1b1714">N</text></svg>
-          </div>
-          <p class="pointer-events-none absolute bottom-4 left-5 rounded-full bg-white/90 px-2.5 py-1 font-mono text-[0.7rem] uppercase tracking-[0.12em] text-ink/70 backdrop-blur md:bottom-6 md:left-7">{{ is2d ? 'Dimensions as marked · not to scale' : 'Illustrative 3D cutaway' }}</p>
         </div>
 
         <!-- Legend -->
@@ -65,7 +60,6 @@
           <li *ngIf="level.id === 'typical'" class="flex items-center gap-2"><span class="size-3 rounded-sm bg-[#e6cf9a]" aria-hidden="true"></span>Recess, not in floor area</li>
           <li *ngIf="level.id === 'ground'" class="flex items-center gap-2"><span class="size-3 rounded-sm bg-[#dccfae]" aria-hidden="true"></span>Setback, open</li>
           <li *ngIf="level.id === 'ground'" class="flex items-center gap-2"><span class="h-0.5 w-4 bg-[#2a6f68]" aria-hidden="true"></span>Entry route</li>
-          <li class="flex items-center gap-2"><span class="font-mono text-[0.7rem] font-bold text-ink">N ↑</span>North, road side at the top</li>
         </ul>
         <p class="border-t border-ink/10 px-4 py-2.5 text-[0.76rem] leading-snug text-ink/70 md:px-5">{{ view.item.caption }}</p>
       </div>
@@ -99,20 +93,20 @@
           </table>
         </div>
 
-        <div appReveal [style.--i]="4" class="rounded-3xl border border-ink/10 bg-white p-5 md:p-6">
-          <p class="font-display text-[1.25rem] text-ink">Take the plans with you</p>
-          <p class="mt-1 text-[0.88rem] text-ink/70">The plan set and the full brochure with the specification and contacts, as PDFs. Enter your name, mobile number and email and they download straight away.</p>
-          <div class="mt-4 flex flex-col gap-3 sm:flex-row">
-            <button type="button" class="btn-primary justify-center" (click)="getPdf()" aria-haspopup="dialog">Plans and brochure (PDF) <span aria-hidden="true">↓</span></button>
+        <div appReveal [style.--i]="4" class="rounded-3xl bg-white p-5 md:p-6">
+          <p class="font-display text-[1.45rem] text-ink">Download the plans</p>
+          <p class="mt-1 text-[0.96rem] leading-relaxed text-ink/75">One PDF with the Google location, the ground level and floors 1 to 3, sized for A3 printing.</p>
+          <div class="mt-4 grid gap-2.5">
+            <a class="btn-primary justify-center" [href]="pdf.href" download="SHRINEVA-floor-plans.pdf" data-track-source="floor_plans" (click)="pdfClick('all')">All plans, {{ pdf.pages }} pages <span aria-hidden="true">↓</span></a>
+            <a class="btn-outline justify-center" [href]="(level.id === 'ground' ? pdf.ground : pdf.typical)" download data-track-source="floor_plans" (click)="pdfClick(level.id)">Only {{ level.id === 'ground' ? 'the ground level' : 'floors 1 to 3' }} <span aria-hidden="true">↓</span></a>
           </div>
         </div>
 
-        <button type="button" class="btn-outline self-start" (click)="openPopup()" aria-haspopup="dialog">Schedule a visit</button>
+        <button type="button" class="btn-outline self-start" (click)="openPopup()" aria-haspopup="dialog">Book a site visit</button>
       </div>
     </div>
 
-    <p class="mt-6 max-w-4xl text-[0.76rem] leading-relaxed text-ink/70">Areas are approximate and subject to final measurement. Plans and 3D views are indicative, may change, and are not for construction. The floors are offered as open shells; layout, ceiling height and floor condition are agreed with each tenant.</p>
   </div>
 </section>
 
-<app-lightbox [items]="gallery" [index]="lightboxIndex" [disclaimer]="'Indicative plan, subject to change. Areas are approximate.'" (indexChange)="lightboxIndex = $event" (closed)="lightboxIndex = null"></app-lightbox>
+<app-lightbox [items]="gallery" [index]="lightboxIndex" (indexChange)="lightboxIndex = $event" (closed)="lightboxIndex = null"></app-lightbox>

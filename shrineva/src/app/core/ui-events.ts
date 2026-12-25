@@ -1,12 +1,13 @@
 /**
  * Small window events that let any button open the shared dialogs without importing them.
  *
- *  - openLeadPath(): the three enquiry paths (schedule a visit, download the brochure, ask a question). The event keeps its
+ *  - openLeadPath(): the enquiry form (a visit or a question). The brochure is not behind a form: that path downloads the PDF at once.
+ *    The event keeps its
  *    original name, 'open-booking-popup', so older call sites that dispatch it with no detail still open the visit path.
  *  - openChaix(): the ChaiX assistant, optionally with a first question or the floor the visitor is looking at.
  *  - openLightbox(): the full-screen image viewer, for any picture that can be pressed to enlarge it.
  */
-import type { MediaItem } from '../config/media.config';
+import { BROCHURE, MediaItem, PLANS_PDF } from '../config/media.config';
 
 export type LeadPath = 'visit' | 'brochure' | 'query';
 
@@ -41,8 +42,22 @@ export const OPEN_LEAD_EVENT = 'open-booking-popup';
 export const OPEN_CHAIX_EVENT = 'open-chaix';
 export const OPEN_LIGHTBOX_EVENT = 'open-lightbox';
 
+/** Starts a PDF download. No form in front of it: a visitor who has the plans is a better enquiry than one who left. */
+export function downloadPdf(which: 'brochure' | 'plans', source = 'page'): void {
+  if (typeof document === 'undefined') return;
+  const a = document.createElement('a');
+  a.href = which === 'brochure' ? BROCHURE.href : PLANS_PDF.href;
+  a.download = which === 'brochure' ? 'SHRINEVA-brochure.pdf' : 'SHRINEVA-floor-plans.pdf';
+  a.rel = 'noopener';
+  a.dataset['trackSource'] = source;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+}
+
 export function openLeadPath(req: LeadPathRequest = {}): void {
   if (typeof window === 'undefined') return;
+  if (req.path === 'brochure') { downloadPdf('brochure', req.source); return; }
   window.dispatchEvent(new CustomEvent<LeadPathRequest>(OPEN_LEAD_EVENT, { detail: req }));
 }
 

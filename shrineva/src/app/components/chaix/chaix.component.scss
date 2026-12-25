@@ -10,131 +10,74 @@ $brass: #be8e3e;
 $brass-deep: #7a5614;
 $brass-soft: #e8cf96;
 
-/* ── Launcher: the dock (avatar + speech bubble), bottom right on every screen ─────────────────────────────────────── */
+/* ── Launcher: a labelled button, bottom right on every screen, and the card that slides open above it ──────────────── */
 /* Phones: above the Call / WhatsApp / Visit bar (bar = 0.6 rem + 68 px tall). md and up: above the WhatsApp button (bottom 1.5 rem, 56 px).
-   The dock itself takes no clicks, only the avatar and the bubble do, so it never blocks the page behind it. */
+   The dock itself takes no clicks, only the button and the card do, so it never blocks the page behind it. */
 .chaix-dock {
   position: fixed;
   right: 0.75rem;
   bottom: calc(5.85rem + env(safe-area-inset-bottom, 0px));
   z-index: 900;
   display: flex;
-  align-items: center;
+  flex-direction: column;
+  align-items: flex-end;
   gap: 0.7rem;
-  max-width: calc(100vw - 1.5rem);
   pointer-events: none;
   transition: opacity 0.25s ease, transform 0.25s var(--ease-smooth), visibility 0s;
   > * { pointer-events: auto; }
-  /* A phone's keyboard is up for a form field: step aside */
   &.is-away { opacity: 0; transform: translateY(10px); visibility: hidden; transition: opacity 0.25s ease, transform 0.25s var(--ease-smooth), visibility 0s linear 0.25s; > * { pointer-events: none; } }
 }
-@media (min-width: 768px) { .chaix-dock { right: 1.5rem; bottom: 5.9rem; } }
+@media (min-width: 768px) { .chaix-dock { right: 1.5rem; bottom: 6rem; } }
 
-/* The avatar: ink disc, brass ring and glyph, and the green "online" dot at its top left */
 .chaix-launcher {
   position: relative;
-  display: grid;
-  flex: none;
-  width: 54px;
-  height: 54px;
-  place-items: center;
-  border: 2px solid rgb(232 207 150 / 0.62);
-  border-radius: 50%;
-  background: radial-gradient(circle at 30% 24%, #34302a, $ink 68%);
-  color: $brass;
-  box-shadow: 0 14px 28px -12px rgb(16 14 12 / 0.8), 0 0 0 1px rgb(16 14 12 / 0.3);
-  transition: transform 0.3s var(--ease-smooth), box-shadow 0.3s var(--ease-smooth), border-color 0.25s;
-  -webkit-tap-highlight-color: transparent;
-  &:hover { transform: translateY(-2px) scale(1.05); border-color: rgb(232 207 150 / 0.98); box-shadow: 0 18px 32px -12px rgb(16 14 12 / 0.85), 0 0 0 1px rgb(16 14 12 / 0.3); }
-  &:active { transform: scale(0.95); }
-}
-@media (min-width: 768px) { .chaix-launcher { width: 58px; height: 58px; } }
-
-/* "Online": the ring is white on the dark avatar, ink on the brass avatar in the window's header. It pings three times, then rests. */
-.chaix-online {
-  position: absolute;
-  top: 1px;
-  left: 1px;
-  width: 13px;
-  height: 13px;
-  border-radius: 50%;
-  background: #22c55e;
-  box-shadow: 0 0 0 2px #fff;
-  &::after { content: ''; position: absolute; inset: 0; border-radius: 50%; background: #22c55e; animation: chaixPing 2.4s ease-out 1.2s 3 both; }
-  &.is-head { top: -2px; left: -2px; width: 11px; height: 11px; box-shadow: 0 0 0 2px $ink; &::after { animation: none; } }
-}
-
-/* "Ask ChaiX" slides out beside the avatar on hover or keyboard focus (mouse devices; not while the bubble is showing) */
-.chaix-launcher-label {
-  position: absolute;
-  top: 50%;
-  right: calc(100% + 0.65rem);
-  padding: 0.5rem 0.95rem;
+  display: inline-flex;
+  min-height: 54px;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 5px 1.15rem 5px 5px;
   border-radius: 999px;
-  background: $ink;
-  color: $paper;
-  font-size: 0.84rem;
-  font-weight: 700;
-  letter-spacing: 0.01em;
-  white-space: nowrap;
-  opacity: 0;
-  pointer-events: none;
-  transform: translate(8px, -50%);
-  transition: opacity 0.25s ease, transform 0.25s var(--ease-smooth);
+  background: linear-gradient(135deg, #f0d79c, #cf9f45 70%, #b98632);
+  color: $ink;
+  box-shadow: 0 0 0 3px #fff, 0 14px 30px -10px rgb(16 14 12 / 0.55);
+  transition: transform 0.3s var(--ease-smooth), box-shadow 0.3s var(--ease-smooth);
+  -webkit-tap-highlight-color: transparent;
+  &:hover { transform: translateY(-2px); box-shadow: 0 0 0 3px #fff, 0 20px 34px -12px rgb(16 14 12 / 0.65); }
+  &:active { transform: scale(0.97); }
 }
-@media (hover: hover) {
-  .chaix-dock:not(.has-bubble) .chaix-launcher:hover .chaix-launcher-label,
-  .chaix-dock:not(.has-bubble) .chaix-launcher:focus-visible .chaix-launcher-label { opacity: 1; transform: translate(0, -50%); }
-}
+.chaix-face { display: grid; width: 44px; height: 44px; flex: none; place-items: center; border-radius: 50%; background: $ink; color: $brass-soft; }
+.chaix-launcher-label { font-size: 0.98rem; font-weight: 800; white-space: nowrap; }
 
-/* The speech bubble: brass, like the "Visit" button, with a tail that points at the avatar */
-.chaix-bubble {
+/* Step 1: the button slides out a little and settles, and the glyph tips with it, so the eye catches the movement */
+.is-nudge .chaix-launcher { animation: chaixNudge 0.85s cubic-bezier(0.3, 0.9, 0.3, 1) both; }
+.is-nudge .chaix-face svg { animation: chaixTip 0.85s ease-in-out both; }
+
+/* Step 2: the card grows out of the button */
+.chaix-pop {
   position: relative;
   display: flex;
-  align-items: stretch;
-  max-width: min(17.5rem, calc(100vw - 6.6rem));
-  border-radius: 1.1rem;
-  background: linear-gradient(135deg, #efd8a3, #c69a47);
-  color: $ink;
-  box-shadow: 0 16px 30px -14px rgb(16 14 12 / 0.7);
-  animation: chaixBubbleIn 0.5s var(--ease-smooth) both;
-  &::after { content: ''; position: absolute; top: 50%; right: -5px; width: 12px; height: 12px; margin-top: -6px; border-radius: 2px; background: #c69a47; transform: rotate(45deg); }
+  width: min(19rem, calc(100vw - 1.5rem));
+  border-radius: 1.25rem 1.25rem 0.4rem 1.25rem;
+  background: $ink;
+  color: $paper;
+  box-shadow: 0 22px 44px -18px rgb(16 14 12 / 0.75);
+  transform-origin: 82% 100%;
+  animation: chaixPop 0.42s cubic-bezier(0.2, 1.1, 0.3, 1) both;
+  &.is-out { animation: chaixPopOut 0.26s ease-in both; }
 }
-.chaix-bubble-main {
-  display: flex;
-  min-height: 46px;
-  flex-direction: column;
-  align-items: flex-start;
-  justify-content: center;
-  gap: 2px;
-  padding: 0.55rem 0.35rem 0.55rem 1rem;
-  border-radius: 1.1rem 0 0 1.1rem;
-  color: inherit;
-  text-align: left;
-  -webkit-tap-highlight-color: transparent;
-  .b-line { font-size: 0.94rem; font-weight: 800; line-height: 1.25; letter-spacing: 0.005em; }
-  .b-sub { display: inline-flex; align-items: center; gap: 0.4rem; font-size: 0.78rem; font-weight: 700; line-height: 1.2; color: rgb(27 23 20 / 0.78); }
-  .b-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: #16a34a; box-shadow: 0 0 0 2px rgb(255 255 255 / 0.75); }
-}
-.chaix-bubble-x {
-  display: grid;
-  flex: none;
-  width: 38px;
-  place-items: center;
-  border-radius: 0 1.1rem 1.1rem 0;
-  color: rgb(27 23 20 / 0.62);
-  transition: color 0.2s, background-color 0.2s;
-  -webkit-tap-highlight-color: transparent;
-  &:hover { color: $ink; background: rgb(27 23 20 / 0.09); }
-}
-.chaix-dock.hi-copy .chaix-bubble-main .b-line { line-height: 1.5; }
-.chaix-dock.hi-copy .chaix-launcher-label { line-height: 1.5; }
+.chaix-pop-main { display: grid; min-width: 0; flex: 1; gap: 0.3rem; padding: 0.95rem 0.2rem 0.95rem 1.1rem; text-align: left; -webkit-tap-highlight-color: transparent; }
+.p-lead { font-size: 0.8rem; color: rgb(246 239 224 / 0.72); }
+.p-line { display: block; min-height: 2.9rem; overflow: hidden; }
+.p-q { display: block; font-size: 1.1rem; font-weight: 700; line-height: 1.32; text-wrap: balance; animation: chaixLine 0.45s var(--ease-smooth) both; }
+.p-go { display: inline-flex; align-items: center; gap: 0.35rem; font-size: 0.86rem; font-weight: 700; color: $brass-soft; svg { transition: transform 0.25s var(--ease-smooth); } }
+.chaix-pop-main:hover .p-go svg { transform: translateX(4px); }
+.chaix-pop-x { display: grid; flex: none; width: 44px; height: 44px; place-items: center; border-radius: 50%; color: rgb(246 239 224 / 0.7); -webkit-tap-highlight-color: transparent; &:hover { color: #fff; } }
+.chaix-dock.hi-copy .p-q { line-height: 1.5; }
 
-/* Short landscape phones: keep the avatar, drop the bubble (it would cover a third of the screen) */
+/* Short landscape phones: keep the button, drop the card (it would cover a third of the screen) */
 @media (max-height: 480px) {
-  .chaix-bubble { display: none; }
+  .chaix-pop { display: none; }
   .chaix-dock { bottom: calc(5.2rem + env(safe-area-inset-bottom, 0px)); }
-  .chaix-launcher { width: 46px; height: 46px; }
 }
 
 /* ── Panel ──────────────────────────────────────────────────────────────────────────────────────────────────────── */
@@ -181,6 +124,7 @@ $brass-soft: #e8cf96;
 }
 
 /* Header */
+.chaix-online { position: absolute; top: -2px; left: -2px; width: 11px; height: 11px; border-radius: 50%; background: #22c55e; box-shadow: 0 0 0 2px $ink; }
 .chaix-head {
   display: flex;
   flex: none;
@@ -202,7 +146,7 @@ $brass-soft: #e8cf96;
   color: $ink;
 }
 .chaix-title { font-family: var(--font-display, 'Instrument Serif', serif); font-size: 1.3rem; line-height: 1.1; }
-.chaix-sub { margin-top: 2px; font-family: var(--font-mono, 'DM Mono', monospace); font-size: 0.58rem; letter-spacing: 0.14em; text-transform: uppercase; color: $brass-soft; }
+.chaix-sub { margin-top: 2px; font-size: 0.8rem; color: $brass-soft; }
 .chaix-lang {
   flex: none;
   min-height: 36px;
@@ -226,8 +170,8 @@ $brass-soft: #e8cf96;
   transition: background-color 0.2s;
   &:hover { background: rgb(246 239 224 / 0.12); }
 }
-.chaix-head :focus-visible, .chaix-launcher:focus-visible, .chaix-bubble :focus-visible { outline: 2px solid $brass; outline-offset: 2px; }
-.chaix-bubble :focus-visible { outline-color: $ink; outline-offset: -3px; }
+.chaix-head :focus-visible, .chaix-launcher:focus-visible, .chaix-pop :focus-visible { outline: 2px solid $brass; outline-offset: 2px; }
+.chaix-launcher:focus-visible { outline-color: $ink; outline-offset: 4px; }
 
 /* Messages */
 .chaix-log {
@@ -274,12 +218,9 @@ $brass-soft: #e8cf96;
   margin-top: 0.55rem;
   padding-bottom: 0.28rem;
   border-bottom: 1px solid rgb(122 86 20 / 0.24);
-  font-family: var(--font-mono, 'DM Mono', monospace);
-  font-size: 0.72rem;
-  font-weight: 500;
-  letter-spacing: 0.1em;
+  font-size: 0.88rem;
+  font-weight: 700;
   line-height: 1.3;
-  text-transform: uppercase;
   color: $brass-deep;
   &:first-child { margin-top: 0; }
 }
@@ -358,7 +299,7 @@ $brass-soft: #e8cf96;
 
 /* The pinned "Most asked" questions: two rows that scroll sideways, always above the message box */
 .pinned { margin: 0 -0.8rem 0.5rem; }
-.pinned-label { padding: 0 0.8rem 0.3rem; font-family: var(--font-mono, 'DM Mono', monospace); font-size: 0.6rem; letter-spacing: 0.14em; text-transform: uppercase; color: $brass-deep; }
+.pinned-label { padding: 0 0.8rem 0.3rem; font-size: 0.82rem; font-weight: 650; color: $brass-deep; }
 .hi-copy .pinned-label { font-family: inherit; font-size: 0.78rem; font-weight: 700; letter-spacing: 0; text-transform: none; }
 .pinned-row {
   display: grid;
@@ -465,13 +406,15 @@ $brass-soft: #e8cf96;
 @keyframes chaixFade { from { opacity: 0; } to { opacity: 1; } }
 @keyframes chaixMsg { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 @keyframes chaixDot { 0%, 80%, 100% { transform: translateY(0); opacity: 0.35; } 40% { transform: translateY(-4px); opacity: 1; } }
-@keyframes chaixBubbleIn { from { opacity: 0; transform: translateX(16px) scale(0.9); } to { opacity: 1; transform: none; } }
-@keyframes chaixPing { 0% { transform: scale(1); opacity: 0.6; } 75%, 100% { transform: scale(2.6); opacity: 0; } }
+@keyframes chaixNudge { 0% { transform: none; } 28% { transform: translateX(-18px) scale(1.04); } 52% { transform: translateX(3px); } 72% { transform: translateX(-6px); } 100% { transform: none; } }
+@keyframes chaixTip { 0%, 100% { transform: none; } 30% { transform: rotate(-16deg); } 58% { transform: rotate(12deg); } 78% { transform: rotate(-5deg); } }
+@keyframes chaixPop { from { opacity: 0; transform: translateY(18px) scale(0.72); } to { opacity: 1; transform: none; } }
+@keyframes chaixPopOut { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(14px) scale(0.86); } }
+@keyframes chaixLine { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
 
 @media (prefers-reduced-motion: reduce) {
-  .chaix-panel, .chaix-scrim, .msg, .cb, .chaix-bubble { animation: none; }
-  .chaix-online::after { animation: none; }
+  .chaix-panel, .chaix-scrim, .msg, .cb, .chaix-pop, .chaix-pop.is-out, .p-q, .is-nudge .chaix-launcher, .is-nudge .chaix-face svg { animation: none; }
   .typing i { animation: none; opacity: 0.7; }
-  .chaix-dock, .chaix-launcher, .chaix-launcher-label, .pill, .composer-send { transition: none; }
+  .chaix-dock, .chaix-launcher, .pill, .composer-send { transition: none; }
 }
 .is-reduced .typing i { animation: none; opacity: 0.7; }

@@ -1,8 +1,9 @@
-import { NgModule } from '@angular/core';
+import { NgModule, Provider } from '@angular/core';
 import { BrowserModule, provideClientHydration } from '@angular/platform-browser';
 import { ReactiveFormsModule } from '@angular/forms';
 import { HttpClientModule } from '@angular/common/http';
-import { CommonModule } from '@angular/common';
+import { CommonModule, LocationStrategy } from '@angular/common';
+import { MemoryLocation, PREVIEW } from './preview';
 
 import { AppRoutingModule } from './app-routing.module';
 import { AppComponent } from './app.component';
@@ -30,17 +31,23 @@ import { BrochureCardComponent } from './components/brochure-card/brochure-card.
 import { GuidedTourComponent } from './components/guided-tour/guided-tour.component';
 import { ProjectTimelineComponent } from './components/project-timeline/project-timeline.component';
 import { PlaceMapComponent } from './components/place-map/place-map.component';
-import { SectionRailComponent } from './components/section-rail/section-rail.component';
 import { WalkthroughPageComponent } from './pages/walkthrough-page/walkthrough-page.component';
 import { LandingPageComponent } from './pages/landing-page/landing-page.component';
 import { LocationContactPageComponent } from './pages/location-contact-page/location-contact-page.component';
 import { PrivacyDisclaimerPageComponent } from './pages/privacy-disclaimer-page/privacy-disclaimer-page.component';
 import { FaqComponent } from './components/faq/faq.component';
 import { LeadFormComponent } from './components/lead-form/lead-form.component';
-import { BuildingExplorerComponent } from './components/building-explorer/building-explorer.component';
 import { BuildingSpecsComponent } from './components/building-specs/building-specs.component';
 import { SitePlanComponent } from './components/site-plan/site-plan.component';
+import { FitExplorerComponent } from './components/fit-explorer/fit-explorer.component';
+import { HomeFloorsComponent } from './components/home-floors/home-floors.component';
+import { HomeProgressComponent } from './components/home-progress/home-progress.component';
+import { HomePathsComponent } from './components/home-paths/home-paths.component';
+import { AboutPageComponent } from './pages/about-page/about-page.component';
 import { HindiPageComponent } from './pages/hindi-page/hindi-page.component';
+
+/** The review copy keeps its page address in memory, because it runs inside another page. The real site is not affected. */
+const PREVIEW_PROVIDERS: Provider[] = PREVIEW ? [{ provide: LocationStrategy, useClass: MemoryLocation }] : [];
 
 @NgModule({
   declarations: [
@@ -65,17 +72,20 @@ import { HindiPageComponent } from './pages/hindi-page/hindi-page.component';
     GuidedTourComponent,
     ProjectTimelineComponent,
     PlaceMapComponent,
-    SectionRailComponent,
     WalkthroughPageComponent,
     LandingPageComponent,
     LocationContactPageComponent,
     PrivacyDisclaimerPageComponent,
     FaqComponent,
     LeadFormComponent,
-    BuildingExplorerComponent,
     HindiPageComponent,
     SitePlanComponent,
     BuildingSpecsComponent,
+    FitExplorerComponent,
+    HomeFloorsComponent,
+    HomeProgressComponent,
+    HomePathsComponent,
+    AboutPageComponent,
   ],
   imports: [
     BrowserModule,
@@ -87,7 +97,7 @@ import { HindiPageComponent } from './pages/hindi-page/hindi-page.component';
     SharedModule,
   ],
   // Reuses the pre-rendered HTML on the visitor's device instead of building the page a second time.
-  providers: [provideClientHydration()],
+  providers: [...PREVIEW_PROVIDERS, provideClientHydration()],
   bootstrap: [AppComponent],
 })
 export class AppModule {}

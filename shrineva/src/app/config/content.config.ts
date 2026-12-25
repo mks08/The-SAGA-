@@ -39,7 +39,7 @@ export const LEVEL_INFO: Record<'ground' | 'typical', LevelInfo> = {
 };
 
 export const LEASING_POINTS: string[] = [
-  `${MARKETING_AREA.gross} gross per floor (${MARKETING_AREA.carpet} carpet), in one open floor plate`,
+  `${MARKETING_AREA.gross.replace('about', 'About')} gross per floor (${MARKETING_AREA.carpet} carpet), in one open floor plate`,
   'Full-floor lease or subdivision, subject to requirement',
   'Long-term leases accepted',
   'Commercial use across Floors 1, 2 and 3, subject to floor suitability and applicable statutory approvals',
@@ -48,7 +48,7 @@ export const LEASING_POINTS: string[] = [
 ];
 
 export const LEASING_STEPS: { t: string; d: string }[] = [
-  { t: 'Tell us what you need', d: 'Area, use and timing. Schedule a visit, download the brochure or ask a question; call or WhatsApp works too.' },
+  { t: 'Tell us what you need', d: 'Area, use and timing. Book a visit, download the brochure or ask a question; call or WhatsApp works too.' },
   { t: 'See it', d: 'The floor options, the plans and a visit to the plot.' },
   { t: 'Agree the terms', d: 'Commercial terms, fit-out and floor condition, in writing.' },
 ];
@@ -81,7 +81,7 @@ export function areaLabel(carpet: number, floors = 1): string {
 /** One line per business category (keys are LEAD_CATEGORIES values). */
 export const SPACE_FINDER_NOTES: Record<string, string> = {
   'Healthcare / Diagnostic': 'Suitability for clinic, lab or diagnostic layouts depends on the floor and the statutory approvals you need.',
-  'Bank / NBFC': 'About 50 ft of frontage on a 24 m road and a 10-passenger lift. Bank, ATM and NBFC formats depend on your own requirements.',
+  'Bank / NBFC': 'About 50 ft of frontage on a 24 m road and an 8-passenger lift. Bank, ATM and NBFC formats depend on your own requirements.',
   'Office / IT / Corporate': 'Open floor plates with flexible tenant layouts, so you plan the office your way.',
   'Retail / Showroom': 'About 50 ft of frontage on a 24 m road, with parking for 12+ cars at ground level.',
   'Restaurant / Café': 'Food use needs municipal, fire and FSSAI approvals and floor suitability.',
@@ -116,7 +116,7 @@ export type StageState = 'done' | 'active' | 'next' | 'target';
 export interface ProjectStage { id: string; title: string; state: StageState; label: string; text: string; }
 export const PROJECT_STATUS = {
   updated: 'November 2026',
-  updatedISO: '2026-11-20',
+  updatedISO: '2026-12-25',
   photosTaken: 'November 2026',
   completion: { label: 'Targeted project completion', value: 'March 2027', note: 'Subject to approvals' },
   lead: 'The concrete structure is complete. Brickwork, façade, lift and services are in progress, and project completion is targeted for March 2027, subject to approvals.',
@@ -150,7 +150,7 @@ export const KEY_FACTS: KeyFact[] = [
   { value: PLAN.plot.frontageFt, prefix: '', suffix: ' ft', label: 'Road frontage', sub: 'About, on the road side', icon: 'frontage' },
   { value: PLAN.plot.roadWidthM, suffix: ' m', label: 'Wide road', sub: 'North-facing, 80 ft', icon: 'road' },
   { value: 12, suffix: '+', label: 'Covered parking', sub: 'Cars, at ground level', icon: 'parking' },
-  { value: 10, suffix: '', label: 'Passenger lift', sub: 'Serves every level', icon: 'lift' },
+  { value: 8, suffix: '', label: 'Passenger lift', sub: 'Serves every level', icon: 'lift' },
   { value: MARKETING_AREA.grossNum, prefix: '≈ ', suffix: '', label: 'Sq ft per floor', sub: 'Gross, Floors 1 to 3', icon: 'floor' },
   { text: 'Every level', label: 'Fire exit', sub: 'Marked on each plan', icon: 'fire' },
 ];

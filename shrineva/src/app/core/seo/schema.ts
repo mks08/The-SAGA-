@@ -1,6 +1,6 @@
 import { seoForPath, SEO_DOMAIN, SEO_ROUTES, SITE_UPDATED } from '../../config/seo.config';
 import { PROPERTY, PLAN, MARKETING_AREA } from '../../config/property.config';
-import { RENDERS, SITE_PHOTOS } from '../../config/media.config';
+import { FILM, RENDERS, SITE_PHOTOS } from '../../config/media.config';
 import { PROJECT_STATUS } from '../../config/content.config';
 import { NEARBY_DISTANCES } from '../../config/location.config';
 import { faqForPath } from '../../config/faq.config';
@@ -83,6 +83,7 @@ export function buildGraph(path: string, canonical: string) {
       ...(PROPERTY.contact.publicEmail ? { email: PROPERTY.contact.publicEmail } : {}),
       areaServed: 'IN',
       availableLanguage: ['en', 'hi'],
+      hoursAvailable: { '@type': 'OpeningHoursSpecification', dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'], opens: '08:00', closes: '22:00' },
     },
     location: { '@id': ID.place },
     ...(sameAs.length ? { sameAs } : {}),
@@ -123,7 +124,7 @@ export function buildGraph(path: string, canonical: string) {
   };
 
   const webpage = {
-    '@type': path === 'location-contact' ? 'ContactPage' : 'WebPage',
+    '@type': path === 'location-contact' ? 'ContactPage' : path === 'about' ? ['WebPage', 'AboutPage'] : 'WebPage',
     '@id': `${canonical}#webpage`,
     url: canonical,
     name: route.title,
@@ -140,7 +141,7 @@ export function buildGraph(path: string, canonical: string) {
 
   if (LISTING_PATHS.has(path)) graph.push(listing(path, canonical));
   if (!path) graph.push(...homeExtras(), sitePhotoGallery(canonical));
-  if (path === 'walkthrough') graph.push(gallerySchema(), sitePhotoGallery(canonical));
+  if (path === 'walkthrough') graph.push(filmSchema(canonical), gallerySchema(), sitePhotoGallery(canonical));
 
   const faqs = faqForPath(path, landingByPath(path)?.faq ?? []);
   if (faqs.length) {
@@ -153,6 +154,24 @@ export function buildGraph(path: string, canonical: string) {
   }
 
   return { '@context': 'https://schema.org', '@graph': graph.filter(Boolean) };
+}
+
+/** The walkthrough film, so search can show it as a video result. */
+function filmSchema(canonical: string) {
+  return {
+    '@type': 'VideoObject',
+    '@id': `${canonical}#film`,
+    name: FILM.title,
+    description: FILM.description,
+    thumbnailUrl: [abs(FILM.poster)],
+    uploadDate: FILM.uploaded,
+    duration: `PT${FILM.seconds}S`,
+    contentUrl: abs(FILM.src),
+    inLanguage: 'en-IN',
+    isFamilyFriendly: true,
+    about: { '@id': ID.place },
+    publisher: { '@id': ID.org },
+  };
 }
 
 /** The lease listing: floors of about 3,500 sq ft, price on request (no rent is published or implied). */

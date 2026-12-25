@@ -4,10 +4,11 @@ import type { Lang } from '../../config/chaix.knowledge';
 export interface ChaixText {
   launcher: string;
   launcherAria: string;
-  /** The speech bubble beside the launcher: first "How can I help you?", a few seconds later "My name is ChaiX" with "Online". */
-  promptHelp: string;
-  promptName: string;
-  online: string;
+  /** The card beside the launcher: a small lead line, one question at a time, and what a tap does. */
+  promptLead: string;
+  promptGo: string;
+  /** Questions by the part of the page in view (section ids); `any` is used everywhere else. Each one is answered in a sentence. */
+  teasers: Record<string, string[]>;
   promptAria: string;
   promptDismiss: string;
   dialog: string;
@@ -49,10 +50,19 @@ export interface ChaixText {
 export const CHAIX_EN: ChaixText = {
   launcher: 'Ask ChaiX',
   launcherAria: 'Ask ChaiX, the SHRINEVA leasing assistant',
-  promptHelp: 'How can I help you?',
-  promptName: 'My name is ChaiX',
-  online: 'Online',
-  promptAria: 'ChaiX, the SHRINEVA leasing assistant. How can I help you?',
+  promptLead: 'Ask me anything, like',
+  promptGo: 'Get the answer',
+  teasers: {
+    any: ['How big is one floor?', 'Is there a lift and parking?', 'Can I take half a floor?', 'When will it be ready?', 'How far is Apollo Hospital?'],
+    explorer: ['Does a bank branch fit on one floor?', 'How many people fit on one floor?', 'What is the length and width of a floor?'],
+    plans: ['What is the ceiling height?', 'Can I get the floor plan PDF?', 'What is the carpet area?'],
+    status: ['When will it be ready?', 'Can I visit the site?'],
+    map: ['How far is NIFT?', 'Can you send the Google location?', 'How far is the Ring Road?'],
+    'business-paths': ['Is it right for a clinic?', 'Can I open a café here?', 'Is it good for coaching classes?'],
+    faq: ['What is the deposit and lock-in?', 'What is the rent?'],
+    contact: ['What are the visiting hours?', 'Can I visit on Sunday?'],
+  },
+  promptAria: 'Ask ChaiX, the SHRINEVA leasing assistant',
   promptDismiss: 'Hide this message',
   dialog: 'ChaiX, the SHRINEVA leasing assistant',
   title: 'ChaiX',
@@ -68,7 +78,7 @@ export const CHAIX_EN: ChaixText = {
   you: 'You',
   bot: 'ChaiX',
   formTitle: 'Send your question to the team',
-  formIntro: 'Add your name, mobile number and email. The leasing team replies on either.',
+  formIntro: 'Add your name and mobile number, and the leasing team will call you.',
   question: 'Your question',
   questionPh: 'e.g. I run a coaching institute and need about 3,500 sq ft. Which floor would suit, and can I see the plans?',
   errQuestion: 'Please write your question',
@@ -89,10 +99,14 @@ export const CHAIX_EN: ChaixText = {
 export const CHAIX_HI: ChaixText = {
   launcher: 'ChaiX से पूछें',
   launcherAria: 'ChaiX से पूछें, SHRINEVA की लीज़िंग असिस्टेंट',
-  promptHelp: 'मैं आपकी कैसे मदद करूँ?',
-  promptName: 'मेरा नाम ChaiX है',
-  online: 'ऑनलाइन',
-  promptAria: 'ChaiX, SHRINEVA की लीज़िंग असिस्टेंट। मैं आपकी कैसे मदद करूँ?',
+  promptLead: 'मुझसे कुछ भी पूछिए, जैसे',
+  promptGo: 'जवाब देखें',
+  teasers: {
+    any: ['एक मंज़िल का क्षेत्रफल कितना है?', 'क्या लिफ्ट और पार्किंग है?', 'बिल्डिंग कब तैयार होगी?', 'अपोलो अस्पताल कितनी दूर है?'],
+    map: ['NIFT कितनी दूर है?', 'रिंग रोड कितनी दूर है?'],
+    faq: ['किराया कितना है?', 'क्या साइट विज़िट हो सकती है?'],
+  },
+  promptAria: 'ChaiX से पूछें, SHRINEVA की लीज़िंग असिस्टेंट',
   promptDismiss: 'यह संदेश छिपाएँ',
   dialog: 'ChaiX, SHRINEVA की लीज़िंग असिस्टेंट',
   title: 'ChaiX',

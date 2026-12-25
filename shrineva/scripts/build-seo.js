@@ -22,11 +22,11 @@ const distDir = path.join(root, 'dist/shrineva');
 
 const { SEO_ROUTES, SEO_DOMAIN, SITE_UPDATED, INDEXNOW_KEY } = load(path.join(cfgDir, 'seo.config.ts'));
 const { PROPERTY, PLAN, MARKETING_AREA } = load(path.join(cfgDir, 'property.config.ts'));
-const { CORE_FAQ, STATUS_FAQ, HOME_ANSWER, faqForPath } = load(path.join(cfgDir, 'faq.config.ts'));
+const { CORE_FAQ, TERMS_FAQ, STATUS_FAQ, HOME_ANSWER, faqForPath } = load(path.join(cfgDir, 'faq.config.ts'));
 const { LANDING_PAGES, landingByPath } = load(path.join(cfgDir, 'landing.config.ts'));
 const { NEARBY_DISTANCES } = load(path.join(cfgDir, 'location.config.ts'));
 const { PROJECT_STATUS, LEVEL_INFO, LEASE_OPTIONS, LEASING_POINTS, LEASING_STEPS, SPEC_GROUPS, ASK_ITEMS } = load(path.join(cfgDir, 'content.config.ts'));
-const { EXPLORER_LEVELS } = load(path.join(cfgDir, 'explorer.config.ts'));
+const { FIT_USES } = load(path.join(cfgDir, 'fit.config.ts'));
 const { TOUR_STOPS, SITE_PHOTOS, BROCHURE } = load(path.join(cfgDir, 'media.config.ts'));
 const { HI } = load(path.join(cfgDir, 'hindi.config.ts'));
 
@@ -70,9 +70,9 @@ function facts() {
 // moves on every build. Real site photographs and the two PDFs are listed too, so crawlers and AI tools find them directly.
 const photoImg = (p) => [p.src.replace(/^assets\/images\//, ''), `${p.title}: SHRINEVA site photograph, ${PROJECT_STATUS.photosTaken}`];
 const SITEMAP_IMAGES = {
-  '': [['renders/facade-day.webp', 'SHRINEVA building, indicative 3D render'], ['renders/entrance.webp', 'SHRINEVA entrance, indicative 3D render'], ...SITE_PHOTOS.slice(0, 2).map(photoImg)],
-  walkthrough: [['renders/entrance.webp', 'SHRINEVA entrance, indicative 3D render'], ['renders/ground-level.webp', 'SHRINEVA ground level, indicative 3D render'], ['renders/lift-lobby.webp', 'SHRINEVA lift lobby, indicative 3D render'], ...SITE_PHOTOS.map(photoImg)],
-  'floor-plans': [['plans/plan-typical-sheet.webp', 'SHRINEVA typical floor plan, Floors 1 to 3'], ['plans/plan-ground-sheet.webp', 'SHRINEVA ground level plan']],
+  '': [['hero/building-1400.webp', 'SHRINEVA commercial building, 3D render from the road'], ['fit/bank-cut.webp', 'One SHRINEVA floor laid out as a bank branch'], ...SITE_PHOTOS.slice(0, 2).map(photoImg)],
+  walkthrough: [['renders/gate.webp', 'SHRINEVA entrance, 3D render'], ['renders/ground-level.webp', 'SHRINEVA ground level, indicative 3D render'], ['renders/lift-lobby.webp', 'SHRINEVA lift lobby, indicative 3D render'], ...SITE_PHOTOS.map(photoImg)],
+  'floor-plans': [['plans/plan-typical-sheet-2.webp', 'SHRINEVA typical floor plan, Floors 1 to 3'], ['plans/plan-ground-sheet-2.webp', 'SHRINEVA ground level plan']],
 };
 // The brochure and the plan set are given out through the enquiry form (mobile number and email), so the PDFs are not listed here,
 // in llms.txt or in structured data, and src/.htaccess asks search engines not to index them.
@@ -143,7 +143,7 @@ const llms = [
   ...pageLines,
   '',
   '## Documents',
-  `- Brochure (PDF, ${BROCHURE.pages} pages): the building and the places around it, floor plans with areas, the project timeline with site photographs, and the location map with the building specification and the leasing contacts. It is sent when a visitor enters a name, mobile number and email in the "Brochure" form: ${url('')}#brochure . The same facts are on the pages of this site.`,
+  `- Brochure (PDF, ${BROCHURE.pages} pages): the building and the places around it, floor plans with areas, the project timeline with site photographs, and the location map with the building specification and the leasing contacts. It downloads from the site without a form. The same facts are on the pages of this site.`,
   '',
   '## Optional',
   `- [Full site content in one file](${url('llms-full.txt')}): every page, FAQ, fact, distance and the project timeline, in Markdown.`,
@@ -171,8 +171,8 @@ const llmsFull = [
   '',
   '## The building and the floors',
   ...['ground', 'typical'].flatMap((id) => [`### ${level(id).title}`, `${level(id).value} (${level(id).label}; ${level(id).sub}).`, ...level(id).facts.map((f) => `- ${f.label}: ${f.value}`), '']),
-  '### Floor by floor (the building explorer on the home page)',
-  ...EXPLORER_LEVELS.map((l) => `- ${l.text}`),
+  '### Example layouts of one floor (on the home page, with pictures and live 3D)',
+  ...FIT_USES.map((u) => `- ${u.title}: ${u.line}`),
   '',
   '### What can be leased',
   ...LEASE_OPTIONS.map((o) => `- ${o}`),
@@ -181,7 +181,7 @@ const llmsFull = [
   '### How leasing works',
   ...LEASING_STEPS.map((s, i) => `${i + 1}. ${s.t}: ${s.d}`),
   '',
-  '## Specification (the same figures as page 4 of the brochure)',
+  '## Specification (on the floor plans page)',
   ...SPEC_GROUPS.flatMap((g) => [`### ${g.title}`, ...g.items.map((i) => `- ${i.label}: ${i.value}`), '']),
   `Not stated on the site, so ask the leasing team: ${ASK_ITEMS.join('; ')}.`,
   '',
@@ -219,8 +219,8 @@ const llmsFull = [
   `- Email: ${PROPERTY.contact.publicEmail}`,
   `- Phone: ${PROPERTY.contact.phoneDisplay} (also WhatsApp, https://wa.me/${PROPERTY.contact.whatsappE164})`,
   `- Address: ${PROPERTY.address.full}`,
-  `- Brochure (PDF, ${BROCHURE.pages} pages, with the floor plans and the specification): sent after a visitor enters a name, mobile number and email in the Brochure form at ${url('')}#brochure`,
-  `- Ways to get in touch on the site: schedule a visit, get the brochure, or ask a question (each asks for a mobile number and an email); or call, WhatsApp or write to the leasing desk above.`,
+  `- Brochure (PDF, ${BROCHURE.pages} pages, with the floor plans and the specification): ${url(BROCHURE.href)}`,
+  `- Ways to get in touch on the site: book a visit or ask for a call back (name and mobile number); or call, WhatsApp or write to the leasing desk above.`,
   '',
   '## Notes',
   `- The Apollo Hospital opposite is upcoming and under construction. No footfall, rent or return claim is made for this building.`,
@@ -268,10 +268,52 @@ for (const r of SEO_ROUTES) {
   if (tl < 50 || tl > 60) problems.push(`title length ${tl} (want 50-60): /${r.path} "${r.title}"`);
   if (dl < 145 || dl > 155) problems.push(`description length ${dl} (want 145-155): /${r.path}`);
 }
-const answers = [HOME_ANSWER, ...CORE_FAQ, ...STATUS_FAQ, ...LANDING_PAGES.flatMap((l) => [{ q: l.answerQ, a: l.answer }, ...l.faq])];
+const answers = [HOME_ANSWER, TERMS_FAQ, ...CORE_FAQ, ...STATUS_FAQ, ...LANDING_PAGES.flatMap((l) => [{ q: l.answerQ, a: l.answer }, ...l.faq])];
 for (const f of answers) {
   const n = words(f.a);
   if (n < 40 || n > 60) problems.push(`answer word count ${n} (want 40-60): "${f.q}"`);
+}
+
+// ── index.md: the same page as plain Markdown, for AI readers that ask for it (.htaccess rule 2c; linked from <head>) ──
+{
+  const parse5 = require('parse5');
+  const SKIP = new Set(['script', 'style', 'svg', 'form', 'iframe', 'video', 'button', 'noscript', 'template', 'select', 'textarea', 'input']);
+  const attr = (n, k) => (n.attrs || []).find((a) => a.name === k)?.value;
+  const inline = (n) => {
+    if (n.nodeName === '#text') return n.value;
+    if (!n.childNodes || SKIP.has(n.tagName) || attr(n, 'aria-hidden') === 'true') return '';
+    const t = n.childNodes.map(inline).join(' ').replace(/\s+/g, ' ');
+    if (n.tagName === 'a') { const h = attr(n, 'href') || ''; return h && !h.startsWith('#') && t.trim() ? `[${t.trim()}](${/^(https?:|tel:|mailto:)/.test(h) ? h : url(h.replace(/^\//, ''))})` : t; }
+    return t;
+  };
+  const tidy = (t) => t.replace(/\s+/g, ' ').replace(/ ([.,;:!?)])/g, '$1').replace(/\( /g, '(').trim();
+  const walk = (n, out) => {
+    if (!n.childNodes || SKIP.has(n.tagName) || attr(n, 'aria-hidden') === 'true') return;
+    const t = n.tagName, x = () => tidy(inline(n));
+    if (/^h[1-6]$/.test(t || '')) { if (x()) out.push(`${'#'.repeat(+t[1])} ${x()}`); return; }
+    if (t === 'p' || t === 'address' || t === 'figcaption') { if (x()) out.push(x()); return; }
+    if (t === 'li' && !n.childNodes.some((c) => /^(h[1-6]|p|div|ul|dl)$/.test(c.tagName || ''))) { if (x()) out.push(`- ${x()}`); return; }
+    if (t === 'tr') { const c = n.childNodes.filter((y) => /^t[hd]$/.test(y.tagName || '')).map((y) => tidy(inline(y))); if (c.length) out.push(`- ${c.filter(Boolean).join(' · ')}`); return; }
+    if (t === 'dt') { out.push(`**${x()}**`); return; }
+    if (t === 'dd') { if (x()) out.push(x()); return; }
+    if (t === 'img') return;
+    n.childNodes.forEach((c) => walk(c, out));
+  };
+  const find = (n, tag) => (n.tagName === tag ? n : (n.childNodes || []).reduce((a, c) => a || find(c, tag), null));
+  for (const r of SEO_ROUTES) {
+    const file = fileFor(r);
+    let html = fs.readFileSync(file, 'utf8');
+    const out = [];
+    walk(find(parse5.parse(html), 'main'), out);
+    const seen = new Set();
+    const body = out.filter((l) => (l.length < 60 || !seen.has(l)) && seen.add(l)).join('\n\n');
+    fs.writeFileSync(path.join(path.dirname(file), 'index.md'), `<!-- ${url(r.path)} -->\n\n${body}\n\nCall or WhatsApp: ${PROPERTY.contact.phoneDisplay}. Email: ${PROPERTY.contact.publicEmail}.\n`);
+    if (!/type="text\/markdown"/.test(html)) {
+      html = html.replace('</head>', `  <link rel="alternate" type="text/markdown" href="${url(r.path ? r.path + '/index.md' : 'index.md')}">\n  <link rel="alternate" type="text/plain" href="${url('llms.txt')}" title="llms.txt">\n</head>`);
+      fs.writeFileSync(file, html);
+    }
+  }
+  console.log(`index.md written for ${SEO_ROUTES.length} pages`);
 }
 
 const FORBIDDEN = [
@@ -281,7 +323,7 @@ const FORBIDDEN = [
   [/column[- ]?free|pillar[- ]?free|without (any )?columns/i, '"column-free" claim (the plans show columns)'],
   [/stadium road/i, '"Stadium Road" (the owner wants "24 metre wide road")'],
   [/golden[- ]hour|night view|day\s*\/\s*night|day and night view|सूर्यास्त|सूर्योदय|रात के (समय|दृश्य)|शाम के समय/i, 'time-of-day wording (the owner does not want it mentioned)'],
-  [/\b(?:[0-9]|1[1-9]|[2-9][0-9])[- ]passenger lift/i, 'lift capacity other than 10 passengers'],
+  [/\b(?:[0-79]|[1-9][0-9])[- ]passenger lift/i, 'lift capacity other than 8 passengers'],
   [/60\s*[–-]\s*70 ?m/i, '"60-70 m" distance'],
   [/\bhand-?over\b/i, '"handover" (the owner wants "project completion": tenants may ask for changes, so the works continue)'],
   [/\bstudio apartment|\b2 ?BHK\b|serviced[- ]stay|proposed (studio|residential)/i, 'residential / studio mention'],
@@ -331,7 +373,7 @@ for (const r of SEO_ROUTES) {
       const ok = p === '' || known.has(p) || fs.existsSync(path.join(distDir, p));
       if (!ok) problems.push(`${label}: link to /${p} does not exist`);
     } else if (/^assets\//.test(clean) || /\.(js|css|ico)$/.test(clean)) {
-      if (!fs.existsSync(path.join(distDir, clean))) problems.push(`${label}: missing file ${clean}`);
+      if (!fs.existsSync(path.join(distDir, clean)) && !/^assets\/video\//.test(clean)) problems.push(`${label}: missing file ${clean}`); // the film lives on the web server only (media.config.ts FILM)
     }
   }
   for (const m of html.matchAll(/(?:srcset|imagesrcset)="([^"]+)"/g)) {
@@ -377,8 +419,8 @@ for (const r of SEO_ROUTES) {
 // the home page must preload the same image its hero shows
 {
   const home = fs.readFileSync(fileFor(SEO_ROUTES[0]), 'utf8');
-  if (!/<link rel="preload" as="image"[^>]*hero-day-960\.webp/.test(home)) problems.push('/: hero preload is not the hero image');
-  if (!/<img[^>]*hero-day-960\.webp[^>]*fetchpriority="high"|<img[^>]*fetchpriority="high"[^>]*hero-day/.test(home)) problems.push('/: the hero image is not the high-priority image');
+  if (!/<link rel="preload" as="image"[^>]*building-800\.webp/.test(home)) problems.push('/: hero preload is not the hero image');
+  if (!/<img[^>]*building-800\.webp[^>]*fetchpriority="high"|<img[^>]*fetchpriority="high"[^>]*building-800/.test(home)) problems.push('/: the hero image is not the high-priority image');
 }
 scanned.push(['llms.txt', llms]);
 scanned.push(['llms-full.txt', llmsFull]);
@@ -415,9 +457,9 @@ for (const p of ['', 'leasing', 'walkthrough']) {
   if (!t.includes('Updated ' + PROJECT_STATUS.updated)) problems.push(`/${p}: "Updated ${PROJECT_STATUS.updated}" missing from the progress section`);
 }
 {
-  const h = fs.readFileSync(fileFor(SEO_ROUTES[0]), 'utf8');
+  const h = fs.readFileSync(path.join(distDir, 'walkthrough/index.html'), 'utf8');
   const photos = (h.match(/assets\/images\/photos\/[a-z-]+-sm\.webp/g) || []).length;
-  if (photos < SITE_PHOTOS.length) problems.push(`/: only ${photos} of ${SITE_PHOTOS.length} site photographs in the page`);
+  if (photos < SITE_PHOTOS.length) problems.push(`/walkthrough: only ${photos} of ${SITE_PHOTOS.length} site photographs in the page`);
 }
 
 // robots.txt: every named crawler is present, none is shut out, the sitemap is declared

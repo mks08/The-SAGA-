@@ -37,16 +37,18 @@ const KNOWN_CONTACTS: KnownContacts = { phones: [PROPERTY.contact.phoneDisplay],
 
 const FLOOR_LABEL: Record<string, string> = { 'floor-1': 'First floor', 'floor-2': 'Second floor', 'floor-3': 'Third floor', ground: 'Ground level' };
 
-// ── The speech bubble beside the launcher (the Air India way) ─────────────────────────────────────────────────────────
-// As a page loads: "How can I help you?" for a few seconds, a short pause, then "My name is ChaiX · Online" for a few more, then
-// only the avatar stays. Later pages of the same visit get "How can I help you?" again, up to BUBBLE_MAX_VIEWS pages in all.
-// Once the visitor opens ChaiX or hides the bubble with the cross, it stays quiet for the rest of the visit.
-const BUBBLE_FIRST_MS = 500;    // after the page has loaded
-const BUBBLE_NAV_MS = 900;      // after moving to another page
-const BUBBLE_HELP_MS = 6500;    // "How can I help you?" stays this long
-const BUBBLE_GAP_MS = 1100;     // blank between the two messages
-const BUBBLE_NAME_MS = 6000;    // "My name is ChaiX · Online" stays this long
-const BUBBLE_MAX_VIEWS = 3;
+// ── The launcher's invitation ────────────────────────────────────────────────────────────────────────────────────────
+// Soon after a page loads the button nudges sideways, then a card slides open with real questions, one at a time. It folds away by
+// itself and comes back a few times while the visitor reads, each time with questions about the part of the page in view. Opening
+// ChaiX or closing the card with the cross keeps it folded for the rest of the visit; the labelled button always stays.
+const FIRST_MS = 1600;          // after the page has loaded
+const NUDGE_MS = 850;           // the button moves, then the card opens
+const LINE_MS = 3000;           // each question stays this long
+const LINES_FIRST = 4;          // questions in the first round
+const LINES_LATER = 2;          // questions in later rounds
+const REST_MS = 20000;          // folded away between rounds
+const OUT_MS = 260;             // the folding transition
+const MAX_ROUNDS = 8;           // rounds in one visit
 const INTRO_KEY = 'shrineva.chaix.intro';
 const FIELD = /^(INPUT|TEXTAREA|SELECT)$/;
 
@@ -99,8 +101,11 @@ export class ChaixComponent implements OnInit, OnDestroy {
   kbOffset = 0;
   vvh = 0;
   property = PROPERTY;
-  /** What the speech bubble beside the launcher says now: nothing, "How can I help you?", or "My name is ChaiX" with "Online". */
-  bubble: 'none' | 'help' | 'name' = 'none';
+  /** The card is open (`popOut` while it folds away), the question on it, and whether the button is doing its small nudge. */
+  pop = false;
+  popOut = false;
+  line = '';
+  nudge = false;
   /**
    * The launcher steps aside (fades out) while the keyboard is coming up for a form field on a phone, and while the page's scroll is
    * locked by something else (the mobile menu, the visit dialog, the picture viewer), so it never covers them.
@@ -131,8 +136,10 @@ export class ChaixComponent implements OnInit, OnDestroy {
   private mq?: MediaQueryList;
   private listener!: EventListener;
   private intro: IntroState = { n: 0, off: false };
-  private bubbleTimer?: ReturnType<typeof setTimeout>;
-  private bubbleHeld = false;
+  private popTimer?: ReturnType<typeof setTimeout>;
+  private popHeld = false;
+  /** Questions already shown on this visit, so a round starts with new ones. */
+  private shown = new Set<string>();
   private routeSub?: Subscription;
   private readonly browser: boolean;
   private readonly vvHandler = (): void => {
@@ -158,14 +165,14 @@ export class ChaixComponent implements OnInit, OnDestroy {
     this.form = this.fb.group({
       name: ['', [Validators.required, nameValid, Validators.maxLength(100)]],
       phone: ['', [Validators.required, phoneValid]],
-      email: ['', [Validators.required, Validators.email, Validators.pattern(/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/)]],
+      email: ['', [Validators.email, Validators.pattern(/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/)]],
       question: ['', [Validators.required, Validators.minLength(3)]],
       website: [''], // honeypot: real visitors never see or fill this
     });
   }
 
   get t(): ChaixText { return this.lang === 'hi' ? CHAIX_HI : CHAIX_EN; }
-  /** The launcher and its bubble follow the language of the page (the window follows the chat's own language). */
+  /** The launcher and its card follow the language of the page (the window follows the chat's own language). */
   get hindiUi(): boolean { return this.pageLang.hindi; }
   get ui(): ChaixText { return this.hindiUi ? CHAIX_HI : CHAIX_EN; }
   get lt(): LeadText { return this.lang === 'hi' ? LEAD_HI : LEAD_EN; }
@@ -182,19 +189,19 @@ export class ChaixComponent implements OnInit, OnDestroy {
     this.listener = (e: Event) => this.zone.run(() => void this.openFrom((e as CustomEvent<ChaixRequest>).detail || {}));
     window.addEventListener(OPEN_CHAIX_EVENT, this.listener);
     this.mq = window.matchMedia('(max-width: 767.98px)');
-    // The bubble starts as the page loads, and again on each page the visitor moves to (browser only: no timers on the server).
+    // The invitation starts as the page loads, and again on each page the visitor moves to (browser only: no timers on the server).
     this.intro = readIntro();
-    this.startBubbles(BUBBLE_FIRST_MS);
+    this.startInvite(FIRST_MS);
     this.routeSub = this.router.events.pipe(filter((e): e is NavigationEnd => e instanceof NavigationEnd)).subscribe(() => {
       this.fieldAway = false;
-      this.startBubbles(BUBBLE_NAV_MS);
+      this.startInvite(FIRST_MS);
     });
-    // Something else locking the page's scroll (menu, dialog, viewer) means it is on top: the launcher and bubble step aside.
+    // Something else locking the page's scroll (menu, dialog, viewer) means it is on top: the launcher steps aside.
     const sync = (): void => {
       const locked = this.doc.body.style.overflow === 'hidden';
       if (locked === this.locked) return;
       this.locked = locked;
-      if (locked) this.stopBubbles();
+      if (locked) this.stopInvite();
     };
     this.lockWatch = new MutationObserver(sync);
     this.lockWatch.observe(this.doc.body, { attributes: true, attributeFilter: ['style'] });
@@ -206,77 +213,94 @@ export class ChaixComponent implements OnInit, OnDestroy {
     window.removeEventListener(OPEN_CHAIX_EVENT, this.listener);
     this.routeSub?.unsubscribe();
     this.lockWatch?.disconnect();
-    this.stopBubbles();
+    this.stopInvite();
     this.lockScroll(false);
     this.watchKeyboard(false);
   }
 
-  // ── The speech bubble ─────────────────────────────────────────────────────────────────────────────────────────────
+  // ── The launcher's invitation ─────────────────────────────────────────────────────────────────────────────────────
 
   private saveIntro(): void { writeIntro(this.intro); }
   private page(): string { return this.router.url.split(/[?#]/)[0].slice(0, 60) || '/'; }
+  private after(ms: number, fn: () => void): void { if (this.popTimer) clearTimeout(this.popTimer); this.popTimer = setTimeout(fn, ms); }
 
-  /** Plays the bubble for the page in view: "How can I help you?", and on the first page of a visit also "My name is ChaiX". */
-  private startBubbles(delay: number): void {
-    this.stopBubbles();
-    if (!this.browser || this.intro.off || this.intro.n >= BUBBLE_MAX_VIEWS) return;
-    const withName = this.intro.n === 0;
-    this.bubbleTimer = setTimeout(() => this.showHelp(withName, 0), delay);
+  private startInvite(delay: number): void {
+    this.stopInvite();
+    if (!this.browser || this.intro.off || this.intro.n >= MAX_ROUNDS) return;
+    this.after(delay, () => this.nudgeNow());
   }
 
-  private stopBubbles(): void {
-    if (this.bubbleTimer) clearTimeout(this.bubbleTimer);
-    this.bubbleTimer = undefined;
-    this.bubbleHeld = false;
-    this.bubble = 'none';
+  private stopInvite(): void {
+    if (this.popTimer) clearTimeout(this.popTimer);
+    this.popTimer = undefined;
+    this.popHeld = false;
+    this.pop = this.popOut = this.nudge = false;
   }
 
-  /** Not while a window, menu or form is in the way, or the tab is in the background; tries again a few times. */
-  private bubbleAllowed(): boolean {
-    return !this.open && !this.away && this.doc.visibilityState === 'visible';
+  /** Not while a window, menu or form is in the way, or the tab is in the background. */
+  private inviteAllowed(): boolean { return !this.open && !this.away && this.doc.visibilityState === 'visible'; }
+
+  /** Questions for the part of the page in the middle of the screen, the ones not shown yet first. */
+  private questionsHere(count: number): string[] {
+    const t = this.ui.teasers;
+    let el = this.doc.elementFromPoint(innerWidth / 2, innerHeight * 0.45) as Element | null;
+    let here: string[] = [];
+    for (; el && !here.length; el = el.parentElement) here = (el.id && t[el.id]) || [];
+    const pool = [...here, ...t['any'].filter((q) => !here.includes(q))];
+    const fresh = pool.filter((q) => !this.shown.has(q));
+    return (fresh.length ? fresh : pool).slice(0, count);
   }
 
-  private showHelp(withName: boolean, tries: number): void {
-    if (!this.bubbleAllowed()) {
-      if (tries < 4) this.bubbleTimer = setTimeout(() => this.showHelp(withName, tries + 1), 2500);
-      return;
-    }
-    this.bubble = 'help';
-    this.intro.n++;
-    this.saveIntro();
-    this.analytics.event('chaix_prompt_show', { step: 'help', lang: this.hindiUi ? 'hi' : 'en', page: this.page() });
-    this.bubbleTimer = setTimeout(() => this.hideBubble(() => { if (withName) this.bubbleTimer = setTimeout(() => this.showName(), BUBBLE_GAP_MS); }), BUBBLE_HELP_MS);
+  /** Step 1: the button moves a little. Step 2: the card slides open. */
+  private nudgeNow(): void {
+    if (!this.inviteAllowed()) { this.after(4000, () => this.nudgeNow()); return; }
+    this.nudge = true;
+    this.after(NUDGE_MS, () => {
+      this.nudge = false;
+      if (!this.inviteAllowed()) { this.after(4000, () => this.nudgeNow()); return; }
+      const lines = this.questionsHere(this.intro.n ? LINES_LATER : LINES_FIRST);
+      this.intro.n++;
+      this.saveIntro();
+      this.pop = true;
+      this.popOut = false;
+      this.analytics.event('chaix_prompt_show', { step: this.intro.n, lang: this.hindiUi ? 'hi' : 'en', page: this.page() });
+      this.showLine(lines, 0);
+    });
   }
 
-  private showName(): void {
-    if (!this.bubbleAllowed()) return;
-    this.bubble = 'name';
-    this.analytics.event('chaix_prompt_show', { step: 'name', lang: this.hindiUi ? 'hi' : 'en', page: this.page() });
-    this.bubbleTimer = setTimeout(() => this.hideBubble(), BUBBLE_NAME_MS);
+  private showLine(lines: string[], i: number): void {
+    if (i >= lines.length) { this.foldPop(); return; }
+    this.line = lines[i];
+    this.shown.add(this.line);
+    const next = (): void => { if (this.popHeld) this.after(1200, next); else this.showLine(lines, i + 1); };
+    this.after(LINE_MS, next);
   }
 
-  /** Hides the bubble, unless the visitor is pointing at it or has it in focus: then it waits a moment and asks again. */
-  private hideBubble(next?: () => void): void {
-    if (this.bubbleHeld) { this.bubbleTimer = setTimeout(() => this.hideBubble(next), 1500); return; }
-    this.bubble = 'none';
-    next?.();
+  private foldPop(): void {
+    this.popOut = true;
+    this.after(OUT_MS, () => {
+      this.pop = this.popOut = false;
+      if (!this.intro.off && this.intro.n < MAX_ROUNDS) this.after(REST_MS, () => this.nudgeNow());
+    });
   }
 
-  holdBubble(): void { this.bubbleHeld = true; }
-  releaseBubble(): void { this.bubbleHeld = false; }
+  trackLine(_: number, l: string): string { return l; }
+  holdPop(): void { this.popHeld = true; }
+  releasePop(): void { this.popHeld = false; }
 
-  /** The cross: hides the bubble and keeps it away for the rest of the visit. */
-  dismissBubble(): void {
-    const step = this.bubble;
-    this.stopBubbles();
+  /** The cross: folds the card and keeps it folded for the rest of the visit. The button stays. */
+  dismissPop(): void {
+    this.stopInvite();
     this.intro.off = true;
     this.saveIntro();
-    this.analytics.event('chaix_prompt_dismiss', { step, page: this.page() });
+    this.analytics.event('chaix_prompt_dismiss', { step: this.intro.n, page: this.page() });
   }
 
-  openFromBubble(): void {
-    this.analytics.event('chaix_prompt_click', { step: this.bubble, page: this.page() });
-    void this.openFrom({ source: 'bubble' });
+  /** A tap on the question: the chat opens with that question asked and answered. */
+  askTeaser(): void {
+    const question = this.line;
+    this.analytics.event('chaix_prompt_click', { step: this.intro.n, page: this.page() });
+    void this.openFrom({ source: 'invite', question });
   }
 
   /** On a phone, a focused form field means the keyboard is coming up: the launcher steps aside until the field is left. */
@@ -284,7 +308,7 @@ export class ChaixComponent implements OnInit, OnDestroy {
   onFocusIn(e: FocusEvent): void {
     if (!this.browser || this.open || !this.mq?.matches) return;
     const el = e.target as HTMLElement | null;
-    if (el && FIELD.test(el.tagName)) { this.fieldAway = true; this.stopBubbles(); }
+    if (el && FIELD.test(el.tagName)) { this.fieldAway = true; this.stopInvite(); }
   }
 
   @HostListener('document:focusout')
@@ -304,8 +328,8 @@ export class ChaixComponent implements OnInit, OnDestroy {
   async openFrom(req: ChaixRequest = {}): Promise<void> {
     if (!this.browser) return;
     this.source = req.source || 'launcher';
-    // The visitor has found ChaiX: the bubble stays quiet for the rest of the visit.
-    this.stopBubbles();
+    // The visitor has found ChaiX: the invitation stays quiet for the rest of the visit.
+    this.stopInvite();
     if (!this.intro.off) { this.intro.off = true; this.saveIntro(); }
     if (!this.open) {
       if (!this.msgs.length) this.lang = this.pageLang.hindi ? 'hi' : 'en';
@@ -325,7 +349,7 @@ export class ChaixComponent implements OnInit, OnDestroy {
   }
 
   @HostListener('document:keydown.escape')
-  onEscape(): void { if (this.open) this.close(); else if (this.bubble !== 'none') this.stopBubbles(); }
+  onEscape(): void { if (this.open) this.close(); else if (this.pop) this.stopInvite(); }
 
   close(restoreFocus = true): void {
     if (!this.open) return;

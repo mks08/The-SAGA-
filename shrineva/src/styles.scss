@@ -21,9 +21,9 @@
   --ink-2: 27 23 20;
   --ink-3: 40 34 29;
   --ink-4: 58 50 43;
-  --paper: 240 234 222;
-  --paper-2: 230 222 207;
-  --paper-3: 219 209 190;
+  --paper: 248 245 239;
+  --paper-2: 240 235 226;
+  --paper-3: 226 218 204;
   --sand: 214 199 172;
   --brass: 190 142 62;       /* brass on dark */
   --brass-deep: 122 86 20;   /* brass text on paper (5.8:1) */
@@ -66,10 +66,10 @@
    markup written as bg-ink / text-paper / border-paper/10 renders as a warm light surface with dark text.
    Higher ink-N = more elevated = lighter (cards sit above the band). */
 .theme-soft {
-  --ink: 233 226 212;
-  --ink-2: 241 235 223;
-  --ink-3: 247 243 234;
-  --ink-4: 218 209 190;
+  --ink: 240 235 226;
+  --ink-2: 246 243 236;
+  --ink-3: 252 251 248;
+  --ink-4: 224 216 202;
   --paper: 34 29 25;
   --paper-2: 60 53 46;
   --paper-3: 90 80 70;
@@ -97,9 +97,9 @@
   --ink-2: 27 23 20;
   --ink-3: 40 34 29;
   --ink-4: 58 50 43;
-  --paper: 240 234 222;
-  --paper-2: 230 222 207;
-  --paper-3: 219 209 190;
+  --paper: 248 245 239;
+  --paper-2: 240 235 226;
+  --paper-3: 226 218 204;
   --brass: 190 142 62;
   --brass-soft: 232 207 150;
   --color-void: rgb(var(--paper));
@@ -188,20 +188,8 @@
     padding-inline: var(--container-px);
   }
 
-  /* Labels */
-  .eyebrow {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.6rem;
-    font-family: var(--font-mono);
-    font-size: 0.72rem;
-    font-weight: 400;
-    letter-spacing: 0.18em;
-    text-transform: uppercase;
-    color: var(--color-gold);
-    margin-bottom: 1rem;
-    &::before { content: ''; width: 22px; height: 1px; background: currentColor; opacity: 0.7; }
-  }
+  /* Section labels above headings repeated the heading: they are not shown */
+  .eyebrow { display: none; }
 
   /* Buttons: pills, brass sheen, arrow nudge */
   .btn-primary, .btn-outline, .btn-whatsapp, .btn-ghost {
@@ -210,13 +198,13 @@
     align-items: center;
     justify-content: center;
     gap: 0.6rem;
-    min-height: 44px;
-    padding: 0.62rem 1.3rem;
+    min-height: 50px;
+    padding: 0.7rem 1.45rem;
     border-radius: 999px;
     font-family: var(--font-sans);
-    font-size: 0.88rem;
+    font-size: 0.96rem;
     font-weight: 700;
-    letter-spacing: 0.01em;
+    letter-spacing: 0;
     white-space: nowrap;
     transition: transform 0.4s var(--ease-smooth), box-shadow 0.4s var(--ease-smooth), background 0.3s, color 0.3s, border-color 0.3s;
     -webkit-tap-highlight-color: transparent;
@@ -227,17 +215,17 @@
 
   .btn-primary {
     color: #1b1714;
-    background-image: linear-gradient(135deg, #e0b868 0%, #be8e3e 48%, #a37828 100%);
-    box-shadow: 0 1px 0 rgb(255 255 255 / 0.4) inset, 0 10px 26px -12px rgb(122 86 20 / 0.7);
-    &:hover { transform: translateY(-2px); box-shadow: 0 1px 0 rgb(255 255 255 / 0.5) inset, 0 16px 34px -12px rgb(122 86 20 / 0.8); }
+    background: #d9ad5a;
+    
+    &:hover { background: #e4bd70; transform: translateY(-1px); }
     &:disabled { opacity: 0.6; cursor: wait; transform: none; }
   }
 
   .btn-outline {
     color: rgb(var(--ink));
     border: 1px solid rgb(var(--ink) / 0.28);
-    background: rgb(250 247 240 / 0.55);
-    &:hover { border-color: rgb(var(--ink)); background: #faf7f0; transform: translateY(-1px); }
+    background: rgb(255 255 255 / 0.7);
+    &:hover { border-color: rgb(var(--ink)); background: #fff; transform: translateY(-1px); }
   }
   .theme-soft .btn-outline { color: rgb(var(--paper)); border-color: rgb(var(--paper) / 0.28); background: rgb(250 247 240 / 0.6); }
   .theme-soft .btn-outline:hover { border-color: rgb(var(--paper)); background: #faf7f0; }
@@ -303,11 +291,11 @@
 
 
   /* ── Form controls ── */
-  .field-label { display: block; margin-bottom: 0.4rem; font-family: var(--font-mono); font-size: 0.75rem; letter-spacing: 0.1em; text-transform: uppercase; color: rgb(var(--ink) / 0.72); }
+  .field-label { display: block; margin-bottom: 0.4rem; font-size: 0.92rem; font-weight: 600; color: rgb(var(--ink) / 0.82); }
   .field-input {
     width: 100%; min-height: 48px; padding: 0.65rem 1rem;
     border: 1px solid rgb(var(--ink) / 0.18); border-radius: 0.85rem;
-    background: #faf7f0; color: rgb(var(--ink)); font-size: 1rem; font-family: var(--font-sans);
+    background: #ffffff; color: rgb(var(--ink)); font-size: 1rem; font-family: var(--font-sans);
     transition: border-color 0.2s, box-shadow 0.2s;
     &::placeholder { color: rgb(var(--ink) / 0.42); }
     &:hover { border-color: rgb(var(--ink) / 0.4); }
@@ -360,7 +348,7 @@
     font-family: var(--font-sans); font-size: 1rem; font-weight: 700; line-height: 1; white-space: nowrap;
     transition: border-color 0.25s, background 0.25s, color 0.25s, transform 0.3s var(--ease-smooth), box-shadow 0.3s;
     -webkit-tap-highlight-color: transparent;
-    &:hover:not(:disabled) { border-color: rgb(var(--brass-deep)); background: #faf7f0; transform: translateY(-1px); box-shadow: 0 8px 18px -12px rgb(var(--ink) / 0.5); }
+    &:hover:not(:disabled) { border-color: rgb(var(--brass-deep)); background: #fff; transform: translateY(-1px); box-shadow: 0 8px 18px -12px rgb(var(--ink) / 0.5); }
     &:active:not(:disabled) { transform: scale(0.96); }
     &:disabled { opacity: 0.4; cursor: not-allowed; }
     &.is-on { background: rgb(var(--ink)); color: rgb(var(--paper)); border-color: rgb(var(--ink)); }
@@ -468,3 +456,11 @@ html.wt-lock, html.wt-lock body { overflow: hidden; }
 
 /* Film chapters (home) */
 .chapter.is-on { border-color: rgb(var(--brass)); background: rgb(var(--brass) / 0.1); }
+
+/* Small labels across the inner pages: ordinary words in the text face instead of tiny spaced capitals */
+.font-mono.uppercase { font-family: var(--font-sans) !important; font-size: 0.84rem !important; font-weight: 600; letter-spacing: 0 !important; text-transform: none !important; }
+.text-\[0\.76rem\] { font-size: 0.84rem !important; }
+.text-\[0\.7rem\] { font-size: 0.8rem !important; }
+
+/* Headings are one colour, upright */
+h1 em, h2 em { font-style: normal !important; color: inherit !important; }

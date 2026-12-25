@@ -14,6 +14,8 @@ export interface LandingPage {
   key: IntentKey;
   path: string;
   navLabel: string;
+  /** One line on the home page card: what is specific to this business. */
+  card: string;
   eyebrow: string;
   h1: string;
   sub: string;
@@ -37,15 +39,16 @@ export const LANDING_PAGES: LandingPage[] = [
     key: 'healthcare',
     path: 'healthcare-diagnostic-space',
     navLabel: 'Healthcare & Diagnostics',
+    card: 'The upcoming Apollo Hospital is directly opposite, and patients reach every floor by lift.',
     eyebrow: 'Healthcare & diagnostics',
     h1: 'Clinic, Pathology Lab & Diagnostic Space Opposite the Upcoming Apollo Hospital, Varanasi',
     sub: 'Open floors on a 24 m wide north-facing road in Bada Lalpur, with the Apollo Hospital opposite (upcoming, under construction) and NIFT Varanasi about 100 m away.',
     answerQ: 'Is SHRINEVA suitable for a clinic, pathology lab or diagnostic centre?',
-    answer: `SHRINEVA offers open-plan commercial floor plates of ${MARKETING_AREA.carpet} carpet directly opposite the upcoming Apollo Hospital on a 24-metre-wide north-facing road, with a 10-passenger lift, a fire exit on every level and 12+ car parking. The hospital is under construction and not yet operational. Healthcare use is subject to floor suitability and statutory approvals.`,
+    answer: `SHRINEVA offers open-plan commercial floor plates of ${MARKETING_AREA.carpet} carpet directly opposite the upcoming Apollo Hospital on a 24-metre-wide north-facing road, with an 8-passenger lift, a fire exit on every level and 12+ car parking. The hospital is under construction and not yet operational. Healthcare use is subject to floor suitability and statutory approvals.`,
     cards: [
       { title: 'Directly opposite an upcoming hospital', text: 'The Apollo Hospital across the 24 m road is under construction and not yet operational. SHRINEVA makes no footfall claim; the location is simply opposite the site.' },
       { title: 'Open-plan commercial floor plates', text: `Each upper floor is ${MARKETING_AREA.gross} gross (${MARKETING_AREA.carpet} carpet) in one open plate, which can be planned for consulting rooms, sample collection, reporting and waiting areas. Part-floor leasing is possible.` },
-      { title: 'Lift and fire exit', text: 'One 10-passenger lift serves all floors, and every level has a dedicated fire exit.' },
+      { title: 'Lift and fire exit', text: 'One 8-passenger lift serves all floors, and every level has a dedicated fire exit.' },
       { title: 'Parking and road access', text: 'Parking for 12+ cars at ground level and about 50 ft of frontage on a 24-metre-wide road.' },
     ],
     categoriesHeading: 'Healthcare operators who can enquire',
@@ -58,7 +61,7 @@ export const LANDING_PAGES: LandingPage[] = [
       },
       {
         q: 'Can SHRINEVA host a pathology lab or diagnostic centre?',
-        a: `Open floors of ${MARKETING_AREA.carpet} carpet can be planned for lab or diagnostic layouts, with a 10-passenger lift and fire exits on every level. Suitability depends on the chosen floor and the applicable statutory approvals for your operation. Share your requirement and we will confirm feasibility at a site visit.`,
+        a: `Open floors of ${MARKETING_AREA.carpet} carpet can be planned for lab or diagnostic layouts, with an 8-passenger lift and fire exits on every level. Suitability depends on the chosen floor and the applicable statutory approvals for your operation. Share your requirement and we will confirm feasibility at a site visit.`,
       },
       {
         q: 'Can I lease part of a floor for a clinic?',
@@ -71,16 +74,17 @@ export const LANDING_PAGES: LandingPage[] = [
     key: 'office',
     path: 'office-bank-coaching-space',
     navLabel: 'Office, Bank & Coaching',
+    card: 'Counters at the glass front, 28 desks, or four classrooms: one floor takes any of these.',
     eyebrow: 'Offices, banks & coaching',
     h1: 'Bare-Shell Office, Bank Branch & Coaching Institute Space in Varanasi',
     sub: 'Three open-shell floors on a 24 m wide north-facing road in Bada Lalpur: lease a whole floor, part of a floor or several floors.',
     answerQ: 'What office, bank or coaching space does SHRINEVA offer in Varanasi?',
-    answer: `SHRINEVA offers three open-shell floors of ${MARKETING_AREA.gross} gross (${MARKETING_AREA.carpet} carpet) each on a 24-metre-wide north-facing road in Bada Lalpur, with about 50 ft of frontage, a 10-passenger lift, 12+ car parking and a fire exit on every level. Lease a whole floor, part of a floor, or several floors.`,
+    answer: `SHRINEVA offers three open-shell floors of ${MARKETING_AREA.gross} gross (${MARKETING_AREA.carpet} carpet) each on a 24-metre-wide north-facing road in Bada Lalpur, with about 50 ft of frontage, an 8-passenger lift, 12+ car parking and a fire exit on every level. Lease a whole floor, part of a floor, or several floors.`,
     cards: [
       { title: 'Frontage and parking for branches', text: 'About 50 ft of frontage on a 24 m road and parking for 12+ cars suit customer-facing branches. Bank, ATM and NBFC formats depend on the operator’s own requirements and approvals.' },
       { title: 'Open plates for offices', text: 'Open-plan floor plates with flexible tenant layouts let corporate, IT and consulting teams plan their own space. The floors are open shells, so the fit-out is yours.' },
       { title: 'Space for institutes and coworking', text: 'A whole floor can be divided into classrooms or workspaces. NIFT Varanasi is about 100 m away, and Deendayal Hastkala Sankul (Varanasi Trade Centre) is nearby.' },
-      { title: 'Lift, fire exit and Vastu', text: 'A 10-passenger lift, a fire exit on every level and a Vastu-compliant layout.' },
+      { title: 'Lift, fire exit and Vastu', text: 'An 8-passenger lift, a fire exit on every level and a Vastu-compliant layout.' },
     ],
     categoriesHeading: 'Businesses who can enquire',
     categories: ['Banks, ATMs and NBFCs', 'Insurance branches', 'Corporate and regional offices', 'IT companies and consulting firms', 'Coaching, education and training institutes', 'Coworking operators'],
@@ -105,15 +109,16 @@ export const LANDING_PAGES: LandingPage[] = [
     key: 'retail',
     path: 'retail-showroom-cafe-space',
     navLabel: 'Retail, Showroom & Café',
+    card: 'Forty feet of glass on a 24 m road, about 100 m from the NIFT Varanasi campus.',
     eyebrow: 'Retail, showrooms & cafés',
     h1: 'Main-Road Showroom, Retail & Café Space Near NIFT Varanasi',
     sub: 'About 50 ft of frontage on a 24 m wide north-facing road in Bada Lalpur, about 100 m from the NIFT Varanasi campus and opposite the upcoming Apollo Hospital.',
     answerQ: 'Is SHRINEVA suitable for a showroom, retail store or café in Varanasi?',
-    answer: `SHRINEVA has about 50 ft of frontage on a 24-metre-wide north-facing road in Bada Lalpur, about 100 metres from the NIFT Varanasi campus and opposite the upcoming Apollo Hospital. Floors offer ${MARKETING_AREA.carpet} carpet, 12+ car parking and a 10-passenger lift. Restaurant and café use is subject to municipal, fire and FSSAI approvals.`,
+    answer: `SHRINEVA has about 50 ft of frontage on a 24-metre-wide north-facing road in Bada Lalpur, about 100 metres from the NIFT Varanasi campus and opposite the upcoming Apollo Hospital. Floors offer ${MARKETING_AREA.carpet} carpet, 12+ car parking and an 8-passenger lift. Restaurant and café use is subject to municipal, fire and FSSAI approvals.`,
     cards: [
       { title: 'Main-road visibility', text: 'About 50 ft of frontage on a 24-metre-wide road, with a glass front on each upper floor.' },
       { title: 'Near NIFT and the Trade Centre', text: 'The NIFT Varanasi campus is about 100 m away, and Deendayal Hastkala Sankul (Varanasi Trade Centre) is about 330 m along the road. Fashion, design and textile businesses can enquire.' },
-      { title: 'Parking for customers', text: 'Parking for 12+ cars at ground level, and a 10-passenger lift to the upper floors.' },
+      { title: 'Parking for customers', text: 'Parking for 12+ cars at ground level, and an 8-passenger lift to the upper floors.' },
       { title: 'Food businesses', text: 'Restaurants, cafés, bakeries and QSR brands can be considered, subject to municipal, fire and FSSAI approvals and floor suitability.' },
     ],
     categoriesHeading: 'Businesses who can enquire',
@@ -157,7 +162,7 @@ export const HERO_INTENTS: Record<string, HeroIntent> = {
   office: {
     key: 'office',
     title: 'Office, bank & coaching space in Bada Lalpur, Varanasi',
-    sub: `Open-shell floors of ${MARKETING_AREA.gross} with 50 ft frontage, a 10-passenger lift and 12+ car parking. Lease a whole floor or part of one.`,
+    sub: `Open-shell floors of ${MARKETING_AREA.gross} with 50 ft frontage, an 8-passenger lift and 12+ car parking. Lease a whole floor or part of one.`,
   },
   retail: {
     key: 'retail',

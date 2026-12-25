@@ -10,12 +10,14 @@
  *   3. Find an area need ("2,000 sq ft", "1000 to 1500 sqft", "need 800") and answer it against the real floor sizes.
  *   4. Match every key phrase of every entry against the words. Longer phrases win over shorter ones that sit inside them, so
  *      "how much space" is about area and not about rent; a one-letter typo in a long word still matches.
- *   5. Answer with the best entry (and a second one when the question clearly has two parts), or say honestly that it is not
+ *   5. Answer in one sentence (config/chaix.brief.ts) with a "More detail" button that opens the full answer.
+ *      Answer with the best entry (and a second one when the question clearly has two parts), or say honestly that it is not
  *      confirmed. Nothing is ever invented: the text of every answer comes from the knowledge base.
  */
 import {
   ACTIONS, ActionKind, Bi, ChaixAction, FLOOR_AWARE, FLOOR_ENTRIES, GROUND_AWARE, KB, KbEntry, Lang, PINNED, SUIT_IDS, UNKNOWN, ans, pts,
 } from '../../config/chaix.knowledge';
+import { BRIEF, QUICK } from '../../config/chaix.brief';
 import { MARKETING_AREA } from '../../config/property.config';
 
 export interface ChaixChip { id: string; label: string }
@@ -165,7 +167,7 @@ const THRESHOLD = 3;
 const WEAK_MIN = 0.9;
 
 /** `raw` is the sum of the phrase scores (what the thresholds look at); `score` is `raw` times the entry's weight (only used to order ties). */
-interface Hit { entry: KbEntry; raw: number; score: number; exact: number }
+interface Hit { entry: KbEntry; raw: number; score: number; exact: number; at: number[] }
 
 /** Scores every entry against the words. Longer phrases claim their words first, so a shorter phrase inside them does not also count. */
 function rank(toks: string[]): { hits: Hit[]; claimed: boolean[] } {
@@ -211,7 +213,7 @@ function rank(toks: string[]): { hits: Hit[]; claimed: boolean[] } {
     if (!c.typo) exactScores.set(c.entry, (exactScores.get(c.entry) ?? 0) + c.score);
   }
   const hits = [...scores.entries()]
-    .map(([entry, raw]) => ({ entry, raw, score: raw * (entry.weight ?? 1), exact: exactScores.get(entry) ?? 0 }))
+    .map(([entry, raw]) => ({ entry, raw, score: raw * (entry.weight ?? 1), exact: exactScores.get(entry) ?? 0, at: own.get(entry.id) ?? [] }))
     // on a tie, the word that was typed exactly beats the word that only looks like a typo of another entry's key ("store" is not "storey")
     .sort((a, b) => b.score - a.score || b.exact - a.exact || (b.entry.weight ?? 1) - (a.entry.weight ?? 1) || KB.indexOf(a.entry) - KB.indexOf(b.entry));
   return { hits, claimed: claim.map((c) => c > 0) };
@@ -364,9 +366,23 @@ const SUIT_CUES = new Set(['suitable', 'suit', 'suits', 'suited', 'suitability',
 const SOFT_IDS = new Set(['greeting', 'thanks', 'bye', 'ack']);
 const WANTS_CALLBACK = new Set(['rent', 'sale', 'approvals', 'power', 'water', 'hvac', 'internet', 'loading', 'loadunload', 'security', 'visibility', 'two-wheeler', 'ownership', 'broker']);
 
-function compose(entries: KbEntry[], lang: Lang, extra?: { text?: Bi; next?: string[]; actions?: ChaixAction[] }): ChaixReply {
+/** The message joins two questions ("rent and parking", "size, height"). */
+const AND = /[,&+/]|(?:^|\s)(?:and|aur|or|ya|plus|also|n|और|या)(?:\s|$)/i;
+const QUICK_IDS = new Set(QUICK.map((k) => k.id));
+const MORE: Record<Lang, string> = { en: 'More detail', hi: 'और जानकारी' };
+/** The one-sentence answer of an entry, or '' when it has none (greetings, the grouped specification lists). */
+const briefOf = (e: KbEntry, lang: Lang): string => { const b = BRIEF[e.id]; return b ? b[lang] : QUICK_IDS.has(e.id) ? pick(e.a, lang) : ''; };
+
+/**
+ * `full` false (what the chat uses): the one-sentence answers, and a first follow-up button that opens the full answer.
+ * `full` true: the complete, point-wise answer.
+ */
+function compose(entries: KbEntry[], lang: Lang, full: boolean, extra?: { text?: Bi; next?: string[]; actions?: ChaixAction[] }): ChaixReply {
   const lead = entries[0];
-  const text = extra?.text ? pick(extra.text, lang) : entries.map((e) => pick(e.a, lang)).join('\n\n');
+  const short = !full && !extra?.text && entries.every((e) => briefOf(e, lang)) ? entries.map((e) => briefOf(e, lang)).join('\n') : '';
+  const deeper = short ? entries.filter((e) => !QUICK_IDS.has(e.id)).map((e) => e.id) : [];
+  const whole = extra?.text ? pick(extra.text, lang) : entries.map((e) => pick(e.a, lang)).join('\n\n');
+  const text = short || (!full && extra?.text ? whole.split('\n')[0] : whole);
   const actionList: ChaixAction[] = [];
   for (const a of extra?.actions ?? entries.flatMap((e) => e.actions ?? [])) {
     if (!actionList.some((x) => x.kind === a.kind && x.href === a.href && x.label.en === a.label.en)) actionList.push(a);
@@ -379,15 +395,15 @@ function compose(entries: KbEntry[], lang: Lang, extra?: { text?: Bi; next?: str
     ids,
     titles: entries.map((e) => e.title),
     matched: true,
-    actions: resolveActions(actionList.slice(0, 3), lang),
-    chips: chipsFor(next, lang, ids, wantsCallback),
+    actions: resolveActions(actionList.slice(0, short ? 2 : 3), lang),
+    chips: [...(deeper.length ? [{ id: `more:${deeper.join('+')}`, label: MORE[lang] }] : []), ...chipsFor(next, lang, ids, wantsCallback)],
     callback: lead.id === 'callback',
     lang,
   };
 }
 
 /** The answer to a typed message. `pageLang` is the language of the page the visitor is on (Hindi on /hi). */
-export function replyToText(raw: string, pageLang: Lang = 'en'): ChaixReply {
+export function replyToText(raw: string, pageLang: Lang = 'en', full = false): ChaixReply {
   const message = raw.trim().slice(0, 300);
   const lang: Lang = detectLang(message) === 'hi' ? 'hi' : pageLang;
   const all = tokenise(message);
@@ -406,7 +422,7 @@ export function replyToText(raw: string, pageLang: Lang = 'en'): ChaixReply {
   // An area need ("I need 1500 sq ft") is answered against the real floor sizes, plus the business if one is named.
   if (need) {
     const a = areaReply(need, lang);
-    return { ...compose([BY_ID.get('availability') as KbEntry], lang, { text: a.text, next: a.next, actions: [ACTIONS.visit, ACTIONS.callback] }), ids: ['area-fit'], titles: ['Area requirement'] };
+    return { ...compose([BY_ID.get('availability') as KbEntry], lang, full, { text: a.text, next: a.next, actions: [ACTIONS.visit, ACTIONS.callback] }), ids: ['area-fit'], titles: ['Area requirement'] };
   }
 
   // A floor is a qualifier: it decides the answer only when the question is about floors, or about nothing else.
@@ -415,7 +431,8 @@ export function replyToText(raw: string, pageLang: Lang = 'en'): ChaixReply {
     const aware = ref === 0 ? GROUND_AWARE : FLOOR_AWARE;
     if (top ? aware.has(top.id) : unclaimed.length === 0) {
       const e = ref === 0 ? FLOOR_ENTRIES.ground : ref === 1 ? FLOOR_ENTRIES.first : ref === 2 ? FLOOR_ENTRIES.second : FLOOR_ENTRIES.third;
-      return compose([e], lang);
+      const also = !full && AND.test(message) ? strong.filter((h) => !aware.has(h.entry.id) && !SUIT_IDS.has(h.entry.id)).slice(0, 2).map((h) => h.entry) : [];
+      return compose([e, ...also], lang, full);
     }
   }
 
@@ -425,19 +442,34 @@ export function replyToText(raw: string, pageLang: Lang = 'en'): ChaixReply {
     const bizHits = lead.filter((h) => SUIT_IDS.has(h.entry.id) && h.raw >= THRESHOLD);
     const biz = bizHits.find((h) => h.entry.id !== 'businesses') ?? bizHits[0];          // a named business beats the general "which businesses" answer
     if (biz && lead[0] !== biz && (lead[0].entry.id === 'businesses' || LANDMARK_IDS.has(lead[0].entry.id) || toks.some((t) => SUIT_CUES.has(t)))) ordered = [biz, ...lead.filter((h) => h !== biz)];
-    const top = ordered[0];
+    let top = ordered[0];
+    const near = (h: Hit): boolean => h.score >= 0.75 * top.score && h.raw >= THRESHOLD;
+    const sameWords = (a: Hit, b: Hit): boolean => a.at.some((x, i) => x && b.at[i]);
+    // One word, two topics ("map" is the map link and the location): the small question that is exactly about it answers, alone.
+    const quick = QUICK_IDS.has(top.entry.id) ? undefined : ordered.slice(1, 3).find((h) => QUICK_IDS.has(h.entry.id) && h.exact > 0 && near(h) && sameWords(top, h));
+    if (quick) top = quick;
     const chosen = [top.entry];
-    const second = ordered[1];
+    // (in a short answer, "how big is one floor" stays about the size and does not also list the ways to lease)
+    const second = ordered.find((h) => h !== top && !sameWords(top, h) && (full || AND.test(message) || !(FLOOR_AWARE.has(top.entry.id) && FLOOR_AWARE.has(h.entry.id))));
     // A business answer already carries the location and the building, so it never shares a bubble with another answer.
     if (second && second.score >= 0.75 * top.score && second.raw >= THRESHOLD && !SUIT_IDS.has(top.entry.id) && !SUIT_IDS.has(second.entry.id)) chosen.push(second.entry);
+    // Short answers: "size, height and parking" gets one sentence for each, up to three.
+    if (!full && AND.test(message) && !SUIT_IDS.has(top.entry.id)) {
+      const used = [top, ...ordered.filter((h) => h.entry === chosen[1])];
+      for (const h of ordered) {
+        if (chosen.length >= 3) break;
+        if (chosen.includes(h.entry) || SUIT_IDS.has(h.entry.id) || h.raw < THRESHOLD || h.exact === 0 || used.some((u) => sameWords(u, h))) continue;
+        chosen.push(h.entry); used.push(h);
+      }
+    }
     // A second business in the same question ("a bank or a restaurant") is offered as the first follow-up instead of a second long answer.
     const other = ordered.find((h) => !chosen.includes(h.entry) && SUIT_IDS.has(h.entry.id) && h.raw >= THRESHOLD);
-    return compose(chosen, lang, other ? { next: [other.entry.id, ...chosen.flatMap((e) => e.next ?? [])] } : undefined);
+    return compose(chosen, lang, full, other ? { next: [other.entry.id, ...chosen.flatMap((e) => e.next ?? [])] } : undefined);
   }
 
   // Short pleasantries only count when nothing else matched
   const soft = hits.find((h) => SOFT_IDS.has(h.entry.id) && h.raw >= THRESHOLD);
-  if (soft && toks.length <= 6) return compose([soft.entry], lang);
+  if (soft && toks.length <= 6) return compose([soft.entry], lang, full);
 
   return unknown(lang);
 }
@@ -474,15 +506,19 @@ export function explain(raw: string): { tokens: string[]; floor: number | null; 
 }
 
 /** The answer for a chip (an entry id). */
-export function replyToId(id: string, lang: Lang): ChaixReply {
+export function replyToId(id: string, lang: Lang, full = false): ChaixReply {
+  if (id.startsWith('more:')) {
+    const list = id.slice(5).split('+').map((x) => BY_ID.get(x)).filter((x): x is KbEntry => !!x);
+    return list.length ? compose(list, lang, true) : unknown(lang);
+  }
   const e = BY_ID.get(id);
   if (!e) return unknown(lang);
-  return compose([e], lang);
+  return compose([e], lang, full);
 }
 
 export function greeting(lang: Lang): ChaixReply {
   const e = BY_ID.get('greeting') as KbEntry;
-  return { ...compose([e], lang), chips: [] };
+  return { ...compose([e], lang, true), chips: [] };
 }
 
 /** For tests and the build gate: how many key phrases the index holds. */

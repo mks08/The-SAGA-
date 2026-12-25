@@ -13,6 +13,13 @@ question; the chat so far goes with it).
 configs as the pages and the brochure, and each visitor question is matched to one of those answers. That is deliberate: it can
 never invent a figure, a rent, an approval or a date. When something is not confirmed it says so and offers to pass the question on.
 
+
+## One-sentence answers
+
+ChaiX answers in one sentence. The sentences are in `config/chaix.brief.ts`: `BRIEF` has one for every topic, `QUICK` has the small questions that need nothing more (length and width, PIN code, map link, deposit, how many seats). "More detail" opens the full answer from `chaix.knowledge.ts`. "Size, height and parking" gets one sentence for each. `node scripts/test-chaix.js --lines` prints every one-line question with its answer.
+
+The button says "Ask ChaiX", moves a little soon after the page loads, then opens a card with real questions chosen by the part of the page in view (`teasers` in `chaix.text.ts`). A tap asks the question. The cross keeps the card closed for the visit.
+
 ## Where things live
 
 | What | File |
@@ -73,14 +80,14 @@ as HTML, so an answer cannot inject markup.
 The test fails the build (and so blocks the zip) if an answer: quotes a rent, price, deposit or any charge; says "column-free"; says
 "handover", studio, serviced stay or hotel; mentions night or golden-hour views; calls the Apollo Hospital anything but upcoming or
 under construction; states the completion month as anything but a target subject to approvals; quotes "footfall" as a number or a
-promise (only "footfall potential" is used, and no footfall figures are published); gives the lift as anything but 10-passenger;
+promise (only "footfall potential" is used, and no footfall figures are published); gives the lift as anything but 8-passenger;
 names a road as anything but the 24 m wide road; puts a phone number or email that is not the published one into an answer; or
 claims an approval that the owner's switch in `property.config.ts` has not turned on. The owner asked for no disclaimer line under the
 message box, so there is none; do not add one back.
 
 ## Send my question to the team
 
-The form has the same four fields as every other enquiry form on the site: name, mobile number and email (all required) and the
+The form asks for a name and a mobile number; the email is optional, and the
 question (filled in with what they last asked; the placeholder suggests adding the business, the space and the parking need). On Send,
 the browser posts to `/api/lead.php` with kind `chaix`:
 

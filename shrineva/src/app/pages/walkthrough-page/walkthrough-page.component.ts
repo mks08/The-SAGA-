@@ -1,7 +1,8 @@
 import { Component, OnInit } from '@angular/core';
+import { AnalyticsService } from '../../core/services/analytics.service';
 import { SeoService } from '../../core/services/seo.service';
 import { PROGRESS_UPDATES, ProgressUpdate } from '../../config/content.config';
-import { MediaItem } from '../../config/media.config';
+import { FILM, MediaItem } from '../../config/media.config';
 import { openLeadPath, openLightbox } from '../../core/ui-events';
 
 @Component({
@@ -9,9 +10,12 @@ import { openLeadPath, openLightbox } from '../../core/ui-events';
   templateUrl: './walkthrough-page.component.html',
 })
 export class WalkthroughPageComponent implements OnInit {
+  video = FILM;
+  jump(v: HTMLVideoElement, at: number): void { v.currentTime = at; void v.play().catch(() => undefined); }
+  played(): void { this.analytics.event('film_play'); }
   progress = PROGRESS_UPDATES;
 
-  constructor(private seo: SeoService) {}
+  constructor(private seo: SeoService, private analytics: AnalyticsService) {}
   ngOnInit(): void { this.seo.apply('walkthrough'); }
 
   /** Opens the dated progress photographs in the image viewer, starting at the one that was pressed. */

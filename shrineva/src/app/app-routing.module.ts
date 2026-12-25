@@ -9,6 +9,7 @@ import { WalkthroughPageComponent } from './pages/walkthrough-page/walkthrough-p
 import { LandingPageComponent } from './pages/landing-page/landing-page.component';
 import { LocationContactPageComponent } from './pages/location-contact-page/location-contact-page.component';
 import { PrivacyDisclaimerPageComponent } from './pages/privacy-disclaimer-page/privacy-disclaimer-page.component';
+import { AboutPageComponent } from './pages/about-page/about-page.component';
 import { HindiPageComponent } from './pages/hindi-page/hindi-page.component';
 
 const routes: Routes = [
@@ -19,6 +20,7 @@ const routes: Routes = [
   { path: 'retail-showroom-cafe-space', component: LandingPageComponent, data: { landing: 'retail' } },
   { path: 'location-contact', component: LocationContactPageComponent },
   { path: 'floor-plans', component: FloorPlansPageComponent },
+  { path: 'about', component: AboutPageComponent },
   { path: 'leasing', component: LeasingPageComponent },
   { path: 'privacy-disclaimer', component: PrivacyDisclaimerPageComponent },
   { path: 'terms', component: TermsPageComponent },
