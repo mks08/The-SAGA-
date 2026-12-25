@@ -31,14 +31,14 @@
         {{ property.contact.phoneDisplay }}
       </a>
       <button id="nav-book-cta" type="button" class="btn-primary btn-sm !whitespace-nowrap" (click)="openPopup()">
-        Schedule a visit <span class="arrow" aria-hidden="true">→</span>
+        Book a visit
       </button>
     </div>
 
     <!-- Tablets and landscape phones (the phone action bar is hidden from 768 px, the full menu bar starts at 1280 px): the visit button stays in the header -->
     <div class="flex items-center gap-2 xl:hidden">
       <button type="button" class="btn-primary btn-sm hidden !whitespace-nowrap md:inline-flex" (click)="openPopup()">
-        Schedule a visit <span class="arrow" aria-hidden="true">→</span>
+        Book a visit
       </button>
       <!-- Hamburger -->
       <button type="button" class="grid size-11 place-items-center rounded-full border border-paper/20 text-paper" [class.open]="menuOpen"
@@ -67,7 +67,7 @@
       </a>
       <a [routerLink]="hindi ? '/' : '/hi'" [attr.hreflang]="hindi ? 'en-IN' : 'hi-IN'" [attr.lang]="hindi ? 'en' : 'hi'" (click)="closeMenu()" class="flex min-h-[44px] items-center border-b border-paper/10 py-3.5 text-[1.1rem] text-brass-soft">{{ hindi ? 'View in English' : 'हिंदी में देखें' }}</a>
       <div class="mt-8 grid gap-3">
-        <button type="button" class="btn-primary w-full" (click)="openPopup()">Schedule a visit <span class="arrow" aria-hidden="true">→</span></button>
+        <button type="button" class="btn-primary w-full" (click)="openPopup()">Book a visit</button>
         <a [href]="waHref" class="btn-whatsapp w-full" target="_blank" rel="noopener">WhatsApp leasing</a>
         <div class="mt-3 grid gap-2 text-[0.95rem] text-paper/80">
           <a [href]="'tel:' + property.contact.phoneE164" class="min-h-[44px] flex items-center">{{ property.contact.phoneDisplay }}</a>

@@ -30,7 +30,9 @@ const fs = require('fs');
 const path = require('path');
 const { load, root } = require('./lib/load-ts.js');
 
-const eng = load(path.join(root, 'src/app/core/chaix/chaix-engine.ts'));
+const chat = load(path.join(root, 'src/app/core/chaix/chaix-engine.ts'));
+// The chat answers in one sentence with a "More detail" button. The checks below read the full answers; section 4 checks the sentences.
+const eng = { ...chat, replyToText: (t, l) => chat.replyToText(t, l, true), replyToId: (i, l) => chat.replyToId(i, l, true) };
 const kb = load(path.join(root, 'src/app/config/chaix.knowledge.ts'));
 const prop = load(path.join(root, 'src/app/config/property.config.ts'));
 const fmt = load(path.join(root, 'src/app/components/chaix/chaix.format.ts'));
@@ -61,14 +63,14 @@ q('who are you', 'who'); q('are you a bot', 'who'); q('are you human?', 'who'); 
 
 // the building
 q('tell me about shrineva', 'overview'); q('what is this property', 'overview'); q('give me the full details', 'overview'); q('about the project', 'overview');
-q('what is the area of each floor', 'areas', { text: G }); q('how big is each floor', 'areas'); q('carpet area', 'areas', { text: C }); q('total built up area', 'areas'); q('plot size', 'plot'); q('size of the floor', 'areas'); q('how much space is there', 'areas'); q('dimensions of the floor', 'areas'); q('area in sq ft', 'areas');
+q('what is the area of each floor', 'areas', { text: G }); q('how big is each floor', 'areas'); q('carpet area', 'areas', { text: C }); q('total built up area', 'total-area'); q('plot size', 'plot'); q('size of the floor', 'areas'); q('how much space is there', 'areas'); q('dimensions of the floor', 'floor-size'); q('area in sq ft', 'areas');
 q('how many floors are there', 'floors'); q('number of floors', 'floors'); q('is it G+3', 'floors'); q('how many storeys', 'floors');
 q('which floors are available', 'availability'); q('is any floor vacant', 'availability'); q('what is available for lease', ['availability', 'lease-options']); q('availability', 'availability'); q('is space available', 'availability');
 q('is the first floor available', 'floor-1', { text: G }); q('1st floor details', 'floor-1'); q('first floor area', 'floor-1'); q('floor 1', 'floor-1');
 q('2nd floor', 'floor-2'); q('second floor available?', 'floor-2'); q('floor two', 'floor-2');
 q('third floor', 'floor-3'); q('3rd floor details', 'floor-3'); q('top floor', 'floor-3'); q('is the top floor free', 'floor-3');
 q('ground floor', 'ground'); q('what is on the ground floor', 'ground'); q('ground floor area', 'ground'); q('is the ground floor available', 'ground'); q('parking level', 'ground');
-q('can I take half a floor', 'lease-options'); q('part of a floor', 'lease-options'); q('I want to lease a full floor', 'lease-options'); q('do you give small spaces', 'lease-options'); q('can I lease two floors', 'lease-options'); q('long term lease', 'lease-options'); q('can the floor be divided', 'lease-options');
+q('can I take half a floor', 'min-area'); q('part of a floor', 'min-area'); q('I want to lease a full floor', 'lease-options'); q('do you give small spaces', 'min-area'); q('can I lease two floors', 'lease-options'); q('long term lease', 'lease-terms'); q('can the floor be divided', 'lease-options');
 q('is it furnished', 'condition'); q('will the floor come with interiors', 'condition'); q('can I make changes to my floor', 'condition'); q('what condition are the floors in', 'condition'); q('who does the fit-out', 'condition');
 q('is there parking', 'parking'); q('how many cars can park', 'parking'); q('car parking for customers', 'parking'); q('parking capacity', 'parking');
 q('bike parking', 'two-wheeler'); q('two wheeler parking', 'two-wheeler'); q('scooter parking space', 'two-wheeler');
@@ -80,7 +82,7 @@ q('signage', 'visibility'); q('can I put a hoarding board', 'visibility'); q('ro
 
 // location
 q('where is the property', 'location'); q('address', 'location'); q('how to reach', 'location'); q('google maps location', 'location'); q('send me the location', 'location'); q('where is it located', 'location'); q('directions', 'location');
-q('what is nearby', 'nearby'); q('landmarks near the building', 'nearby'); q('nearby places', 'nearby');
+q('what is nearby', 'nearby'); q('landmarks near the building', ['nearby', 'landmark']); q('nearby places', 'nearby');
 q('how far is apollo hospital', ['apollo', 'nearby']); q('apollo', 'apollo'); q('is apollo hospital open', 'apollo');
 q('how far is nift', 'nift'); q('NIFT Varanasi', 'nift');
 q('varanasi trade centre', 'trade'); q('distance from the ring road', 'ring'); q('how far is the airport', 'airport'); q('distance from railway station', 'railway'); q('varanasi cantt station', 'railway');
@@ -96,7 +98,7 @@ q('x ray machine floor load', 'loading'); q('how much weight can the floor take'
 q('cctv', 'security'); q('is there a security guard', 'security'); q('is the building secure', 'security');
 
 // money: never a figure, always the leasing team
-q('what is the rent', 'rent', { callback: false }); q('rate per sq ft', 'rent'); q('price', 'rent'); q('security deposit', 'rent'); q('how much is the rent for the 2nd floor', 'rent'); q('rent of third floor', 'rent'); q('is the rent negotiable', 'rent'); q('maintenance charges', 'rent'); q('lease rate', 'rent'); q('cost of the floor', 'rent');
+q('what is the rent', 'rent', { callback: false }); q('rate per sq ft', 'rent'); q('price', 'rent'); q('security deposit', 'lease-terms'); q('how much is the rent for the 2nd floor', 'rent'); q('rent of third floor', 'rent'); q('is the rent negotiable', 'rent'); q('maintenance charges', 'rent'); q('lease rate', 'rent'); q('cost of the floor', 'rent');
 q('can I buy a floor', 'sale'); q('is it for sale', 'sale'); q('selling price', ['sale', 'rent']);
 
 // businesses
@@ -128,7 +130,7 @@ q('send me the brochure', 'brochure'); q('download pdf', 'brochure'); q('brochur
 q('specifications', 'spec'); q('amenities', 'spec'); q('what facilities are there', 'spec'); q('key features', 'spec');
 q('what are the specifications', 'spec'); q('full specification sheet', 'spec'); q('building specification', 'spec-building'); q('site specification', 'spec-site'); q('access and safety', 'spec-access'); q('project specification', 'spec-project'); q('specifications of the building', 'spec-building'); q('site details', 'spec-site'); q('safety specifications', 'spec-access');
 q('स्पेसिफिकेशन बताइए', 'spec', { lang: 'hi' }); q('बिल्डिंग स्पेसिफिकेशन', 'spec-building', { lang: 'hi' }); q('साइट स्पेसिफिकेशन', 'spec-site', { lang: 'hi' });
-q('I want to visit', 'visit'); q('site visit', 'visit'); q('can I visit on sunday', 'visit'); q('book an appointment', 'visit'); q('schedule a visit', 'visit'); q('visiting hours', 'visit');
+q('I want to visit', 'visit'); q('site visit', 'visit'); q('can I visit on sunday', 'visit'); q('book an appointment', 'visit'); q('schedule a visit', 'visit'); q('visiting hours', 'hours');
 q('contact number', 'contact'); q('phone number', 'contact'); q('email id', 'contact'); q('whatsapp number', 'contact');
 q('call me back', 'callback', { callback: true }); q('talk to someone', 'callback', { callback: true }); q('please call me', 'callback', { callback: true }); q('I want to speak to the owner', ['callback', 'ownership']); q('have the leasing team contact me', 'callback', { callback: true });
 q('who is the owner', 'ownership'); q('who owns this building', 'ownership'); q('who is the developer', 'ownership');
@@ -204,7 +206,7 @@ const SPEC = {
   'Front': { to: 'glass-front', q: ['is there a glass front', 'glass facade', 'natural light and windows', 'काँच का फ्रंट है क्या'], en: ['glass front'], hi: ['काँच'] },
   'Condition': { to: 'condition', q: ['is it an open shell', 'will the tenant do the fit-out', 'ओपन शेल है क्या'], en: ['open shell'], hi: ['ओपन शेल'] },
   'Parking': { to: 'parking', q: ['how many cars can park', 'is the parking covered', 'पार्किंग है क्या'], en: ['covered', 'ground level'], hi: ['कवर्ड', 'ग्राउंड'] },
-  'Passenger lift': { to: 'lift', q: ['how many passengers can the lift carry', 'is there a passenger lift', 'लिफ्ट कितने लोगों की है'], en: ['10-passenger'], hi: ['10 यात्रियों'] },
+  'Passenger lift': { to: 'lift', q: ['how many passengers can the lift carry', 'is there a passenger lift', 'लिफ्ट कितने लोगों की है'], en: ['8-passenger'], hi: ['8 यात्रियों'] },
   'Lift and stair lobby': { to: 'lift', q: ['where is the lift lobby', 'where is the lift and stair core', 'लिफ्ट कहाँ है'], en: ['east side', 'walkways'], hi: ['पूर्व', 'पैदल'] },
   'Staircase': { to: 'lift', q: ['how wide is the staircase', 'staircase width', 'सीढ़ी कितनी चौड़ी है'], en: ['staircase'], hi: ['सीढ़ी'] },
   'Fire escape': { to: 'fire', q: ['is there a fire escape', 'fire exit on every floor', 'फायर एक्ज़िट है क्या'], en: ['every level', 'fire exit'], hi: ['हर स्तर', 'फायर एक्ज़िट'] },
@@ -296,11 +298,11 @@ if (process.argv.includes('--spec')) {
   const MUST = {
     en: [[/footfall potential/, 'the words "footfall potential"'], [/Apollo Hospital/, 'the Apollo Hospital'], [/upcoming/, '"upcoming"'], [/under construction/, '"under construction"'], [/NIFT/, 'NIFT'], [/Trade Centre/, 'the Trade Centre'], [/Ring Road/, 'the Ring Road'], [new RegExp(ring.replace(/\s/g, '\\s')), `the Ring Road distance (${ring})`],
       [/24 m wide road/, 'the 24 m road'], [new RegExp(FTF[2].replace(/[′″]/g, '.')), `the upper floor-to-floor height (${FTF[2]})`], [new RegExp(FTF[1].replace(/[′″]/g, '.')), `the ground floor-to-floor height (${FTF[1]})`], [/open floor plate/i, 'the open floor plate'], [/glass front/i, 'the glass front'],
-      [new RegExp(park.replace('+', '\\+') + ' cars'), `parking (${park} cars)`], [/10-passenger lift/i, 'the 10-passenger lift'], [/fire exit/i, 'the fire exit'], [/floor plans/, 'the floor plans'], [/3D explorer/, 'the 3D explorer'], [/columns are marked/, 'the note that columns are marked on the plans'],
+      [new RegExp(park.replace('+', '\\+') + ' cars'), `parking (${park} cars)`], [/8-passenger lift/i, 'the 8-passenger lift'], [/fire exit/i, 'the fire exit'], [/floor plans/, 'the floor plans'], [/3D explorer/, 'the 3D explorer'], [/columns are marked/, 'the note that columns are marked on the plans'],
       [/subject to floor suitability and approvals/i, 'the approvals line'], [/send your question to the team/, '"send your question to the team"'], [new RegExp(prop.PROPERTY.contact.phoneDisplay.replace(/\+/g, '\\+')), 'the phone number'], [new RegExp(prop.PROPERTY.contact.publicEmail.replace(/\./g, '\\.')), 'the email']],
     hi: [[/उच्च फुटफॉल संभावना/, '"उच्च फुटफॉल संभावना"'], [/Apollo Hospital/, 'Apollo Hospital'], [/निर्माणाधीन/, '"निर्माणाधीन"'], [/NIFT/, 'NIFT'], [/ट्रेड सेंटर/, 'the Trade Centre'], [/रिंग रोड/, 'the Ring Road'], [new RegExp(ring.replace(' km', ' किमी').replace(/\s/g, '\\s')), `the Ring Road distance (${ring})`],
       [/24 मीटर चौड़ी सड़क/, 'the 24 m road'], [new RegExp(FTF[2].replace(/[′″]/g, '.')), `the upper floor-to-floor height (${FTF[2]})`], [new RegExp(FTF[1].replace(/[′″]/g, '.')), `the ground floor-to-floor height (${FTF[1]})`], [/खुली फ़्लोर प्लेट/, 'the open floor plate'], [/काँच का फ्रंट/, 'the glass front'],
-      [new RegExp(park.replace('+', '\\+') + ' कारों'), `parking (${park} cars)`], [/10 यात्रियों की लिफ्ट/, 'the 10-passenger lift'], [/फायर एक्ज़िट/, 'the fire exit'], [/फ़्लोर प्लान/, 'the floor plans'], [/3D एक्सप्लोरर/, 'the 3D explorer'], [/कॉलम दर्शाए/, 'the note that columns are marked on the plans'],
+      [new RegExp(park.replace('+', '\\+') + ' कारों'), `parking (${park} cars)`], [/8 यात्रियों की लिफ्ट/, 'the 8-passenger lift'], [/फायर एक्ज़िट/, 'the fire exit'], [/फ़्लोर प्लान/, 'the floor plans'], [/3D एक्सप्लोरर/, 'the 3D explorer'], [/कॉलम दर्शाए/, 'the note that columns are marked on the plans'],
       [/उपयुक्तता और अनुमतियों के अधीन/, 'the approvals line'], [/अपना सवाल टीम को भेजिए/, '"send your question to the team"'], [new RegExp(prop.PROPERTY.contact.phoneDisplay.replace(/\+/g, '\\+')), 'the phone number'], [new RegExp(prop.PROPERTY.contact.publicEmail.replace(/\./g, '\\.')), 'the email']],
   };
   // "other use" (hostel, school …) has no footfall line: footfall is beside the point there, and the answer says the use is confirmed by the team
@@ -415,6 +417,7 @@ const SHARED = {
   direction: ['location'],       // "directions" (how to get there) and "direction" (which way it faces) are the same word after cleaning
   students: ['coaching'],
   dekhna: ['visit'],
+  steps: ['lease-options'], noc: ['fire'], 'see the building': ['walkthrough'],
 };
 const swallowed = [];
 for (const e of kb.KB) {
@@ -445,7 +448,7 @@ const FORBIDDEN = [
   [/(guarantee|assured|ensured|promised)\s+(footfall|customers|patients|business)|footfall (is|will be) (guaranteed|assured)|\b(heavy|massive|huge|large) footfall/i, 'a footfall or customer guarantee'],
   [/stadium road/i, '"Stadium Road" (the owner wants "24 metre wide road")'],
   [/golden[- ]hour|night view|day\s*\/\s*night|day and night view|सूर्यास्त|सूर्योदय|रात के (समय|दृश्य)|शाम के समय/i, 'time-of-day wording (the owner does not want it mentioned)'],
-  [/\b(?:[0-9]|1[1-9]|[2-9][0-9])[- ]passenger lift/i, 'lift capacity other than 10 passengers'],
+  [/\b(?:[0-79]|[1-9][0-9])[- ]passenger lift/i, 'lift capacity other than 8 passengers'],
   [/60\s*[–-]\s*70 ?m/i, '"60-70 m" distance'],
   [/\bhand-?over\b|हैंडओवर|हस्तांतरण/i, '"handover" (the owner wants "project completion")'],
   [/\bstudio\b|\b2 ?BHK\b|serviced[- ]stay|service apartment|\bresidential (unit|apartment)s?\b|\bhotel\b/i, 'studio / residential / hotel wording (the building is commercial)'],
@@ -459,10 +462,11 @@ const add = (label, t) => { if (t) texts.push([label, t]); };
 for (const e of entries) for (const lang of ['en', 'hi']) { add(`${e.id} (${lang})`, e.a[lang]); for (const a of e.actions || []) add(`${e.id} action (${lang})`, a.label[lang]); if (e.chip) add(`${e.id} chip (${lang})`, e.chip[lang]); }
 for (const lang of ['en', 'hi']) add(`unknown (${lang})`, kb.UNKNOWN[lang]);
 for (const p of kb.PINNED) for (const lang of ['en', 'hi']) add(`pinned chip (${lang})`, p.q[lang]);
+for (const [id, b] of Object.entries(load(path.join(root, 'src/app/config/chaix.brief.ts')).BRIEF)) { add(`short ${id} (en)`, b.en); add(`short ${id} (hi)`, b.hi); }
 for (const need of ['300 sq ft', '1500 sq ft', '3300 sq ft', '5000 sq ft', '12000 sq ft']) for (const prefix of ['I need ', 'मुझे चाहिए ']) add(`area reply "${prefix}${need}"`, eng.replyToText(prefix + need).text);
 for (const [name, a] of Object.entries(kb.ACTIONS)) for (const lang of ['en', 'hi']) add(`action ${name} (${lang})`, a.label[lang]);
 // the launcher's speech bubble and the window's own words (labels: the wording rules apply, the answer-structure rules do not)
-for (const [lang, T] of [['en', winText.CHAIX_EN], ['hi', winText.CHAIX_HI]]) for (const key of ['launcher', 'launcherAria', 'promptHelp', 'promptName', 'online', 'promptAria', 'promptDismiss', 'title', 'subtitle', 'placeholder', 'formHint', 'pinnedLabel']) add(`chip window ${key} (${lang})`, T[key]);
+for (const [lang, T] of [['en', winText.CHAIX_EN], ['hi', winText.CHAIX_HI]]) for (const key of ['launcher', 'launcherAria', 'promptLead', 'promptGo', 'promptAria', 'promptDismiss', 'title', 'subtitle', 'placeholder', 'formHint', 'pinnedLabel']) add(`chip window ${key} (${lang})`, T[key]);
 const phones = new Set([prop.PROPERTY.contact.phoneDisplay].map((p) => p.replace(/\D/g, '').slice(-10)));
 const email = prop.PROPERTY.contact.publicEmail.toLowerCase();
 
@@ -582,8 +586,84 @@ for (const [name, a] of Object.entries(kb.ACTIONS)) {
     if (frag && !new RegExp(`id="${frag}"`).test(allSrc)) fail(`action ${name}: no element with id="${frag}" for "${a.href}"`);
   }
   if (a.kind === 'tel' && !/^\+91\d{10}$/.test(a.href || '')) fail(`action ${name}: "${a.href}" is not a +91 phone link`);
-  if (a.kind === 'url' && !/^https:\/\//.test(a.href || '')) fail(`action ${name}: "${a.href}" is not an https link`);
+  if (a.kind === 'url' && !/^(https:\/\/|assets\/)/.test(a.href || '')) fail(`action ${name}: "${a.href}" is not an https link or a file of this site`);
+  if (a.kind === 'url' && /^assets\//.test(a.href || '') && !fs.existsSync(path.join(root, 'src', a.href))) fail(`action ${name}: "${a.href}" does not exist`);
 }
+
+// ── 4. One-line questions, one-sentence answers ───────────────────────────────────────────────────────────────────────
+// What a visitor really types: one or two words, no grammar, Hinglish. Each must reach its topic and come back as ONE sentence.
+const LINES = {
+  areas: ['size', 'size?', 'area', 'area kitna hai', 'sqft', 'carpet area', 'kitna bada hai', 'floor size', 'how big', 'क्षेत्रफल'],
+  'total-area': ['total area', 'total carpet area', 'building size', 'kul area'],
+  'floor-size': ['floor plan size', 'size of the floor plan', 'length and width', 'dimensions of the floor', 'floor width', 'lambai chaudai'],
+  height: ['height', 'ceiling height', 'floor height', 'ऊँचाई'],
+  floorplate: ['columns', 'pillars', 'any column inside'],
+  floors: ['how many floors', 'floors', 'kitne floor hai'],
+  availability: ['available?', 'what is available', 'khali hai', 'क्या उपलब्ध है'],
+  'floor-1': ['1st floor', 'first floor'], 'floor-2': ['2nd floor'], 'floor-3': ['third floor', 'top floor'], ground: ['ground floor'],
+  parking: ['parking', 'parking hai', 'car parking', 'पार्किंग'],
+  lift: ['lift', 'lift hai kya', 'elevator', 'lift capacity', 'लिफ्ट'],
+  fire: ['fire exit', 'fire safety'],
+  road: ['road width', 'road kitna chauda', 'frontage'],
+  plot: ['plot size', 'plot area'],
+  location: ['location', 'address', 'where is it', 'kahan hai', 'पता'],
+  'map-link': ['map', 'google map', 'location bhejo', 'gps'],
+  pincode: ['pin code'], landmark: ['landmark'],
+  apollo: ['apollo', 'apollo hospital kitna door'], nift: ['nift', 'nift distance'], ring: ['ring road'],
+  rent: ['rent', 'rent?', 'price', 'kiraya', 'kiraya kitna hai', 'rate per sqft', 'किराया'],
+  'lease-terms': ['deposit', 'lock in period', 'security deposit', 'lease period'],
+  'min-area': ['half floor', 'small office', 'minimum area'],
+  seats: ['how many seats', 'how many people', 'kitne log'],
+  floorplans: ['floor plan', 'floor plans', 'naksha', 'layout'],
+  'plan-pdf': ['floor plan pdf', 'download floor plan', 'floor plan bhejo'],
+  brochure: ['brochure', 'pdf'],
+  status: ['when ready', 'kab ready hoga', 'possession', 'status', 'completion'],
+  hours: ['timing', 'open on sunday'],
+  contact: ['phone number', 'contact', 'whatsapp', 'email'],
+  visit: ['visit', 'site visit', 'can i see it'],
+  banks: ['bank', 'bank branch'], healthcare: ['clinic', 'pathology lab'], coaching: ['coaching'], food: ['cafe', 'restaurant'], retail: ['showroom'], office: ['office'],
+  water: ['washroom', 'toilet', 'water'], power: ['electricity', 'generator', 'power backup'], hvac: ['ac'], internet: ['wifi', 'internet'],
+  vastu: ['vastu'], entries: ['entrance', 'gate'], approvals: ['vda approved?', 'approval'], sale: ['for sale', 'can i buy'], roof: ['terrace'],
+};
+const sentences = (t) => t.replace(/leasing@shrineva\.in/g, 'mail').replace(/\+91 81140 80609/g, 'number').split(/[.।?!](?:\s|$)/).filter((x) => x.trim()).length;
+let lineCount = 0;
+for (const [id, list] of Object.entries(LINES)) for (const line of list) {
+  const r = chat.replyToText(line);
+  lineCount++;
+  if (!r.ids.includes(id)) { fail(`one-line question "${line}": expected ${id}, got ${r.ids.join(', ')}`); continue; }
+  if (r.text.split('\n').length > r.ids.length) fail(`one-line question "${line}" should get one sentence per topic, got: ${r.text}`);
+}
+// Joined questions get one sentence for each part
+for (const [line, ids] of [['rent and deposit', ['rent', 'lease-terms']], ['size, height and parking', ['areas', 'height', 'parking']], ['rent kitna hai aur parking hai kya', ['rent', 'parking']], ['floor plan and size', ['floorplans', 'areas']],
+  ['map and parking', ['map-link', 'parking']], ['kiraya or lift', ['rent', 'lift']], ['size of the first floor and is there parking', ['floor-1', 'parking']]]) {
+  const r = chat.replyToText(line);
+  lineCount++;
+  if (r.ids.length !== ids.length || !ids.every((id) => r.ids.includes(id))) fail(`joined question "${line}": expected ${ids.join(' + ')}, got ${r.ids.join(' + ')}`);
+}
+// Every question on the launcher's card is answered in one sentence (a tap asks it)
+for (const [lang, T] of [['en', winText.CHAIX_EN], ['hi', winText.CHAIX_HI]]) for (const list of Object.values(T.teasers)) for (const line of list) {
+  const r = chat.replyToText(line, lang);
+  lineCount++;
+  if (!r.matched) fail(`launcher question "${line}" is not answered`);
+  if (r.text.split('\n').length > (/ and | और /.test(line) ? 2 : 1)) fail(`launcher question "${line}" should get one sentence, got: ${r.text}`);
+  if (process.argv.includes('--lines')) console.log('» ' + line.padEnd(46) + r.text);
+}
+const brief = load(path.join(root, 'src/app/config/chaix.brief.ts'));
+const NO_BRIEF = new Set(['greeting', 'thanks', 'bye', 'ack', 'who', 'help', 'callback', 'ownership', 'language', 'privacy']);
+for (const e of kb.KB) for (const lang of ['en', 'hi']) {
+  const r = chat.replyToId(e.id, lang);
+  const quick = brief.QUICK.some((x) => x.id === e.id);
+  const b = brief.BRIEF[e.id] || (quick ? e.a : null);
+  if (!b) { if (!NO_BRIEF.has(e.id) && e.a[lang].split('\n').length > 2 && !/^spec-/.test(e.id)) fail(`entry "${e.id}" has no one-sentence answer in chaix.brief.ts`); continue; }
+  if (sentences(b[lang]) !== 1) fail(`the short answer of "${e.id}" (${lang}) is not one sentence: ${b[lang]}`);
+  if (b[lang].length > 210) fail(`the short answer of "${e.id}" (${lang}) is too long (${b[lang].length} characters)`);
+  if (r.text !== b[lang]) fail(`replyToId(${e.id}, ${lang}) does not answer with its sentence`);
+  const more = r.chips.find((c) => c.id.startsWith('more:'));
+  if (!quick) { if (!more) fail(`"${e.id}" (${lang}) has no "More detail" button`); else if (chat.replyToId(more.id, lang).text !== (e.a[lang])) fail(`"More detail" of "${e.id}" (${lang}) does not open the full answer`); }
+  else if (more) fail(`"${e.id}" is a one-sentence topic and should not offer "More detail"`);
+}
+for (const id of Object.keys(brief.BRIEF)) if (!kb.KB.some((e) => e.id === id) && !/^floor-[123]$/.test(id)) fail(`chaix.brief.ts: no topic called "${id}"`);
+if (process.argv.includes('--lines')) for (const list of Object.values(LINES)) for (const line of list) console.log(line.padEnd(28) + chat.replyToText(line).text.replace(/\n/g, ' / '));
 
 // ── Report ─────────────────────────────────────────────────────────────────────────────────────────────────────────────
 const keyCount = eng.KEY_COUNT;
@@ -593,4 +673,4 @@ if (problems.length) {
   console.error('');
   process.exit(1);
 }
-console.log(`ChaiX test passed: ${passed} questions + ${specTable.length} specification questions (every sheet row and every not-confirmed item), ${kb.KB.length} entries, ${keyCount} key phrases, ${texts.length} answer texts scanned (English and Hindi).`);
+console.log(`ChaiX test passed: ${lineCount} one-line questions, ${passed} questions + ${specTable.length} specification questions (every sheet row and every not-confirmed item), ${kb.KB.length} entries, ${keyCount} key phrases, ${texts.length} answer texts scanned (English and Hindi).`);

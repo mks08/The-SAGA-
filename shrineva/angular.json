@@ -76,6 +76,28 @@
               "extractLicenses": false,
               "sourceMap": true,
               "namedChunks": true
+            },
+            "preview": {
+              "fileReplacements": [
+                {
+                  "replace": "src/environments/environment.ts",
+                  "with": "src/environments/environment.prod.ts"
+                },
+                {
+                  "replace": "src/app/preview.ts",
+                  "with": "src/app/preview.on.ts"
+                }
+              ],
+              "budgets": [
+                {
+                  "type": "initial",
+                  "maximumWarning": "820kb",
+                  "maximumError": "1mb"
+                }
+              ],
+              "outputHashing": "all",
+              "outputPath": "dist/preview",
+              "baseHref": "./"
             }
           },
           "defaultConfiguration": "production"

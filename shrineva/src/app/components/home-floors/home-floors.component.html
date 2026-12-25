@@ -1,0 +1,37 @@
+<section id="plans" data-rail="Floors" class="hf" aria-labelledby="home-floors-title">
+  <div class="container-srineva hf-grid">
+    <div class="hf-text">
+      <h2 id="home-floors-title" class="font-display text-display-lg text-ink">Three floors, one plan</h2>
+      <p class="hf-lead">Floors 1, 2 and 3 are the same. Take a whole floor, part of a floor, or more than one.</p>
+
+      <table>
+        <caption class="sr-only">Area, height and status of each floor</caption>
+        <thead><tr><th scope="col">Floor</th><th scope="col">Gross</th><th scope="col">Carpet</th><th scope="col" class="opt">Height</th><th scope="col">Status</th></tr></thead>
+        <tbody>
+          <tr *ngFor="let r of rows">
+            <th scope="row">{{ r.name }}</th>
+            <td>{{ r.gross | number }} <span>sq ft</span></td>
+            <td>{{ r.carpet ? (r.carpet | number) : '–' }} <span *ngIf="r.carpet">sq ft</span></td>
+            <td class="opt">{{ r.height }}</td>
+            <td><button *ngIf="r.carpet; else plain" type="button" (click)="ask(r.name)" aria-haspopup="dialog" [attr.aria-label]="'Ask about ' + r.name">{{ r.status }} <span aria-hidden="true">→</span></button><ng-template #plain>{{ r.status }}</ng-template></td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="hf-dl">
+        <a class="btn-primary" [href]="pdf.href" download="SHRINEVA-floor-plans.pdf" data-track-source="floors">Download the floor plans <span aria-hidden="true">↓</span></a>
+        <p>One PDF, {{ pdf.pages }} pages: the Google location, the ground level, and floors 1 to 3.</p>
+      </div>
+      <a class="hf-more" routerLink="/floor-plans">All dimensions and the site plan <span aria-hidden="true">→</span></a>
+    </div>
+
+    <ul class="hf-plans">
+      <li *ngFor="let p of plans; let i = index">
+        <button type="button" (click)="enlarge(i)" aria-haspopup="dialog" [attr.aria-label]="'Enlarge the plan: ' + p.name">
+          <img [src]="p.item.thumb" [alt]="p.item.alt" [attr.width]="p.item.width / 2" [attr.height]="p.item.height / 2" loading="lazy" decoding="async">
+        </button>
+        <p>{{ p.name }} <a [href]="p.pdf" download data-track-source="floors" [attr.aria-label]="'Download the plan of ' + p.name">PDF <span aria-hidden="true">↓</span></a></p>
+      </li>
+    </ul>
+  </div>
+</section>

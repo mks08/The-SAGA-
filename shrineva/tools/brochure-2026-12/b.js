@@ -1,0 +1,1 @@
+const { chromium } = require('/opt/npm-tools/node_modules/playwright');(async()=>{const b=await chromium.launch({args:['--allow-file-access-from-files']});const p=await b.newPage();await p.goto('file:///home/claude/v2/bro/b.html');await p.waitForTimeout(900);await p.pdf({path:'/home/claude/v2/bro/raw.pdf',width:'210mm',height:'297mm',printBackground:true});await b.close()})()

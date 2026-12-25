@@ -1,6 +1,13 @@
 # SHRINEVA — Hostinger (Apache / LiteSpeed) rules for the static Angular build.
 # Domain-agnostic: nothing here names the domain, so it works unchanged for shrineva.in or any alias.
 
+# Only if your host runs Apache (Hostinger runs LiteSpeed, which needs nothing here): Apache answers /floor-plans with a 301 to /floor-plans/ before
+# rule 3a below can serve the page, so every canonical URL (no trailing slash) would redirect. Test with: curl -I https://your-domain/floor-plans
+# If it shows 301 instead of 200, remove the # from the next three lines. Do not enable them on LiteSpeed (it lists DirectorySlash as unsupported).
+# <IfModule mod_dir.c>
+# DirectorySlash Off
+# </IfModule>
+
 <IfModule mod_rewrite.c>
 RewriteEngine On
 
@@ -23,6 +30,13 @@ RewriteRule ^growth/?$ https://%{HTTP_HOST}/location-contact [R=301,L]
 RewriteRule ^gallery/?$ https://%{HTTP_HOST}/walkthrough [R=301,L]
 RewriteRule ^brokers/?$ https://%{HTTP_HOST}/leasing [R=301,L]
 
+# 2c. Markdown for AI readers: a client that asks for it (Accept: text/markdown) gets the page's index.md instead of the HTML.
+RewriteCond %{HTTP_ACCEPT} text/markdown [NC]
+RewriteRule ^$ index.md [L]
+RewriteCond %{HTTP_ACCEPT} text/markdown [NC]
+RewriteCond %{DOCUMENT_ROOT}/$1/index.md -f
+RewriteRule ^([a-z0-9-]+)/?$ $1/index.md [L]
+
 # 3a. /floor-plans (no slash) serves /floor-plans/index.html directly, so the URL matches the canonical (no 301 to /floor-plans/)
 RewriteCond %{REQUEST_FILENAME} -d
 RewriteCond %{REQUEST_FILENAME}/index.html -f
@@ -36,7 +50,7 @@ RewriteRule ^ - [L]
 # 4. Known app routes fall back to the app if their static folder is missing. Anything else is a real 404
 #    (see ErrorDocument below), so crawlers do not index junk URLs as copies of the home page.
 #    Keep this list in step with src/app/config/seo.config.ts; `npm run build` fails if a route is missing.
-RewriteRule ^(floor-plans|walkthrough|location-contact|healthcare-diagnostic-space|office-bank-coaching-space|retail-showroom-cafe-space|leasing|hi|privacy-disclaimer|terms)/?$ index.html [L]
+RewriteRule ^(floor-plans|walkthrough|about|location-contact|healthcare-diagnostic-space|office-bank-coaching-space|retail-showroom-cafe-space|leasing|hi|privacy-disclaimer|terms)/?$ index.html [L]
 </IfModule>
 
 # Unknown URLs: real 404 status with the app shell (404.html), which sends visitors to the home page.
@@ -53,7 +67,20 @@ AddOutputFilterByType DEFLATE text/html text/css text/plain text/xml application
 <FilesMatch "\.(html|css|js|json|xml|txt|svg)$">
 Header append Vary Accept-Encoding
 </FilesMatch>
-# The brochure and plan PDFs are handed out through the enquiry form (name, mobile number and email): keep them out of search results.
+# The same URL can answer with HTML or Markdown (rule 2c), so caches must key on the Accept header too.
+<FilesMatch "\.(html|md)$">
+Header append Vary Accept
+</FilesMatch>
+# Tells AI assistants where the text version of the site is (the pages also link to it in <head>).
+<FilesMatch "\.html$">
+Header append Link "</llms.txt>; rel=\"alternate\"; type=\"text/plain\"; title=\"llms.txt\""
+</FilesMatch>
+# Markdown alternates are for AI readers: serve them as Markdown and keep them out of search results (the HTML pages are the ones to rank).
+<FilesMatch "\.md$">
+Header set Content-Type "text/markdown; charset=utf-8"
+Header set X-Robots-Tag "noindex"
+</FilesMatch>
+# The brochure and plan PDFs download straight away from the site; keep the files themselves out of search results (the pages carry the same facts).
 # Delete this block if you would rather let Google index the PDFs.
 <FilesMatch "\.pdf$">
 Header set X-Robots-Tag "noindex, noarchive"
@@ -75,6 +102,7 @@ ExpiresByType font/woff "access plus 1 year"
 ExpiresByType text/css "access plus 1 year"
 ExpiresByType application/javascript "access plus 1 year"
 ExpiresByType application/pdf "access plus 1 week"
+ExpiresByType video/mp4 "access plus 1 month"
 </IfModule>
 
 # Security headers (no inline-script CSP yet: Angular injects inline styles; see README)
@@ -93,6 +121,9 @@ Header set Cache-Control "public, max-age=31536000, immutable"
 # HTTPS only: browsers remember this for 180 days (the redirect above already sends everyone to HTTPS).
 Header always set Strict-Transport-Security "max-age=15552000" env=HTTPS
 </IfModule>
+
+# Video (the 50-second walkthrough film)
+AddType video/mp4 .mp4
 
 # Plain-text files for crawlers and AI assistants are served as UTF-8 text (Hindi text in llms-full.txt must not turn into mojibake)
 AddDefaultCharset UTF-8

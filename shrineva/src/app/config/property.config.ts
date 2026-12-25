@@ -141,7 +141,7 @@ export const PLAN = {
     staircase: '5′-3″ flights · 24 risers',
     eastRecess: '4′-0″ × 26′-3″',
   },
-  lift: { capacity: '10 passengers', adjective: '10-passenger', count: 1 },
+  lift: { capacity: '8 passengers', adjective: '8-passenger', count: 1 },
 };
 
 export const PROPERTY = {
@@ -163,7 +163,7 @@ export const PROPERTY = {
    * Google Business Profile, Facebook page, Instagram, LinkedIn page, JustDial, MagicBricks / 99acres / Housing.com listing.
    * Never add a placeholder URL: an empty list is omitted from the markup.
    */
-  sameAs: [] as string[],
+  sameAs: ['https://maps.google.com/maps?cid=15831409347077659976'] as string[],
 
   contact: {
     /** Enquiry-form recipient (also used by the FormSubmit backup route). */
@@ -177,6 +177,8 @@ export const PROPERTY = {
     // WhatsApp number. Do not add a second number to the site, the structured data, ChaiX or the PDFs.
     phoneDisplay: '+91 81140 80609',
     phoneE164: '+918114080609',
+    /** Owner, live site 24 Nov 2026. */
+    hoursText: 'Call or WhatsApp every day, 8 am to 10 pm. Site visits by appointment.',
     whatsappDisplay: '+91 81140 80609',
     whatsappE164: '918114080609',
     whatsappMessage: 'Hi, I am interested in commercial space at SHRINEVA Bada Lalpur',
@@ -221,7 +223,7 @@ export const PROPERTY = {
    * the tag and this switch disagree, or if wider approval wording appears.
    */
   approvals: {
-    vda: { label: 'VDA approved', title: 'Approved by the Varanasi Development Authority', show: true },
+    vda: { label: 'VDA approved', title: 'Approved by the Varanasi Development Authority', show: false },
   },
 
   /**
@@ -266,7 +268,7 @@ export const PROPERTY = {
 
   infrastructure: {
     confirmed: [
-      { label: 'Passenger Lift', value: '1 lift · 10 passengers', status: 'confirmed' },
+      { label: 'Passenger Lift', value: '1 lift · 8 passengers', status: 'confirmed' },
       { label: 'Staircase', value: '5′-3″ flights', status: 'confirmed' },
       { label: 'Floor-to-Floor Height', value: 'Parking level 9′-6″ · upper floors 11′-6″ (3.51 m)', status: 'confirmed' },
       { label: 'Road Frontage', value: 'About 50 ft on a 24 m road (architect\'s sheet: 49′-5½″)', status: 'confirmed' },
@@ -507,7 +509,7 @@ export const PROPERTY = {
   preferredFloorOptions: ['Any', 'Floor 1', 'Floor 2', 'Floor 3'],
 
   images: {
-    hero: 'assets/images/renders/facade-day.webp',
+    hero: 'assets/images/hero/building-1400.webp',
     logo: 'assets/images/shrineva-logo.webp',
     og: 'https://shrineva.in/assets/images/og-shrineva.jpg',
   },

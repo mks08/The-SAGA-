@@ -1,0 +1,14 @@
+<section class="pt" aria-labelledby="paths-title" id="business-paths" data-rail="Uses">
+  <div class="container-srineva">
+    <h2 id="paths-title" class="font-display text-display-lg text-ink">What each business gets</h2>
+    <ul>
+      <li *ngFor="let l of cards">
+        <a [routerLink]="'/' + l.path">
+          <img [src]="l.img.sm" [attr.srcset]="l.img.sm + ' 800w, ' + l.img.src + ' 1440w'" sizes="(min-width: 768px) 32vw, 100vw" alt="" [attr.width]="size.w" [attr.height]="size.h" loading="lazy" decoding="async">
+          <h3>{{ l.navLabel }}</h3>
+          <p>{{ l.card }}</p>
+        </a>
+      </li>
+    </ul>
+  </div>
+</section>

@@ -31,13 +31,13 @@ const template = fs.readFileSync(path.join(distDir, 'index.html'), 'utf8');
 
 const { AppServerModule, renderModule } = require(serverMain);
 
-const HERO_SIZES = '100vw';
+const HERO_SIZES = '(min-width: 1024px) 58vw, 100vw';
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
 /** The home page paints the hero image first: preload exactly the file the hero shows. */
 function heroPreload() {
   const v = HERO;
-  return `<link rel="preload" as="image" href="${v.src960}" imagesrcset="${v.src960} 960w, ${v.src1920} 1920w" imagesizes="${HERO_SIZES}" fetchpriority="high">`;
+  return `<link rel="preload" as="image" href="${v.src960}" imagesrcset="${v.src960} 800w, ${v.src1920} 1400w" imagesizes="${HERO_SIZES}" fetchpriority="high">`;
 }
 
 async function renderRoute(route) {

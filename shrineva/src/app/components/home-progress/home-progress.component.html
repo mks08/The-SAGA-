@@ -1,0 +1,27 @@
+<section id="status" data-rail="Progress" class="hp" aria-labelledby="home-status-title">
+  <div class="container-srineva">
+    <header>
+      <h2 id="home-status-title" class="font-display text-display-lg text-ink">Where the work has reached</h2>
+      <p>The concrete structure is complete. Completion is targeted for {{ status.completion.value }}, subject to approvals. Updated {{ status.updated }}.</p>
+    </header>
+
+    <div class="hp-pics">
+      <figure class="is-today">
+        <button type="button" (click)="enlarge()" aria-haspopup="dialog" aria-label="See the site photographs">
+          <img [src]="today.src" [alt]="today.alt" [attr.width]="today.width" [attr.height]="today.height" loading="lazy" decoding="async">
+        </button>
+        <figcaption>On site, {{ status.photosTaken }}</figcaption>
+      </figure>
+      <figure>
+        <img [src]="plan.src1920" [alt]="plan.alt" width="1400" height="1330" loading="lazy" decoding="async">
+        <figcaption>As planned</figcaption>
+      </figure>
+    </div>
+
+    <ol class="hp-steps">
+      <li *ngFor="let s of status.stages" [class]="'is-' + s.state"><strong>{{ s.title }}</strong><span>{{ s.label }}</span></li>
+    </ol>
+
+    <p class="hp-links"><button type="button" class="btn-outline" (click)="visit()" aria-haspopup="dialog">See it for yourself</button><a routerLink="/walkthrough">Film and more photographs <span aria-hidden="true">→</span></a></p>
+  </div>
+</section>

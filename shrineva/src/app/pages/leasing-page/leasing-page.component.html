@@ -5,8 +5,6 @@
   subtitle="Floors of about 3,500 sq ft (about 3,100 sq ft carpet), leased whole or in part, on long-term commercial leases.">
 </app-page-header>
 
-<app-project-timeline [showPhotos]="false"></app-project-timeline>
-
 <section class="bg-paper py-10 md:py-14" aria-labelledby="lease-avail">
   <div class="container-srineva grid items-start gap-8 lg:grid-cols-[1fr_1fr] lg:gap-10">
     <div>
@@ -31,8 +29,8 @@
       <h2 class="mt-10 font-display text-[1.5rem] text-ink">Brochure and plans</h2>
       <p class="mt-2 max-w-md text-[0.95rem] leading-relaxed text-ink/75">The brochure carries the floor plans, the specification and the project timeline. The leasing team shares the terms and the technical details directly.</p>
       <div class="mt-4 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-        <button type="button" class="btn-primary justify-center" (click)="openBrochure()" aria-haspopup="dialog">Download the brochure <span class="font-normal opacity-80">PDF</span></button>
-        <button type="button" class="btn-outline justify-center" (click)="openVisit()" aria-haspopup="dialog">Schedule a visit</button>
+        <button type="button" class="btn-primary justify-center" (click)="openBrochure()">Download the brochure <span aria-hidden="true">↓</span></button>
+        <button type="button" class="btn-outline justify-center" (click)="openVisit()" aria-haspopup="dialog">Book a visit</button>
       </div>
       <p class="mt-5 text-[0.92rem] text-ink/75">
         Or call <a [href]="'tel:' + property.contact.phoneE164" class="font-semibold text-ink underline-offset-4 hover:underline">{{ property.contact.phoneDisplay }}</a>,
@@ -42,10 +40,12 @@
     </div>
 
     <div class="rounded-3xl border border-ink/10 bg-white p-5 shadow-soft md:p-7">
-      <app-lead-form anchorId="enquiry" source="leasing_page" idPrefix="lease"></app-lead-form>
+      <app-lead-form anchorId="enquiry" path="query" source="leasing_page" idPrefix="lease"></app-lead-form>
     </div>
   </div>
 </section>
+
+<app-project-timeline [showPhotos]="false"></app-project-timeline>
 
 <app-faq [items]="faqs" heading="Leasing questions" headingId="lease-faq-title"></app-faq>
 </main>

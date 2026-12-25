@@ -4,6 +4,8 @@ import {
 } from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { BuildingModel, LabelDef, LevelRig, RigKey, buildModel, dimensionLines, labelsFor } from './model';
+import { FitId } from './fitouts';
+import { Furniture, furnish } from './furnish';
 import { BASE_Y, DIM, H, LEVEL_ORDER, LevelKey, PLOT_CENTRE, ROOF_Y, wx, wz } from './plan-dims';
 
 /**
@@ -24,6 +26,8 @@ export interface Explorer3DOptions {
   host: HTMLElement;
   level: LevelKey;
   reduceMotion: boolean;
+  /** Show only the chosen floor, furnished as one of the example fit-outs, on a light stage (the home page's "see your business" view). */
+  fit?: FitId;
   /** The north arrow, rotated to follow the camera. */
   compass?: HTMLElement | null;
   onFirstFrame?: () => void;
@@ -79,6 +83,10 @@ export class Explorer3D {
 
   private level: LevelKey;
   private view: ViewPreset | null = 'angle';
+  private furniture?: Furniture;
+  private readonly solo: boolean;
+  /** On a phone the furnished floor is drawn a little larger than the plain fit. */
+  private readonly soloZoom: number;
   /** The visitor's zoom, relative to the distance that fits the plan (1 = fitted). Kept when the floor changes, reset by a preset. */
   private zoomRel = 1;
   private cur!: Cam;
@@ -112,6 +120,9 @@ export class Explorer3D {
     this.opts = opts;
     this.host = opts.host;
     this.level = opts.level;
+    this.solo = !!opts.fit;
+    this.soloZoom = this.solo && opts.host.clientWidth < 520 ? 0.84 : 1.12;
+    this.zoomRel = this.soloZoom;
     const nav = navigator as Navigator & { deviceMemory?: number };
     this.lowPower = (nav.hardwareConcurrency || 8) <= 4 || (nav.deviceMemory || 8) <= 4;
 
@@ -153,6 +164,17 @@ export class Explorer3D {
     this.sun.position.set(-20, 54, -8);
     this.sun.target.position.set(0, 0, PLOT_CENTRE.z);
 
+    if (opts.fit) {
+      // one floor on its own: no road, no other levels, and a brighter, more even light for the light stage
+      this.model.extras.visible = false;
+      this.dims.visible = false;
+      this.model.rigs.forEach((r) => { r.root.visible = r.key === this.level; });
+      this.hemi.color.set('#ffffff'); this.hemi.groundColor.set('#cbbfae'); this.hemi.intensity = 1.05;
+      this.sun.intensity = 2.1; this.sun.color.set('#fff3e0'); this.sun.position.set(-26, 46, -20);
+      this.renderer.toneMappingExposure = 0.9;
+      this.furniture = furnish(opts.fit, BASE_Y[this.level]);
+      this.scene.add(this.furniture.group);
+    }
     this.buildLabels();
     this.setSizeFromHost();
 
@@ -161,7 +183,9 @@ export class Explorer3D {
     this.goal = this.poseFor(this.level, 'angle');
     this.cur = opts.reduceMotion
       ? { ...this.goal }
-      : { yaw: -0.42, pitch: 0.1, dist: this.fitDist(this.level, 'front') * 1.3, tx: 0, ty: 6.5, tz: PLOT_CENTRE.z };
+      : this.solo
+        ? { ...this.goal, yaw: this.goal.yaw - 0.9, pitch: 0.5, dist: this.goal.dist * 1.25 }
+        : { yaw: -0.42, pitch: 0.1, dist: this.fitDist(this.level, 'front') * 1.3, tx: 0, ty: 6.5, tz: PLOT_CENTRE.z };
     this.applyLevel(this.level, opts.reduceMotion);
     this.setDimensions();
     this.updateLabelVisibility();
@@ -186,9 +210,17 @@ export class Explorer3D {
     this.request();
   }
 
+  /** Change the example fit-out standing on the floor. */
+  setFit(id: FitId): void {
+    this.furniture?.dispose();
+    this.furniture = furnish(id, BASE_Y[this.level]);
+    this.scene.add(this.furniture.group);
+    this.request();
+  }
+
   setView(v: ViewPreset): void {
     this.view = v;
-    this.zoomRel = 1;
+    this.zoomRel = this.soloZoom;
     this.goTo(this.poseFor(this.level, v), this.opts.reduceMotion);
     this.opts.onView?.(v);
     this.request();
@@ -216,6 +248,7 @@ export class Explorer3D {
     this.ro?.disconnect();
     this.cleanups.forEach((f) => f());
     this.cleanups = [];
+    this.furniture?.dispose();
     this.dims.geometry.dispose();
     (this.dims.material as LineBasicMaterial).dispose();
     this.model.dispose();
@@ -273,7 +306,7 @@ export class Explorer3D {
     const z0 = ground ? -4.4 : wz(DIM.plate.zGlass), z1 = ground ? wz(DIM.plot.d) : wz(DIM.plate.z1);
     const yLo = ground ? 0 : y0 - H.slab, yHi = y0 + (ground ? 3 : 3.4);
     // the front view shows the floor and the first floor lifted above it
-    const yTop = v === 'front' ? yHi + 10.5 : yHi;
+    const yTop = v === 'front' && !this.solo ? yHi + 10.5 : this.solo ? y0 + 1.6 : yHi;
     const pts: Vector3[] = [];
     for (const x of [x0, x1]) for (const y of [yLo, yTop]) for (const z of [z0, z1]) pts.push(new Vector3(x, y, z));
     const target = new Vector3((x0 + x1) / 2, (yLo + yTop) / 2, (z0 + z1) / 2);
@@ -480,7 +513,8 @@ export class Explorer3D {
   }
 
   private buildLabels(): void {
-    for (const def of labelsFor()) this.labels.push(this.makeLabel(def));
+    for (const def of labelsFor()) if (!this.solo || /-(front|lift|stair|exit)$/.test(def.id)) this.labels.push(this.makeLabel(def));
+    if (this.solo) { this.updateLabelVisibility(); return; }
     this.road = this.makeLabel({ id: 'road', text: '24 m wide road', x: 0, y: 0.05, z: -3.4, levels: ['g'], tone: 'plain', priority: 6 });
     const names: Partial<Record<RigKey, string>> = { f1: 'First floor', f2: 'Second floor', f3: 'Third floor', roof: 'Roof' };
     for (const rig of this.model.rigs) {
@@ -520,7 +554,7 @@ export class Explorer3D {
       if (narrow && l.def.priority > 3) ok = false;
       // keep clear of the edges, the title block at the top left and the buttons along the bottom
       if (ok && (box.x0 < 4 || box.x1 > this.w - 4 || box.y0 < 4 || box.y1 > this.h - BOTTOM_UI + 6)) ok = false;
-      if (ok && box.x0 < 210 && box.y0 < 74) ok = false;
+      if (ok && !this.solo && box.x0 < 210 && box.y0 < 74) ok = false;
       if (ok && taken.some((a) => box.x0 < a.x1 && box.x1 > a.x0 && box.y0 < a.y1 && box.y1 > a.y0)) ok = false;
       if (ok) taken.push(box);
       l.el.style.transform = `translate3d(${Math.round(sx)}px,${Math.round(sy)}px,0) translate(-50%,-100%)`;

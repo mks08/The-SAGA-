@@ -2,7 +2,7 @@
 
 > SHRINEVA is a commercial building for rent or lease at Plot No. D-15, Lalpur Housing Scheme, Bada Lalpur, Varanasi, Uttar Pradesh 221003, India, opposite the upcoming Apollo Hospital and about 100 m from NIFT Varanasi, on a 24 m wide north-facing road. Three open-plan floors of about 3,500 sq ft gross (about 3,100 sq ft carpet) with flexible tenant layouts can be rented or leased whole or in part. The concrete structure is complete; project completion is targeted for March 2027, subject to approvals. Images labelled as renders are indicative.
 
-Last updated: November 2026 (2026-11-20). Source: https://shrineva.in/. Short version: https://shrineva.in/llms.txt.
+Last updated: November 2026 (2026-12-25). Source: https://shrineva.in/. Short version: https://shrineva.in/llms.txt.
 
 ## Key facts
 - Address: Plot No. D-15, Lalpur Housing Scheme, Bada Lalpur, Varanasi, Uttar Pradesh 221003, India.
@@ -11,8 +11,7 @@ Last updated: November 2026 (2026-11-20). Source: https://shrineva.in/. Short ve
 - Location: opposite the upcoming Apollo Hospital (under construction, not yet operational) and about 100 m from the NIFT Varanasi campus, on a 24 m wide north-facing road in Bada Lalpur, about 1 km from Ring Road (NH 135B).
 - Plot and road: 525 sq m plot with about 50 ft of frontage on a 24 m wide road.
 - Floors: three upper floors, each about 3,500 sq ft gross and about 3,100 sq ft carpet. Open-plan commercial floor plates with flexible tenant layouts, offered as open shells to rent or lease whole or in part. Areas are approximate.
-- Building: one 10-passenger lift, a fire exit on every level, Vastu-compliant layout, parking for 12+ cars at ground level.
-- Approval: shown on the site as "VDA approved" (Varanasi Development Authority). Sanction details are not published on the site; ask the leasing team.
+- Building: one 8-passenger lift, a fire exit on every level, Vastu-compliant layout, parking for 12+ cars at ground level.
 - Project status (November 2026): the concrete structure is complete; brickwork, façade, lift and services are in progress; project completion is targeted for March 2027, subject to approvals. Dates are targets and may change. Images labelled as renders are indicative and the design is subject to change.
 - Use of any floor is subject to floor suitability and applicable statutory approvals (municipal, fire and, for food businesses, FSSAI).
 
@@ -33,7 +32,7 @@ About 3,000 sq ft (Open to the road, parking for 12+ cars; About 279 sq m).
 - Frontage: about 50 ft on a 24 m road
 - Parking: For 12+ cars
 - Entries: West and east, to the lift and stair lobby
-- Lift: 10-passenger lift, serves every level
+- Lift: 8-passenger lift, serves every level
 - Fire exit: On every level
 
 ### Floors 1, 2 and 3 (identical)
@@ -41,21 +40,24 @@ About 3,500 sq ft (Gross, on each of Floors 1, 2 and 3; About 3,100 sq ft carpet
 - Floors: 1, 2 and 3 are identical
 - Floor to floor: About 11.5 ft
 - Front: Glass front facing the road
-- Lift: 10-passenger lift, serves every level
+- Lift: 8-passenger lift, serves every level
 - Fire exit: On every level
 - Condition: Open shell, fitted out by the tenant
 
-### Floor by floor (the building explorer on the home page)
-- Ground floor: parking for 12+ cars, covered and open to the road, with west and east entries to the lift and stair lobby.
-- First floor: commercial, about 3,500 sq ft gross (about 3,100 sq ft carpet), an open floor plate with a glass front on the road; available.
-- Second floor: commercial, about 3,500 sq ft gross (about 3,100 sq ft carpet), an open floor plate with a glass front on the road; available.
-- Third floor: commercial, about 3,500 sq ft gross (about 3,100 sq ft carpet), an open floor plate with a glass front on the road; available.
+### Example layouts of one floor (on the home page, with pictures and live 3D)
+- A bank branch: Four counters, a waiting area and two cabins fit in the front third of one floor.
+- A diagnostic centre: Two consulting rooms, sample collection, a lab and two imaging rooms on one floor.
+- A coaching centre: Four classrooms with 138 seats, a reception and a staff table on one floor.
+- An office: Twenty-eight desks, two meeting rooms, two cabins and a lounge on one floor.
+- A showroom: Display along 40 feet of glass, open rails, a cash counter and trial rooms on one floor.
+- A café: Eighty-one seats, a service counter and a kitchen on one floor.
+- What you receive: An open shell of about 3,500 sq ft gross, with the lift, stairs and fire exit in place.
 
 ### What can be leased
 - A whole floor
 - Part of a floor
 - More than one floor
-- about 3,500 sq ft gross per floor (about 3,100 sq ft carpet), in one open floor plate
+- About 3,500 sq ft gross per floor (about 3,100 sq ft carpet), in one open floor plate
 - Full-floor lease or subdivision, subject to requirement
 - Long-term leases accepted
 - Commercial use across Floors 1, 2 and 3, subject to floor suitability and applicable statutory approvals
@@ -63,16 +65,15 @@ About 3,500 sq ft (Gross, on each of Floors 1, 2 and 3; About 3,100 sq ft carpet
 - Brand visibility on a 24 m road, signage and ground-level parking
 
 ### How leasing works
-1. Tell us what you need: Area, use and timing. Schedule a visit, download the brochure or ask a question; call or WhatsApp works too.
+1. Tell us what you need: Area, use and timing. Book a visit, download the brochure or ask a question; call or WhatsApp works too.
 2. See it: The floor options, the plans and a visit to the plot.
 3. Agree the terms: Commercial terms, fit-out and floor condition, in writing.
 
-## Specification (the same figures as page 4 of the brochure)
+## Specification (on the floor plans page)
 ### Project
 - Project: SHRINEVA, Bada Lalpur, Varanasi
 - Status: Under construction
 - Target completion: March 2027, subject to approvals
-- Approval: VDA approved
 - Orientation: Vastu compliant
 
 ### Site
@@ -92,7 +93,7 @@ About 3,500 sq ft (Gross, on each of Floors 1, 2 and 3; About 3,100 sq ft carpet
 
 ### Access and safety
 - Parking: Covered, at ground level, for 12+ cars
-- Passenger lift: One 10-passenger lift, serving every level
+- Passenger lift: One 8-passenger lift, serving every level
 - Lift and stair lobby: One core on the east side, reached by west and east walkways
 - Staircase: 5′-3″ wide flights from the ground level to Floor 3
 - Fire escape: A dedicated exit on every level, marked on the plans
@@ -101,18 +102,17 @@ About 3,500 sq ft (Gross, on each of Floors 1, 2 and 3; About 3,100 sq ft carpet
 Not stated on the site, so ask the leasing team: Fire-fighting systems and clearances; Power and backup supply; Water supply and washrooms; Air-conditioning provision; Fibre and connectivity; Floor loading; Signage permissions; Loading and unloading.
 
 ## Location and approximate distances
-- NIFT Varanasi campus: ≈ 100 m (Near the plot)
 - Apollo Hospital (upcoming): ≈ 50 m (Opposite the plot; under construction, not yet operational)
+- NIFT Varanasi campus: ≈ 100 m (Near the plot)
 - Varanasi Trade Centre: ≈ 330 m (Along the road)
 - Vardhan Hospital, Lalpur: Nearby (Bada Lalpur, opposite the Trade Centre)
 - Ring Road (NH 135B): ≈ 1 km (By road)
 - Ganjari Cricket Stadium: ≈ 20 km (By road, approx.)
 
 ## 3D walkthrough (indicative renders; the design may change)
-- From the road: The building from the 24 m road: open ground level, three glass floors and a sandstone side wall.
-- The road frontage: About 50 ft of frontage on a 24 m wide north-facing road.
-- The facade, lit: Lit floors and an illuminated crown, so the building reads clearly from the road.
-- The entrance: A planted forecourt and an entrance sign at the foot of the building.
+- From the road: The building from the 24 m road: covered ground level and three glass-fronted floors.
+- The front: About 50 ft of frontage, facing north, with a name board over the ground level.
+- The way in: An open forecourt with planting; cars and people enter under the building.
 - East walkway: A covered, lit walkway along the east side of the ground level.
 - The ground level: Open ground level with parking for 12+ cars and clear sight lines to the road.
 - Lift and stair lobby: The lift and stair core that serves every floor, with a clearly marked first-floor entry.
@@ -122,18 +122,18 @@ Not stated on the site, so ask the leasing team: Fire-fighting systems and clear
 Page: https://shrineva.in/healthcare-diagnostic-space
 Clinic, Pathology Lab & Diagnostic Space Opposite the Upcoming Apollo Hospital, Varanasi. Open floors on a 24 m wide north-facing road in Bada Lalpur, with the Apollo Hospital opposite (upcoming, under construction) and NIFT Varanasi about 100 m away.
 
-**Is SHRINEVA suitable for a clinic, pathology lab or diagnostic centre?** SHRINEVA offers open-plan commercial floor plates of about 3,100 sq ft carpet directly opposite the upcoming Apollo Hospital on a 24-metre-wide north-facing road, with a 10-passenger lift, a fire exit on every level and 12+ car parking. The hospital is under construction and not yet operational. Healthcare use is subject to floor suitability and statutory approvals.
+**Is SHRINEVA suitable for a clinic, pathology lab or diagnostic centre?** SHRINEVA offers open-plan commercial floor plates of about 3,100 sq ft carpet directly opposite the upcoming Apollo Hospital on a 24-metre-wide north-facing road, with an 8-passenger lift, a fire exit on every level and 12+ car parking. The hospital is under construction and not yet operational. Healthcare use is subject to floor suitability and statutory approvals.
 
 - Directly opposite an upcoming hospital: The Apollo Hospital across the 24 m road is under construction and not yet operational. SHRINEVA makes no footfall claim; the location is simply opposite the site.
 - Open-plan commercial floor plates: Each upper floor is about 3,500 sq ft gross (about 3,100 sq ft carpet) in one open plate, which can be planned for consulting rooms, sample collection, reporting and waiting areas. Part-floor leasing is possible.
-- Lift and fire exit: One 10-passenger lift serves all floors, and every level has a dedicated fire exit.
+- Lift and fire exit: One 8-passenger lift serves all floors, and every level has a dedicated fire exit.
 - Parking and road access: Parking for 12+ cars at ground level and about 50 ft of frontage on a 24-metre-wide road.
 - Healthcare operators who can enquire: Pathology laboratories; Diagnostic centres; Specialist clinics; Other healthcare operators.
 - Use of any floor is subject to floor suitability and applicable statutory approvals.
 
 **Does SHRINEVA promise patients from the upcoming Apollo Hospital?** No promise is made. The Apollo Hospital opposite SHRINEVA is upcoming and under construction, so it is not yet operational and SHRINEVA makes no claim about patient numbers or footfall. Healthcare tenants should plan around the building’s own specifications and the approvals their operation needs.
 
-**Can SHRINEVA host a pathology lab or diagnostic centre?** Open floors of about 3,100 sq ft carpet can be planned for lab or diagnostic layouts, with a 10-passenger lift and fire exits on every level. Suitability depends on the chosen floor and the applicable statutory approvals for your operation. Share your requirement and we will confirm feasibility at a site visit.
+**Can SHRINEVA host a pathology lab or diagnostic centre?** Open floors of about 3,100 sq ft carpet can be planned for lab or diagnostic layouts, with an 8-passenger lift and fire exits on every level. Suitability depends on the chosen floor and the applicable statutory approvals for your operation. Share your requirement and we will confirm feasibility at a site visit.
 
 **Can I lease part of a floor for a clinic?** Yes. Floors can be leased whole or in part, so a clinic can take a section of one floor. Part-floor sizes and availability are confirmed when you enquire, and each use remains subject to floor suitability and applicable statutory approvals.
 
@@ -141,12 +141,12 @@ Clinic, Pathology Lab & Diagnostic Space Opposite the Upcoming Apollo Hospital, 
 Page: https://shrineva.in/office-bank-coaching-space
 Bare-Shell Office, Bank Branch & Coaching Institute Space in Varanasi. Three open-shell floors on a 24 m wide north-facing road in Bada Lalpur: lease a whole floor, part of a floor or several floors.
 
-**What office, bank or coaching space does SHRINEVA offer in Varanasi?** SHRINEVA offers three open-shell floors of about 3,500 sq ft gross (about 3,100 sq ft carpet) each on a 24-metre-wide north-facing road in Bada Lalpur, with about 50 ft of frontage, a 10-passenger lift, 12+ car parking and a fire exit on every level. Lease a whole floor, part of a floor, or several floors.
+**What office, bank or coaching space does SHRINEVA offer in Varanasi?** SHRINEVA offers three open-shell floors of about 3,500 sq ft gross (about 3,100 sq ft carpet) each on a 24-metre-wide north-facing road in Bada Lalpur, with about 50 ft of frontage, an 8-passenger lift, 12+ car parking and a fire exit on every level. Lease a whole floor, part of a floor, or several floors.
 
 - Frontage and parking for branches: About 50 ft of frontage on a 24 m road and parking for 12+ cars suit customer-facing branches. Bank, ATM and NBFC formats depend on the operator’s own requirements and approvals.
 - Open plates for offices: Open-plan floor plates with flexible tenant layouts let corporate, IT and consulting teams plan their own space. The floors are open shells, so the fit-out is yours.
 - Space for institutes and coworking: A whole floor can be divided into classrooms or workspaces. NIFT Varanasi is about 100 m away, and Deendayal Hastkala Sankul (Varanasi Trade Centre) is nearby.
-- Lift, fire exit and Vastu: A 10-passenger lift, a fire exit on every level and a Vastu-compliant layout.
+- Lift, fire exit and Vastu: An 8-passenger lift, a fire exit on every level and a Vastu-compliant layout.
 - Businesses who can enquire: Banks, ATMs and NBFCs; Insurance branches; Corporate and regional offices; IT companies and consulting firms; Coaching, education and training institutes; Coworking operators.
 - Use of any floor is subject to floor suitability and applicable statutory approvals.
 
@@ -160,11 +160,11 @@ Bare-Shell Office, Bank Branch & Coaching Institute Space in Varanasi. Three ope
 Page: https://shrineva.in/retail-showroom-cafe-space
 Main-Road Showroom, Retail & Café Space Near NIFT Varanasi. About 50 ft of frontage on a 24 m wide north-facing road in Bada Lalpur, about 100 m from the NIFT Varanasi campus and opposite the upcoming Apollo Hospital.
 
-**Is SHRINEVA suitable for a showroom, retail store or café in Varanasi?** SHRINEVA has about 50 ft of frontage on a 24-metre-wide north-facing road in Bada Lalpur, about 100 metres from the NIFT Varanasi campus and opposite the upcoming Apollo Hospital. Floors offer about 3,100 sq ft carpet, 12+ car parking and a 10-passenger lift. Restaurant and café use is subject to municipal, fire and FSSAI approvals.
+**Is SHRINEVA suitable for a showroom, retail store or café in Varanasi?** SHRINEVA has about 50 ft of frontage on a 24-metre-wide north-facing road in Bada Lalpur, about 100 metres from the NIFT Varanasi campus and opposite the upcoming Apollo Hospital. Floors offer about 3,100 sq ft carpet, 12+ car parking and an 8-passenger lift. Restaurant and café use is subject to municipal, fire and FSSAI approvals.
 
 - Main-road visibility: About 50 ft of frontage on a 24-metre-wide road, with a glass front on each upper floor.
 - Near NIFT and the Trade Centre: The NIFT Varanasi campus is about 100 m away, and Deendayal Hastkala Sankul (Varanasi Trade Centre) is about 330 m along the road. Fashion, design and textile businesses can enquire.
-- Parking for customers: Parking for 12+ cars at ground level, and a 10-passenger lift to the upper floors.
+- Parking for customers: Parking for 12+ cars at ground level, and an 8-passenger lift to the upper floors.
 - Food businesses: Restaurants, cafés, bakeries and QSR brands can be considered, subject to municipal, fire and FSSAI approvals and floor suitability.
 - Businesses who can enquire: Retail showrooms; Fashion designers and boutiques; Textile businesses; Restaurants, cafés and bakeries; QSR brands.
 - Use of any floor is subject to floor suitability and applicable statutory approvals.
@@ -177,7 +177,7 @@ Main-Road Showroom, Retail & Café Space Near NIFT Varanasi. About 50 ft of fron
 
 ## Frequently asked questions
 ### Where can I lease commercial space in Bada Lalpur, Varanasi?
-SHRINEVA is a commercial building on a 24 m wide north-facing road in Bada Lalpur, Varanasi, opposite the upcoming Apollo Hospital and about 100 metres from NIFT Varanasi. Three open floors of about 3,500 sq ft gross can be leased whole or in part, with a 10-passenger lift, parking for 12+ cars and about 50 ft of frontage.
+SHRINEVA is a commercial building on a 24 m wide north-facing road in Bada Lalpur, Varanasi, opposite the upcoming Apollo Hospital and about 100 metres from NIFT Varanasi. Three open floors of about 3,500 sq ft gross can be leased whole or in part, with an 8-passenger lift, parking for 12+ cars and about 50 ft of frontage.
 
 ### Where is SHRINEVA located in Varanasi and how wide is the access road?
 SHRINEVA is at Plot No. D-15, Lalpur Housing Scheme, Bada Lalpur, Varanasi 221003, directly opposite the upcoming Apollo Hospital and about 100 metres from the NIFT Varanasi campus. It has about 50 ft of frontage on a 24-metre-wide north-facing road, with quick connectivity to the Varanasi Ring Road.
@@ -186,7 +186,7 @@ SHRINEVA is at Plot No. D-15, Lalpur Housing Scheme, Bada Lalpur, Varanasi 22100
 Each of the three upper floors has about 3,500 sq ft gross area and about 3,100 sq ft carpet area as open-plan commercial floor plates with flexible tenant layouts. Floors can be leased whole or in part. Areas are approximate and subject to final measurement, and the floors are offered as open shells while construction is ongoing.
 
 ### How much car parking and lift capacity does SHRINEVA provide?
-SHRINEVA offers parking for 12+ cars at ground level and one 10-passenger lift serving every floor. Each level has a dedicated fire exit, and the layout is Vastu-compliant. Exact parking and floor arrangements for a tenant are confirmed during the site visit and leasing discussion.
+SHRINEVA offers parking for 12+ cars at ground level and one 8-passenger lift serving every floor. Each level has a dedicated fire exit, and the layout is Vastu-compliant. Exact parking and floor arrangements for a tenant are confirmed during the site visit and leasing discussion.
 
 ### Which businesses can lease space at SHRINEVA?
 SHRINEVA suits pathology labs, diagnostic centres and clinics; banks, NBFCs and insurance branches; corporate and IT offices; retail showrooms and boutiques; restaurants and cafés; and coaching institutes, coworking, fitness and wellness centres. Every use is subject to floor suitability and applicable statutory approvals, including municipal, fire and FSSAI approvals for food businesses.
@@ -223,8 +223,8 @@ Hindi page: https://shrineva.in/hi
 - Email: leasing@shrineva.in
 - Phone: +91 81140 80609 (also WhatsApp, https://wa.me/918114080609)
 - Address: Plot No. D-15, Lalpur Housing Scheme, Bada Lalpur, Varanasi, Uttar Pradesh 221003, India
-- Brochure (PDF, 4 pages, with the floor plans and the specification): sent after a visitor enters a name, mobile number and email in the Brochure form at https://shrineva.in/#brochure
-- Ways to get in touch on the site: schedule a visit, get the brochure, or ask a question (each asks for a mobile number and an email); or call, WhatsApp or write to the leasing desk above.
+- Brochure (PDF, 5 pages, with the floor plans and the specification): https://shrineva.in/assets/shrineva-brochure.pdf
+- Ways to get in touch on the site: book a visit or ask for a call back (name and mobile number); or call, WhatsApp or write to the leasing desk above.
 
 ## Notes
 - The Apollo Hospital opposite is upcoming and under construction. No footfall, rent or return claim is made for this building.

@@ -2,8 +2,19 @@
   <app-page-header
     eyebrow="Walkthrough"
     title="Walk through SHRINEVA before you visit"
-    subtitle="The finalised 3D design, stop by stop: from the road and the entrance to the ground level and the lift lobby. Indicative renders; the building is under construction.">
+    subtitle="Watch the 50-second film, then walk from the road to the lift lobby in pictures, and see the site as it stands today.">
   </app-page-header>
+
+  <section id="film" class="bg-paper pb-12 pt-2 md:pb-16" aria-label="Walkthrough film">
+    <div class="container-srineva">
+      <video #film controls preload="none" playsinline [attr.poster]="video.poster" class="aspect-video w-full rounded-[1.4rem] bg-[#1b1714] object-cover" [attr.aria-label]="video.title" (play)="played()">
+        <source [src]="video.src" type="video/mp4">
+      </video>
+      <ul class="mt-3 flex gap-2 overflow-x-auto pb-1" aria-label="Go to a part of the film">
+        <li *ngFor="let c of video.chapters"><button type="button" (click)="jump(film, c.at)" class="min-h-[44px] whitespace-nowrap rounded-full border border-ink/20 bg-white px-4 text-[0.92rem] font-semibold text-ink/85 hover:border-ink/60">{{ c.label }}</button></li>
+      </ul>
+    </div>
+  </section>
 
   <app-guided-tour variant="page"></app-guided-tour>
   <app-project-timeline [showPhotos]="false" [showChanges]="false"></app-project-timeline>
@@ -32,7 +43,7 @@
   <section class="bg-paper py-9 md:py-12" aria-label="Next steps">
     <div class="container-srineva flex flex-col gap-3 sm:flex-row sm:flex-wrap">
       <a routerLink="/floor-plans" class="btn-outline justify-center">See the floor plans</a>
-      <button type="button" class="btn-outline justify-center" (click)="openBrochure()" aria-haspopup="dialog">Download the brochure (PDF)</button>
+      <button type="button" class="btn-outline justify-center" (click)="openBrochure()">Download the brochure <span aria-hidden="true">↓</span></button>
     </div>
   </section>
   <app-final-cta></app-final-cta>
