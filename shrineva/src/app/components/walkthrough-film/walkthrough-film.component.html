@@ -1,0 +1,36 @@
+<section id="film" data-rail="Film" class="cv relative bg-paper pb-8 pt-6 md:pb-12 md:pt-8" aria-labelledby="film-title">
+  <div class="container-srineva">
+    <div class="mb-4 flex flex-col gap-2 md:mb-6 md:flex-row md:items-end md:justify-between">
+      <div class="max-w-xl">
+        <span class="eyebrow">The 50-second tour</span>
+        <h2 id="film-title" class="font-display text-display-md text-ink">The building, the floors <em class="text-brass-deep">and the neighbourhood.</em></h2>
+      </div>
+      <p class="max-w-sm text-[0.88rem] leading-relaxed text-ink/70">From the road to the lift lobby, the open floors, the site today, and what is around it. Plays only when you press it, with soft music you can turn down.</p>
+    </div>
+
+    <div class="film-frame relative overflow-hidden rounded-[1.6rem] border border-ink/10 bg-[#171310] shadow-lift">
+      <div class="relative aspect-video w-full">
+        <img *ngIf="!started" [src]="film.poster" [attr.srcset]="film.posterSet" sizes="(min-width: 1024px) 70vw, 90vw" width="960" height="540"
+             [alt]="film.posterAlt" loading="eager" fetchpriority="high" decoding="async" class="absolute inset-0 h-full w-full object-cover">
+        <video *ngIf="started" #video class="absolute inset-0 h-full w-full bg-black object-contain" [poster]="film.poster" controls playsinline preload="auto"
+               [attr.aria-label]="film.title" (timeupdate)="onTime()">
+          <source [src]="film.src" type="video/mp4">
+          <p>Your browser cannot play this video. <a [href]="film.src" class="underline">Download the film (MP4)</a>.</p>
+        </video>
+        <button *ngIf="!started" type="button" (click)="play()" class="film-play group absolute inset-0 grid place-items-center" aria-label="Play · 0:50, the walkthrough film">
+          <span class="grid size-[4.5rem] place-items-center rounded-full bg-[#faf7f0] text-[#171310] shadow-lift transition-transform duration-300 group-hover:scale-105 group-active:scale-95 md:size-24">
+            <svg viewBox="0 0 24 24" width="30" height="30" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>
+          </span>
+          <span class="absolute bottom-3 right-3 rounded-full bg-[#171310]/80 px-3 py-1.5 font-mono text-[0.75rem] uppercase tracking-[0.14em] text-[#f6efe0] md:bottom-4 md:left-4 md:right-auto">Play · 0:50</span>
+        </button>
+      </div>
+    </div>
+
+    <ul class="mt-3 flex gap-2 overflow-x-auto pb-1 [scrollbar-width:thin] sm:flex-wrap sm:overflow-visible" aria-label="Chapters of the film">
+      <li *ngFor="let c of film.chapters; let i = index" class="shrink-0">
+        <button type="button" (click)="play(i)" class="tool !w-auto px-4 text-[0.82rem]" [class.is-on]="active === i" [attr.aria-label]="'Play from ' + c.label">{{ c.label }}</button>
+      </li>
+    </ul>
+    <p class="mt-3 text-[0.76rem] leading-relaxed text-ink/70">Made from indicative 3D renders (subject to change), photographs taken on site, and a schematic distance map that is not to scale. Distances are approximate. The building is under construction.</p>
+  </div>
+</section>

@@ -301,7 +301,7 @@ export const KB: KbEntry[] = [
     keys: ['overview', 'about shrineva', 'what is shrineva', 'tell me about shrineva', 'tell me about the building', 'tell me about this property', 'about the project', 'about the building', 'about this', 'tell me more', 'more details', 'full details', 'complete details', 'project details', 'property details', 'summary', 'info', 'information', 'jankari', 'project kya hai', 'what is this property', 'what is this building', 'what is this place', 'what is this project', 'what is this', 'about this property', 'about this place', 'tell me about this', 'tell me about this building', 'tell me about this project', 'property overview', 'project overview', 'brief', 'introduction', 'project name', 'name of the project', 'name of the building', 'building name', 'property name', 'name of the property', 'project ka naam', 'building ka naam'],
     a: {
       en: ans('SHRINEVA is a commercial building in Bada Lalpur, Varanasi.', pts(
-        'Ground (parking) plus three floors, on a 24 m wide north-facing road',
+        'Ground level for parking and three commercial floors, on a 24 m wide north-facing road',
         `Directly opposite the upcoming Apollo Hospital (under construction), about ${D_NIFT} from NIFT Varanasi`,
         `Floors 1, 2 and 3: open floors of ${GROSS} gross each`,
         `A ${PLAN.lift.adjective} lift and parking for ${CARS} cars`,
@@ -348,6 +348,19 @@ export const KB: KbEntry[] = [
         `मंज़िल से मंज़िल की ऊँचाई: ऊपरी मंज़िलों पर लगभग ${FTF_UPPER}, ग्राउंड लेवल पर लगभग ${FTF_GROUND}`)),
     },
     actions: [A.plans], next: ['availability', 'areas', 'floorplans'],
+  },
+  {
+    id: 'fourth', title: 'Fourth floor and roof',
+    keys: ['~fourth', '4th', 'fourth floor', '4th floor', 'floor 4', 'fifth floor', '5th floor', 'roof', 'rooftop', 'roof top', '~terrace', 'chauthi', 'chauthi manzil', 'chhat', 'floors above'],
+    a: {
+      en: ans('The fourth floor and the roof are planned. The pictures and the plan show their structure.', pts(
+        'The floors on offer are Floors 1, 2 and 3',
+        `Each has ${GROSS} gross and ${CARPET} carpet`)),
+      hi: ans('चौथी मंज़िल और छत की योजना है। तस्वीरों और प्लान में उनकी संरचना दिखाई गई है।', pts(
+        'लीज़ के लिए मंज़िल 1, 2 और 3 हैं',
+        'हर एक लगभग 3,500 वर्ग फुट ग्रॉस और लगभग 3,100 वर्ग फुट कारपेट')),
+    },
+    actions: [A.plans, A.callback], next: ['availability', 'floors', 'areas'],
   },
   {
     id: 'availability', title: 'Availability', chip: { en: 'What is available', hi: 'क्या उपलब्ध है' },
@@ -996,7 +1009,7 @@ export const KB: KbEntry[] = [
     id: 'brochure', title: 'Brochure', chip: { en: 'Brochure', hi: 'ब्रोशर' },
     keys: ['brochure', 'brochures', 'pdf', 'download', 'catalogue', 'catalog', 'leaflet', 'flyer', 'pamphlet', 'presentation', 'ppt', 'deck', 'send me details', 'send details', 'send brochure', 'send me the brochure', 'whatsapp me', 'email me', 'bhejo', 'bhej do', 'bhejiye', 'brochure bhejo'],
     a: {
-      en: ans(`The brochure is a ${BROCHURE.pages}-page PDF (about ${BROCHURE.size}) with:`, pts('The key facts', 'The floor plans', 'The project status', 'The location map', 'The specification'), 'Enter your name, mobile number and email and it downloads straight away.'),
+      en: ans(`The brochure is a ${BROCHURE.pages}-page PDF (about ${BROCHURE.size}) with:`, pts('The key facts', 'The floor plans', 'The project status', 'The location map', 'The specification'), 'It downloads straight away, no form.'),
       hi: ans(`ब्रोशर ${BROCHURE.pages} पेज की PDF है (लगभग ${BROCHURE.size}), जिसमें:`, pts('मुख्य जानकारी', 'फ़्लोर प्लान', 'प्रोजेक्ट की स्थिति', 'लोकेशन मैप', 'स्पेसिफिकेशन'), 'नाम, मोबाइल नंबर और ईमेल देते ही वह डाउनलोड हो जाती है।'),
     },
     actions: [A.brochure, A.plans], next: ['visit', 'floorplans', 'areas'],

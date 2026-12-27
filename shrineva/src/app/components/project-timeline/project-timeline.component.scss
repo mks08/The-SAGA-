@@ -32,7 +32,7 @@
 .st-target .tl-node { background: #fff; border-color: rgb(var(--g2)); color: rgb(var(--g2)); box-shadow: 0 0 0 5px rgb(var(--g2) / 0.1); }
 
 .tl-dot { position: relative; display: block; width: 10px; height: 10px; border-radius: 50%; background: rgb(var(--g2)); }
-.tl-dot::after { content: ''; position: absolute; inset: 0; border-radius: 50%; background: rgb(var(--g1)); animation: ping2 2.2s cubic-bezier(0, 0, 0.2, 1) infinite; }
+.tl-dot::after { content: ''; position: absolute; inset: 0; border-radius: 50%; background: rgb(var(--g1)); animation: ping2 2.2s cubic-bezier(0, 0, 0.2, 1) 3 both; }
 
 /* ── Rail between two stages ──────────────────────────────────────────────────────────── */
 .tl-rail {
@@ -48,7 +48,7 @@
 .st-done .tl-fill { background: linear-gradient(to bottom, rgb(var(--g1)), rgb(var(--g2))); }
 .st-active .tl-fill {
   background: repeating-linear-gradient(-45deg, rgb(var(--g1)) 0 7px, rgb(var(--g2)) 7px 14px);
-  background-size: 20px 20px; animation: tlFlowY 1s linear infinite;
+  background-size: 20px 20px; animation: tlFlowY 1s linear 6;
 }
 .st-next .tl-fill, .st-target .tl-fill { display: none; }
 @keyframes tlFlowY { to { background-position: 0 20px; } }
@@ -59,7 +59,7 @@
   flex: 1 1 auto; padding: 0.85rem 1rem 0.95rem; border-radius: 1.1rem; border: 1px solid rgb(var(--ink) / 0.1); background: rgb(255 255 255 / 0.65);
   transition: box-shadow 0.4s var(--ease-smooth), border-color 0.3s;
 }
-.tl-state { font-family: var(--font-mono); font-size: 0.7rem; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase; color: rgb(var(--ink) / 0.6); }
+.tl-state { font-family: var(--font-mono); font-size: 0.75rem; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase; color: rgb(var(--ink) / 0.6); }
 .st-done .tl-card { background: rgb(var(--g2) / 0.06); border-color: rgb(var(--g2) / 0.22); }
 .st-done .tl-state { color: rgb(var(--g2)); }
 .st-active .tl-card { background: #fff; border-color: rgb(var(--g1) / 0.55); box-shadow: 0 18px 38px -22px rgb(var(--g2) / 0.65); }
@@ -73,7 +73,7 @@
 .tl-bar { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
 .tl-seg { height: 8px; border-radius: 999px; background: rgb(var(--ink) / 0.1); }
 .sg-done { background: linear-gradient(90deg, rgb(var(--g1)), rgb(var(--g2))); }
-.sg-active { background: repeating-linear-gradient(-45deg, rgb(var(--g1)) 0 7px, rgb(var(--g2)) 7px 14px); background-size: 20px 20px; animation: tlFlowX 1s linear infinite; }
+.sg-active { background: repeating-linear-gradient(-45deg, rgb(var(--g1)) 0 7px, rgb(var(--g2)) 7px 14px); background-size: 20px 20px; animation: tlFlowX 1s linear 6; }
 .sg-target { background: transparent; box-shadow: inset 0 0 0 1.5px rgb(var(--g2) / 0.55); }
 
 .tl-live { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: rgb(var(--ok)); box-shadow: 0 0 0 3px rgb(var(--ok) / 0.18); }

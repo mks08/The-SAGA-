@@ -11,6 +11,13 @@ export class Batcher {
   box(mat: Material, cx: number, cy: number, cz: number, sx: number, sy: number, sz: number): void {
     if (sx <= 0 || sy <= 0 || sz <= 0) return;
     const g = new BoxGeometry(sx, sy, sz);
+    const m = (mat.userData as { metres?: number }).metres;
+    if (m) {
+      // a texture with a real size (brick): every face shows it at that size, whatever the size of the box
+      const uv = g.attributes['uv'];
+      const f = [[sz, sy], [sz, sy], [sx, sz], [sx, sz], [sx, sy], [sx, sy]];
+      for (let i = 0; i < uv.count; i++) { const [a, b] = f[Math.floor(i / 4)]; uv.setXY(i, (uv.getX(i) * a) / m, (uv.getY(i) * b) / m); }
+    }
     g.translate(cx, cy, cz);
     this.geo(mat, g);
   }

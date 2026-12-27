@@ -27,8 +27,8 @@ export class HomeHeroComponent implements OnDestroy {
   /** The hero picture as the image viewer shows it (press the picture to enlarge it). */
   private heroItem: MediaItem = {
     id: 'hero', group: 'Home', title: 'SHRINEVA, from the road',
-    caption: 'The building from the 24 m road: open ground level, three glass floors and a sandstone side wall.',
-    alt: HERO.alt, src: HERO.src1920, thumb: HERO.src960, width: HERO_W, height: HERO_H,
+    caption: 'The building from the 24 m road: a brick tower, three glass floors and a bronze corner, behind a brick street wall.',
+    alt: HERO.alt, src: HERO.large, thumb: HERO.small, width: HERO_W, height: HERO_H,
   };
 
   /**

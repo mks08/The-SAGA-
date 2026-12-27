@@ -1,0 +1,66 @@
+<main id="main-content" role="main">
+<app-page-header
+  eyebrow="About"
+  title="About SHRINEVA"
+  subtitle="A commercial building for lease in Bada Lalpur, Varanasi, offered directly by its owner: open floors on a 24 m wide road, opposite the upcoming Apollo Hospital."
+  [picture]="picture" (enlarge)="enlarge()">
+</app-page-header>
+
+<section class="bg-paper py-10 md:py-16">
+  <div class="container-srineva grid gap-10 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] lg:gap-14">
+    <div class="space-y-9 text-[1.02rem] leading-[1.75] text-ink/80 [&_a]:font-semibold [&_a]:text-brass-deep [&_a]:underline [&_a]:underline-offset-4 [&_h2]:font-display [&_h2]:text-[1.8rem] [&_h2]:leading-tight [&_h2]:text-ink">
+      <div appReveal>
+        <h2>Who we are</h2>
+        <p class="mt-3">SHRINEVA is a commercial building on Plot No. D-15, Lalpur Housing Scheme, Bada Lalpur, Varanasi. The owner leases it directly: the leasing team you reach through this website is the team that agrees the terms with you.</p>
+      </div>
+
+      <div appReveal>
+        <h2>What it offers</h2>
+        <p class="mt-3">An open ground level with parking for 12+ cars, and three identical upper floors of {{ area.gross }} gross ({{ area.carpet }} carpet) each. Every floor is an open plate that can be leased whole or in part, with its layout set out to suit the tenant. The building has a {{ plan.lift.adjective }} lift, a fire exit on every level and a Vastu-compliant layout, and the plot has about {{ plan.plot.frontageFt }} ft of frontage on a {{ plan.plot.roadWidthM }} m wide north-facing road.</p>
+        <p class="mt-3">See the <a routerLink="/floor-plans">floor plans</a>, the <a routerLink="/walkthrough">walkthrough film and 3D views</a> and the <a routerLink="/leasing">leasing page</a> for the details.</p>
+      </div>
+
+      <div appReveal>
+        <h2>Where it is</h2>
+        <p class="mt-3">Bada Lalpur, opposite the upcoming Apollo Hospital (under construction, not yet operational) and about 100 m from the NIFT Varanasi campus. The Varanasi Trade Centre is about 330 m along the road and the Ring Road (NH 135B) is about 1 km by road. The map and distances are on the <a routerLink="/location-contact">location page</a>.</p>
+      </div>
+
+      <div appReveal>
+        <h2>Who it is for</h2>
+        <p class="mt-3">Businesses that need a visible main-road address with parking and a lift:</p>
+        <ul class="mt-3 grid gap-2">
+          <li *ngFor="let u of uses"><a [routerLink]="'/' + u.path">{{ u.navLabel }}</a>: {{ u.sub }}</li>
+        </ul>
+        <p class="mt-3">Banks and ATMs, insurance and TPA offices, gyms and salons, corporate offices and other businesses are welcome to ask.</p>
+      </div>
+
+      <div appReveal>
+        <h2>Where the project stands</h2>
+        <p class="mt-3">{{ status.lead }} Status as of {{ status.updated }}; dates are targets and may change. Use of any floor is subject to approvals. Renders on this site are indicative; the site photographs show the building as it stands.</p>
+      </div>
+
+      <div appReveal>
+        <h2>How leasing works</h2>
+        <ol class="mt-3 list-decimal space-y-1.5 pl-5">
+          <li>Look at the floor plans and the walkthrough, and download the brochure if you want to share it with your team.</li>
+          <li>Call, WhatsApp or send the short form to arrange a visit to the site.</li>
+          <li>Tell us the floor, the area and the layout you need. The terms are shared and agreed directly with the leasing team.</li>
+        </ol>
+      </div>
+    </div>
+
+    <aside appReveal [style.--i]="1" class="self-start rounded-3xl border border-ink/10 bg-white p-6 shadow-soft lg:sticky lg:top-[calc(var(--nav-h)+1.25rem)]" aria-label="Contact details">
+      <h2 class="font-display text-[1.5rem] leading-tight text-ink">Leasing desk</h2>
+      <address class="mt-3 text-[0.95rem] leading-relaxed text-ink/80">{{ property.address.full }}</address>
+      <ul class="mt-4 grid gap-1 text-[0.95rem]">
+        <li><a [href]="'tel:' + property.contact.phoneE164" class="flex min-h-[44px] items-center font-bold text-ink">{{ property.contact.phoneDisplay }}</a></li>
+        <li><a [href]="waHref" target="_blank" rel="noopener" class="flex min-h-[44px] items-center font-semibold text-brass-deep">WhatsApp the leasing team ↗</a></li>
+        <li *ngIf="property.contact.publicEmail"><a [href]="'mailto:' + property.contact.publicEmail" class="flex min-h-[44px] items-center font-semibold text-brass-deep">{{ property.contact.publicEmail }}</a></li>
+      </ul>
+      <p class="mt-2 text-[0.85rem] text-ink/70">{{ property.contact.hoursText }}</p>
+      <button type="button" class="btn-primary mt-5 w-full justify-center" (click)="openPopup()">Schedule a visit <span class="arrow" aria-hidden="true">→</span></button>
+    </aside>
+  </div>
+</section>
+<app-final-cta></app-final-cta>
+</main>

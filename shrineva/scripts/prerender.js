@@ -15,6 +15,7 @@
 const fs = require('fs');
 const path = require('path');
 const { load, root } = require('./lib/load-ts');
+const { deferApp } = require('./lib/boot-loader');
 
 const distDir = path.join(root, 'dist/shrineva');
 const serverMain = path.join(root, 'dist/shrineva-server/main.js');
@@ -31,13 +32,22 @@ const template = fs.readFileSync(path.join(distDir, 'index.html'), 'utf8');
 
 const { AppServerModule, renderModule } = require(serverMain);
 
-const HERO_SIZES = '100vw';
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
 /** The home page paints the hero image first: preload exactly the file the hero shows. */
 function heroPreload() {
   const v = HERO;
-  return `<link rel="preload" as="image" href="${v.src960}" imagesrcset="${v.src960} 960w, ${v.src1920} 1920w" imagesizes="${HERO_SIZES}" fetchpriority="high">`;
+  return `<link rel="preload" as="image" href="${v.small}" imagesrcset="${v.srcset}" imagesizes="${v.sizes}" fetchpriority="high">`;
+}
+
+/** Preload the four fonts every page paints in its first screen (Manrope body, Instrument Serif headline and italic, DM Mono labels; Latin subsets): no late font swap, so no second layout after the first paint. */
+function fontPreloads() {
+  const files = fs.readdirSync(distDir);
+  return ['manrope-sub', 'instrument-serif-sub', 'dm-mono-sub', 'instrument-serif-italic-sub']
+    .map((stem) => files.find((f) => f.startsWith(stem + '.') && f.endsWith('.woff2')))
+    .filter(Boolean)
+    .map((f) => `<link rel="preload" as="font" type="font/woff2" href="${f}" crossorigin>`)
+    .join('\n  ');
 }
 
 async function renderRoute(route) {
@@ -47,6 +57,11 @@ async function renderRoute(route) {
   try {
     const timeout = new Promise((_, rej) => setTimeout(() => rej(new Error('render timed out after 40 s (a timer or request keeps the app unstable)')), 40000));
     let html = await Promise.race([renderModule(AppServerModule, { document: template, url: '/' + route.path }), timeout]);
+    // The pages are complete without JavaScript, so the app bundle starts after the first paint (see scripts/lib/boot-loader.js).
+    html = deferApp(html);
+    html = html.replace('</head>', `  ${fontPreloads()}\n</head>`);
+    // Text alternatives for AI readers: this page as Markdown (served for "Accept: text/markdown", see src/.htaccess) and llms.txt.
+    html = html.replace('</head>', `  <link rel="alternate" type="text/markdown" href="${route.path ? '/' + route.path : ''}/index.md">\n  <link rel="alternate" type="text/plain" href="/llms.txt" title="llms.txt">\n</head>`);
     if (route.path === '') html = html.replace('</head>', `  ${heroPreload()}\n</head>`);
     return { html, errors };
   } finally {

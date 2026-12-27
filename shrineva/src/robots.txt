@@ -4,7 +4,6 @@
 User-agent: *
 Allow: /
 Disallow: /api/
-Content-Signal: search=yes, ai-input=yes, ai-train=yes
 
 # Search engines
 User-agent: Googlebot

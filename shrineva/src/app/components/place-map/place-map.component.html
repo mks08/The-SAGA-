@@ -1,4 +1,4 @@
-<section id="map" data-rail="Map" class="relative bg-paper-2 py-9 md:py-14" [class.!pt-4]="!showIntro" aria-labelledby="map-title">
+<section id="map" data-rail="Map" class="cv relative bg-paper-2 py-9 md:py-14" [class.!pt-4]="!showIntro" aria-labelledby="map-title">
   <div class="container-srineva">
     <div *ngIf="showIntro" appReveal class="mb-6 max-w-3xl md:mb-8">
       <span class="eyebrow">Location</span>
@@ -11,12 +11,13 @@
     <div class="grid gap-4 lg:grid-cols-[1.25fr_0.75fr] lg:gap-6">
       <!-- Live satellite map, centred on the plot -->
       <div appReveal class="flex flex-col overflow-hidden rounded-3xl border border-ink/10 bg-white">
-        <div #stage class="relative aspect-[4/3] min-h-[280px] w-full flex-1 bg-ink-3 sm:aspect-[16/10] lg:aspect-auto lg:min-h-[430px]">
+        <div #stage class="relative aspect-[4/3] min-h-[280px] w-full flex-1 overflow-hidden bg-paper-3 sm:aspect-[16/10] lg:aspect-auto lg:min-h-[430px]">
+          <!-- Our own drawn map stands here until the live map has loaded (and stays if it cannot load) -->
+          <img src="assets/images/location-map-960.webp" alt="Drawn location map, not to scale: SHRINEVA on the 24 m road in Bada Lalpur with the upcoming Apollo Hospital, NIFT, the Varanasi Trade Centre and the Ring Road" width="960" height="505" loading="lazy" decoding="async" class="absolute inset-0 h-full w-full object-cover">
           <iframe *ngIf="mapReady" [src]="embed" class="absolute inset-0 h-full w-full border-0" loading="lazy" allowfullscreen referrerpolicy="no-referrer-when-downgrade"
                   [title]="(mode === 'sat' ? 'Satellite map' : 'Map') + ' showing SHRINEVA, Plot D-15, Lalpur Housing Scheme, Bada Lalpur, Varanasi'"></iframe>
-          <div class="pointer-events-none absolute inset-0 grid place-items-center text-[#f6f1e8]/70" *ngIf="!mapReady" aria-hidden="true"><span class="font-mono text-[0.7rem] uppercase tracking-[0.14em]">Loading the map</span></div>
           <!-- Satellite / Map -->
-          <div class="absolute left-3 top-3 inline-flex rounded-full bg-[#1b1714]/75 p-1 backdrop-blur" role="group" aria-label="Map type">
+          <div class="absolute left-3 top-3 inline-flex rounded-full bg-[#1b1714]/75 p-1" role="group" aria-label="Map type">
             <button type="button" class="min-h-[44px] rounded-full px-4 text-[0.82rem] font-bold transition-colors" [attr.aria-pressed]="mode === 'sat'" (click)="setMode('sat')"
                     [ngClass]="mode === 'sat' ? 'bg-[#f6f1e8] text-[#1b1714]' : 'text-[#f6f1e8]/85 hover:text-white'">Satellite</button>
             <button type="button" class="min-h-[44px] rounded-full px-4 text-[0.82rem] font-bold transition-colors" [attr.aria-pressed]="mode === 'map'" (click)="setMode('map')"

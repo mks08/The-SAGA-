@@ -5,10 +5,20 @@
    Motion: restrained reveals, count-ups, pointer tilt/spotlight; all of it off under prefers-reduced-motion.
    ───────────────────────────────────────────────────────────────────────────── */
 
-@import '@fontsource/instrument-serif/latin-400.css';
-@import '@fontsource/instrument-serif/latin-400-italic.css';
-@import '@fontsource-variable/manrope/wght.css';
-@import '@fontsource/dm-mono/latin-400.css';
+/* Fonts: Latin subsets cut down to the characters the site uses (about 43 KB for all four instead of 83 KB), made with fontTools from the @fontsource files:
+   Manrope variable, weights 400-800, with its ss01 and cv11 styles and tabular figures · Instrument Serif regular and italic · DM Mono 400.
+   Anything outside the subsets (the Hindi page) uses the system font, as before. Re-cut them from src/fonts/README.md if a new character is needed. */
+@font-face { font-family: 'Manrope Variable'; font-style: normal; font-display: swap; font-weight: 400 800; src: url('./fonts/manrope-sub.woff2') format('woff2-variations'), url('./fonts/manrope-sub.woff2') format('woff2'); }
+@font-face { font-family: 'Instrument Serif'; font-style: normal; font-display: swap; font-weight: 400; src: url('./fonts/instrument-serif-sub.woff2') format('woff2'); }
+@font-face { font-family: 'Instrument Serif'; font-style: italic; font-display: swap; font-weight: 400; src: url('./fonts/instrument-serif-italic-sub.woff2') format('woff2'); }
+@font-face { font-family: 'DM Mono'; font-style: normal; font-display: swap; font-weight: 400; src: url('./fonts/dm-mono-sub.woff2') format('woff2'); }
+
+/* SV Symbols: the characters the four subsets above do not carry, ′ ″ (49′-5½″) ← ↑ → ↓ ↗ ≈ ⤢, cut from Noto Sans Math (OFL, src/fonts/sv-symbols.LICENSE.txt) with
+   scripts/fonts/build-symbols.py, 1.1 KB. It is embedded as a data URI on purpose: it is then ready before the first layout, so the browser never has to search the
+   system fonts for these characters while it lays out the page, a search that cost about 100 ms of blocking time on a phone-class CPU. It comes after the brand face in
+   every font stack below and in tailwind.config.js, and unicode-range keeps it to these characters only. */
+@font-face { font-family: 'SV Symbols'; font-style: normal; font-display: swap; font-weight: 400; unicode-range: U+2032-2033, U+2190-2193, U+2197, U+2248, U+2922;
+  src: url('data:font/woff2;base64,d09GMgABAAAAAAT8AA8AAAAACpgAAASnAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGhwbYhxcH4MOBmAAVBEICocshSUBNgIkA0ALIgAEIAWDSAcgG2oIKI7CtrUTjCYcZf58g4f/77Lue1WNxAN3zqlkA3IqMDsa6Wshfo3gxtJf6t2vAdH3u733Bxoli0KWKUFQ5KAE3XTz3C/1ItKi8RMfHZ9IVa2wkv5sb9wg0XZhiwpf+wBn2zIRbI9FRTiRmwzpO9h3vwQBeAIAEgkoCAx4IBCAO7GyqYXLy+tZeq6dGWfpNTMwxtK7Z4WVpVSAb6Tf2MCMFTN0LirSJgjoiQoI5hok8PhcjjBZIQNcg2twTfsHNQlamvLMivEJpoCYEUlQpT648z1/kSl+fMBv7E3EQpCRIK8B90DsAs8jnoRYDDwJfwEfA/1DQT9wKYxchZVz+GdA5Pb/BOxDVIM+GQMrgv52HbypDAZZdCqCDm1JncL8PAl4lA1SmTETAFRAAP3mWkoiCZCr1xZBYsINgcSIGRUAkPjI5ulGQADhgvIiYgI3TQHpBl8npsDwR/KeoFDZW76KZSQC89Y5Lq+M3VV5SLxMB/JZ2QyUqcVFJ3ryGfgtiN1+sX5U6ZzR4sMC1PBHNlDDRSQgAORieQ3QSEACCjCfggDmU8kFnpiRqFqC/2v+bwUUhwU8fgxt9X/Z+tt3t79d9e3sN8cdfyCgiEAE7jYB4AtAA3PBXyB0wLPzQCI0zRY9+sSqqnnxgPmaLXUbVfUweKm9XgbPtjaP5gXq3r1JnPd47mLawYO1zu0I7rg/eyn90KHCuTG77RbnQOKRC+lasfUmkj6ccvwyTSVPuu+7756jVFx31nnYcn3wPtvQdd+Z4LHXXoOjUnU33KifdHcWeAufc40ed+0lXLE1CXuFwUO93cQdW6z7PseY3VkWtsfWkOloXFG72tHY47AVh+93NubYG4YcNIzN/ddgTYmjJvCE8KHrVO5d1969Nhif1J9E8LdFtH4scCj7n9ah4v9KV7Hfc/dz/lzgd3dNhUG37Dgnh1houYtb0pq7loV/5px73083VBSM34JVuf+epdg1z30ivGuzrC3PW563tmamxYy4vtC/+Dl2lCK2lokrliutExfSRmKqpGvlaCw/16YBlp+vzC48k1Y+0Xq7y0QLRUsaWyqbuYozaedbrXz5Fitb92rjC97nnoj0ft5YvTp0XFkulQBFLlcmQunZuMnzXucTMr1eMFY9Xdx2+5EdD3266qbmhDzf9Zkwq1zudPaFrWF8tenEe3f63v/qr+r80qQ368hgVD7Qo9I7AySYLndxlAAKLH/UxC6fzP/MPsrvAN/PDc8G+PEz740Pn/rf0+djTw0wIgEQ8LrUrhrBPGzXRkeOer7VTJffCcnbi7iySChPcyn2XJZDPD2thmgvAitf/Ze5/IoAfIdK3vfqELDe3MtEKwWhugGdMMQCi06xxJt1YoVsT4tVIl0SG6j3z1WNhGY5BSZNWWvGiCHDVtDEixU/+RrdJHDIuAGacmCBaJo84ylNbdQ2a1kG1EsNmLHKgH7RKk1aYZKmTg+rWZoKPVYYjjQastK4HjMSii128jPoqlK6jEeMYhSQKBp/GphWbY17bj1rxCQrLb+VZoUVBvVYKdRhI41X0IRaJU601AWaKJ8iSpL+6ekVtq1PYah6XEMHAA==') format('woff2'); }
 
 @tailwind base;
 @tailwind components;
@@ -49,9 +59,9 @@
   --color-cream-muted: rgb(var(--ink) / 0.76);
   --color-cream-dim: rgb(var(--ink) / 0.64);
 
-  --font-display: 'Instrument Serif', Georgia, 'Times New Roman', serif;
-  --font-sans: 'Manrope Variable', Manrope, system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --font-mono: 'DM Mono', ui-monospace, monospace;
+  --font-display: 'Instrument Serif', 'SV Symbols', Georgia, 'Times New Roman', serif;
+  --font-sans: 'Manrope Variable', 'SV Symbols', Manrope, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'DM Mono', 'SV Symbols', ui-monospace, monospace;
 
   --section-py: clamp(3.5rem, 7vw, 6.5rem);
   --container-px: clamp(1.25rem, 5vw, 3rem);
@@ -136,9 +146,11 @@
   .glow-brass-10 { background: radial-gradient(closest-side, rgb(var(--brass) / 0.14), rgb(var(--brass) / 0)); }
   .glow-brass-15 { background: radial-gradient(closest-side, rgb(var(--brass) / 0.2), rgb(var(--brass) / 0)); }
 
-  /* Hindi page: no web font is downloaded (saves mobile data). Devanagari is drawn by the best system face, with looser lines and no tracking. */
+  /* Hindi page: no web font is downloaded (saves mobile data). The page is lang="hi", so each device picks its own Devanagari face (Noto Sans Devanagari on
+     Android, Nirmala UI on Windows, Kohinoor / Devanagari Sangam MN on Apple devices). Only two generic names are listed: a long list of named faces makes the
+     browser look each one up, one by one, in the first layout, which on a device without them roughly doubled that layout. Looser lines and no tracking. */
   .hi-copy, .hi-copy * {
-    font-family: 'Noto Sans Devanagari', 'Nirmala UI', 'Kohinoor Devanagari', 'Devanagari Sangam MN', Mukta, system-ui, -apple-system, 'Segoe UI', sans-serif;
+    font-family: system-ui, sans-serif;
     letter-spacing: 0;
   }
   .hi-copy { line-height: 1.75; }
@@ -194,7 +206,7 @@
     align-items: center;
     gap: 0.6rem;
     font-family: var(--font-mono);
-    font-size: 0.72rem;
+    font-size: 0.75rem;
     font-weight: 400;
     letter-spacing: 0.18em;
     text-transform: uppercase;
@@ -283,7 +295,7 @@
     padding: 0.28rem 0.7rem 0.28rem 0.5rem;
     border-radius: 999px;
     font-family: var(--font-mono);
-    font-size: 0.7rem;
+    font-size: 0.75rem;
     letter-spacing: 0.1em;
     text-transform: uppercase;
     color: rgb(var(--brass-deep));
@@ -298,7 +310,7 @@
     display: inline-block;
     width: 8px; height: 8px; border-radius: 50%; flex: none;
     background: rgb(var(--brass));
-    &::after { content: ''; position: absolute; inset: 0; border-radius: 50%; background: inherit; animation: ping2 2.4s cubic-bezier(0, 0, 0.2, 1) infinite; }
+    &::after { content: ''; position: absolute; inset: 0; border-radius: 50%; background: inherit; animation: ping2 2.4s cubic-bezier(0, 0, 0.2, 1) 3 both; }
   }
 
 
@@ -337,6 +349,18 @@
   .rv-clip { opacity: 1; transform: none; clip-path: inset(0 0 100% 0 round 1.5rem); transition: clip-path 0.9s var(--ease-smooth); will-change: clip-path; }
   .rv.is-in, .reveal.revealed, .reveal-left.revealed, .reveal-right.revealed { opacity: 1; transform: none; will-change: auto; }
   .rv-clip.is-in { clip-path: inset(0 0 0 0 round 1.5rem); }
+
+  /* Sections below the first screen are laid out and painted when they come near the viewport (content-visibility), which roughly halves the cost of the first layout.
+     <html class="cv-off"> (set by layOutAllSections() before a scripted jump to a section) lays everything out, so the distance to the target is exact. */
+  .cv { content-visibility: auto; contain-intrinsic-size: auto 1000px; }
+  html.cv-off .cv { content-visibility: visible; }
+  /* The footer is the last block and is skipped the same way. Its measured height is about 1,075 px on a phone (990-1,140 px from 320 to 1,023 px wide) and 494 px from 1,024 px up,
+     so the page does not change length when the footer is first drawn. */
+  footer.cv { contain-intrinsic-size: auto 1075px; }
+  @media (min-width: 1024px) { footer.cv { contain-intrinsic-size: auto 494px; } }
+
+  /* A button pressed before the app has started (scripts/lib/boot-loader.js) shows that the press was received; the app then repeats it. */
+  button[aria-busy='true'], [role='button'][aria-busy='true'] { cursor: progress; opacity: 0.68; }
 
   /* Pointer spotlight (appSpotlight sets --mx / --my) */
   .spot {
@@ -437,11 +461,12 @@ html.wt-lock, html.wt-lock body { overflow: hidden; }
 }
 
 :focus-visible { outline: 2px solid rgb(var(--brass)); outline-offset: 3px; border-radius: 4px; }
+[tabindex='-1']:focus { outline: none; }   /* a part of the page that a link jumped to: the scroll shows it, no ring around a whole section */
 .theme-soft :focus-visible { outline-color: rgb(var(--brass)); }
 
 @media (max-width: 768px) {
-  /* room for the fixed Call / WhatsApp / Site visit bar and the round ChaiX launcher above it: inside the footer, so no stray strip shows under it */
-  app-site-footer { display: block; padding-bottom: calc(9.75rem + env(safe-area-inset-bottom)); background: rgb(243 237 226); }
+  /* room for the fixed Call / WhatsApp / Site visit bar and the round ChaiX launcher above it: inside the footer, in the footer's own colour, so no strip shows under it */
+  app-site-footer { display: block; padding-bottom: calc(9.75rem + env(safe-area-inset-bottom)); background: rgb(233 226 212); }
   .btn-primary, .btn-outline, .btn-whatsapp { white-space: normal; text-align: center; }
 }
 
@@ -468,3 +493,19 @@ html.wt-lock, html.wt-lock body { overflow: hidden; }
 
 /* Film chapters (home) */
 .chapter.is-on { border-color: rgb(var(--brass)); background: rgb(var(--brass) / 0.1); }
+
+/* ── Questions and answers (native <details>) ─────────────────────────────────────────────────────────────────── */
+.faq > summary { list-style: none; -webkit-tap-highlight-color: transparent; }
+.faq > summary::-webkit-details-marker { display: none; }
+.faq > summary:hover h3 { color: rgb(var(--brass-deep)); }
+.faq-sign { position: relative; flex: none; width: 1.9rem; height: 1.9rem; border: 1px solid rgb(var(--ink) / .18); border-radius: 50%; }
+.faq-sign::before, .faq-sign::after { content: ''; position: absolute; left: 50%; top: 50%; width: .7rem; height: 1.6px; margin: -.8px 0 0 -.35rem; border-radius: 2px; background: rgb(var(--brass-deep)); transition: transform .3s var(--ease-smooth); }
+.faq-sign::after { transform: rotate(90deg); }
+.faq[open] > summary .faq-sign::after { transform: rotate(0deg); }
+@supports (interpolate-size: allow-keywords) {
+  .faq { interpolate-size: allow-keywords; }
+  .faq::details-content { height: 0; overflow: clip; opacity: 0; transition: height .34s var(--ease-smooth), opacity .24s ease, content-visibility .34s allow-discrete; }
+  .faq[open]::details-content { height: auto; opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) { .faq-sign::before, .faq-sign::after, .faq::details-content { transition: none; } }
+@media print { .faq::details-content { height: auto; opacity: 1; content-visibility: visible; } }

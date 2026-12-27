@@ -163,7 +163,7 @@ export const PROPERTY = {
    * Google Business Profile, Facebook page, Instagram, LinkedIn page, JustDial, MagicBricks / 99acres / Housing.com listing.
    * Never add a placeholder URL: an empty list is omitted from the markup.
    */
-  sameAs: [] as string[],
+  sameAs: ['https://maps.google.com/maps?cid=15831409347077659976'] as string[],
 
   contact: {
     /** Enquiry-form recipient (also used by the FormSubmit backup route). */
@@ -176,6 +176,8 @@ export const PROPERTY = {
     // One public phone number and one public email, everywhere (owner, 22 Nov 2026): +91 81140 80609, which is also the
     // WhatsApp number. Do not add a second number to the site, the structured data, ChaiX or the PDFs.
     phoneDisplay: '+91 81140 80609',
+    /** Calling hours as listed on the Google Business Profile (checked 24 Nov 2026). Site visits are by appointment. */
+    hoursText: 'Call or WhatsApp every day, 8 am to 10 pm. Site visits by appointment.',
     phoneE164: '+918114080609',
     whatsappDisplay: '+91 81140 80609',
     whatsappE164: '918114080609',
@@ -208,7 +210,7 @@ export const PROPERTY = {
   },
 
   structure: {
-    type: 'Commercial building · ground (parking) + 3 floors',
+    type: 'Commercial building · ground level (parking) and Floors 1 to 3 for lease',
     configuration: 'Ground (parking) + 3 commercial floors',
     groundUse: 'Open parking level for arrival, parking and brand visibility',
     commercialFloors: 3,
@@ -507,9 +509,9 @@ export const PROPERTY = {
   preferredFloorOptions: ['Any', 'Floor 1', 'Floor 2', 'Floor 3'],
 
   images: {
-    hero: 'assets/images/renders/facade-day.webp',
+    hero: 'assets/images/renders/front-day.webp',
     logo: 'assets/images/shrineva-logo.webp',
-    og: 'https://shrineva.in/assets/images/og-shrineva.jpg',
+    og: 'https://shrineva.in/assets/images/og-shrineva-front.jpg',
   },
 
   legal: {

@@ -3,7 +3,7 @@
   beside it a speech bubble that says "How can I help you?" as the page loads, then "My name is ChaiX · Online" a few seconds later,
   then leaves only the avatar. Phones: the dock sits above the Call / WhatsApp / Visit bar.
 -->
-<div *ngIf="!open" class="chaix-dock" [class.is-away]="away" [class.has-bubble]="bubble !== 'none'" [class.hi-copy]="hindiUi" [attr.lang]="hindiUi ? 'hi' : null">
+<div *ngIf="!open" class="chaix-dock" role="region" aria-label="ChaiX" [class.is-away]="away" [class.has-bubble]="bubble !== 'none'" [class.hi-copy]="hindiUi" [attr.lang]="hindiUi ? 'hi' : null">
   <div *ngIf="bubble !== 'none'" class="chaix-bubble" [class.is-name]="bubble === 'name'" role="group" [attr.aria-label]="ui.promptAria"
        (pointerenter)="holdBubble()" (pointerleave)="releaseBubble()" (focusin)="holdBubble()" (focusout)="releaseBubble()">
     <button type="button" class="chaix-bubble-main" (click)="openFromBubble()">

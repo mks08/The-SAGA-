@@ -89,7 +89,12 @@ $brass-soft: #e8cf96;
 
 /* The speech bubble: brass, like the "Visit" button, with a tail that points at the avatar */
 .chaix-bubble {
-  position: relative;
+  /* Out of the dock's flow (CLS): the bubble appearing or changing must never move the avatar or anything else */
+  position: absolute;
+  right: calc(100% + 0.7rem);
+  top: 50%;
+  translate: 0 -50%;
+  width: max-content;
   display: flex;
   align-items: stretch;
   max-width: min(17.5rem, calc(100vw - 6.6rem));
@@ -119,7 +124,7 @@ $brass-soft: #e8cf96;
 .chaix-bubble-x {
   display: grid;
   flex: none;
-  width: 38px;
+  width: 44px;
   place-items: center;
   border-radius: 0 1.1rem 1.1rem 0;
   color: rgb(27 23 20 / 0.62);
@@ -202,7 +207,7 @@ $brass-soft: #e8cf96;
   color: $ink;
 }
 .chaix-title { font-family: var(--font-display, 'Instrument Serif', serif); font-size: 1.3rem; line-height: 1.1; }
-.chaix-sub { margin-top: 2px; font-family: var(--font-mono, 'DM Mono', monospace); font-size: 0.58rem; letter-spacing: 0.14em; text-transform: uppercase; color: $brass-soft; }
+.chaix-sub { margin-top: 2px; font-family: var(--font-mono, 'DM Mono', monospace); font-size: 0.75rem; letter-spacing: 0.14em; text-transform: uppercase; color: $brass-soft; }
 .chaix-lang {
   flex: none;
   min-height: 36px;
@@ -275,7 +280,7 @@ $brass-soft: #e8cf96;
   padding-bottom: 0.28rem;
   border-bottom: 1px solid rgb(122 86 20 / 0.24);
   font-family: var(--font-mono, 'DM Mono', monospace);
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   font-weight: 500;
   letter-spacing: 0.1em;
   line-height: 1.3;
@@ -358,7 +363,7 @@ $brass-soft: #e8cf96;
 
 /* The pinned "Most asked" questions: two rows that scroll sideways, always above the message box */
 .pinned { margin: 0 -0.8rem 0.5rem; }
-.pinned-label { padding: 0 0.8rem 0.3rem; font-family: var(--font-mono, 'DM Mono', monospace); font-size: 0.6rem; letter-spacing: 0.14em; text-transform: uppercase; color: $brass-deep; }
+.pinned-label { padding: 0 0.8rem 0.3rem; font-family: var(--font-mono, 'DM Mono', monospace); font-size: 0.75rem; letter-spacing: 0.14em; text-transform: uppercase; color: $brass-deep; }
 .hi-copy .pinned-label { font-family: inherit; font-size: 0.78rem; font-weight: 700; letter-spacing: 0; text-transform: none; }
 .pinned-row {
   display: grid;

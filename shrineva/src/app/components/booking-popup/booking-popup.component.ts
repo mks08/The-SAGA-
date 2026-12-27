@@ -5,7 +5,7 @@ import { LeadPath, LeadPathRequest, OPEN_LEAD_EVENT } from '../../core/ui-events
 import { LEAD_EN, LEAD_HI, LeadText } from '../lead-form/lead-text';
 
 /**
- * The site-wide enquiry dialog: the three paths (schedule a visit, download the brochure, ask a question) in one sheet.
+ * The site-wide enquiry dialog: one short form for a visit or a question (the brochure downloads directly, with no form).
  * It slides up from the bottom on phones and sits centred on larger screens. Any button opens it through openLeadPath()
  * (core/ui-events.ts), which dispatches the original 'open-booking-popup' window event, so older callers still work.
  * It never opens by itself.

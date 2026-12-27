@@ -1,7 +1,7 @@
 <header class="theme-soft fixed inset-x-0 top-0 z-50" role="banner">
   <!-- Bar background lives on its own layer: a backdrop-filter on the header itself would trap the fixed mobile menu inside the 72px bar. -->
-  <div class="pointer-events-none absolute inset-0 -z-10 border-b transition-[background-color,border-color,backdrop-filter] duration-500 ease-out"
-       [ngClass]="scrolled || menuOpen ? 'bg-ink/80 backdrop-blur-xl border-paper/10' : 'bg-transparent border-transparent'" aria-hidden="true"></div>
+  <div class="pointer-events-none absolute inset-0 -z-10 border-b transition-[background-color,border-color] duration-500 ease-out"
+       [ngClass]="scrolled || menuOpen ? 'bg-ink/95 border-paper/10' : 'bg-transparent border-transparent'" aria-hidden="true"></div>
 
   <!-- Reading progress -->
   <div class="absolute bottom-[-1px] left-0 h-px bg-brass origin-left" [style.width.%]="scrollProgress" aria-hidden="true"></div>
@@ -61,7 +61,7 @@
       <a *ngFor="let link of navLinks; let i = index" [routerLink]="link.path" routerLinkActive="!text-brass-soft" [routerLinkActiveOptions]="{ exact: link.path === '/' }" (click)="closeMenu()"
          class="flex items-baseline gap-4 border-b border-paper/10 py-3.5 font-display text-[1.7rem] leading-none text-paper"
          [style.transition-delay]="menuOpen ? (i * 40) + 'ms' : '0ms'">
-        <span class="font-mono text-[0.7rem] tracking-widest text-brass-soft">0{{ i + 1 }}</span>
+        <span class="font-mono text-[0.75rem] tracking-widest text-brass-soft">0{{ i + 1 }}</span>
         <span>{{ link.label }}</span>
         <span *ngIf="link.live" class="live-dot self-center" aria-hidden="true"></span>
       </a>

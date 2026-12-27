@@ -1,26 +1,31 @@
-import { Component, ElementRef, OnDestroy, ViewChild } from '@angular/core';
+import { AfterViewInit, Component, ElementRef, Inject, OnDestroy, PLATFORM_ID, ViewChild } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
 import { ActivatedRoute } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { MARKETING_AREA, PLAN, PROPERTY } from '../../config/property.config';
 import { LEVEL_INFO, LevelInfo } from '../../config/content.config';
 import { AnalyticsService } from '../../core/services/analytics.service';
 import { MediaItem, PLAN_LEVELS } from '../../config/media.config';
-import { openLeadPath } from '../../core/ui-events';
+import { downloadBrochure, openLeadPath } from '../../core/ui-events';
+import { PlanStageComponent } from '../plan-stage/plan-stage.component';
 
 /** A row of the area schedule (level, area, height). Figures are the marketing figures used everywhere else on the site. */
 interface ScheduleRow { level: string; area: string; basis: string; height: string; }
 
 /**
- * The plan set, the way a client reads it: choose a level, the 2D plan opens first (3D is the second view), the sheet has
- * a title block, north arrow, legend and an area schedule, and the drawing can be zoomed and dragged.
- * Deep links: /floor-plans#ground and /floor-plans#typical choose the level.
+ * The plan set, the way a client reads it: choose a level, the 2D plan opens first (the building opened at that level is the second
+ * view), the sheet has a title block, north arrow, legend and an area schedule, and the drawing can be enlarged and moved.
+ * Deep links: /floor-plans#ground, #typical and #structure choose the level and scroll to the drawing.
+ *
+ * December 2026: the zoom buttons used to change the number beside them but not the drawing (the base style "max-width: 100%" on
+ * pictures capped its width), so the plan looked frozen. The drawing now has its own viewer (components/plan-stage).
  */
 @Component({
   selector: 'app-plans',
   templateUrl: './plans.component.html',
 })
-export class PlansComponent implements OnDestroy {
-  @ViewChild('viewport') viewport?: ElementRef<HTMLElement>;
+export class PlansComponent implements AfterViewInit, OnDestroy {
+  @ViewChild(PlanStageComponent) stage?: PlanStageComponent;
 
   property = PROPERTY;
   plan = PLAN;
@@ -29,8 +34,8 @@ export class PlansComponent implements OnDestroy {
 
   levelIdx = 1; // the typical floor is what most visitors lease: start there
   viewIdx = 0;  // 2D first
+  /** How far the drawing is enlarged (1 = the whole sheet). */
   zoom = 1;
-  readonly zooms = [1, 1.5, 2, 3];
   lightboxIndex: number | null = null;
   /** Every plan image, for the full-screen viewer. */
   gallery: MediaItem[] = PLAN_LEVELS.flatMap((l) => l.views.map((v) => v.item));
@@ -39,6 +44,13 @@ export class PlansComponent implements OnDestroy {
   readonly sheets: Record<string, { no: string; title: string }> = {
     ground: { no: 'SH-01', title: 'Ground level plan' },
     typical: { no: 'SH-02', title: 'Floors 1 to 3 plan (typical)' },
+    structure: { no: 'SH-03', title: 'Fourth floor, planned structure' },
+  };
+
+  readonly notes: Record<string, string> = {
+    ground: 'Covered parking and the two entries to the lift lobby.',
+    typical: 'Floors 1, 2 and 3 share this plan.',
+    structure: 'Planned. The floors on offer are Floors 1 to 3.',
   };
 
   readonly schedule: ScheduleRow[] = [
@@ -48,14 +60,49 @@ export class PlansComponent implements OnDestroy {
   ];
 
   private sub: Subscription;
-  private drag: { x: number; y: number; sl: number; st: number } | null = null;
+  private warmed = false;
+  private readonly browser: boolean;
 
-  constructor(private analytics: AnalyticsService, route: ActivatedRoute) {
+  constructor(private analytics: AnalyticsService, private host: ElementRef<HTMLElement>, route: ActivatedRoute, @Inject(PLATFORM_ID) platformId: object) {
+    this.browser = isPlatformBrowser(platformId);
     this.sub = route.fragment.subscribe((f) => {
-      if (f === 'ground') this.levelIdx = 0;
-      else if (f === 'typical') this.levelIdx = 1;
-      if (f === 'ground' || f === 'typical') { this.viewIdx = 0; this.zoom = 1; }
+      const i = this.levels.findIndex((l) => l.id === f);
+      if (i < 0) return;
+      this.levelIdx = i; this.viewIdx = 0; this.zoom = 1;
+      this.wantsScroll = true;
+      this.scrollToPlan();
     });
+  }
+
+  /** A deep link such as /floor-plans#ground: bring the drawing under the header (it used to stay below the fold on phones). */
+  private wantsScroll = false;
+  private viewReady = false;
+  private scrollToPlan(): void {
+    if (!this.browser || !this.viewReady || !this.wantsScroll) return;
+    this.wantsScroll = false;
+    setTimeout(() => {
+      const el = this.host.nativeElement.querySelector<HTMLElement>('#plan-levels');
+      if (!el) return;
+      const nav = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--nav-h')) || 0;
+      const px = nav < 20 ? nav * 16 : nav; // the variable is in rem
+      window.scrollTo({ top: Math.max(0, el.getBoundingClientRect().top + window.scrollY - px - 12) });
+    }, 60);
+  }
+
+  ngAfterViewInit(): void {
+    // Once the browser is idle, fetch every other view (3D and the other level) so the toggle swaps instantly.
+    if (!this.browser) return;
+    this.viewReady = true;
+    this.scrollToPlan();
+    const w = window as Window & { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number };
+    if (w.requestIdleCallback) w.requestIdleCallback(() => this.warm(), { timeout: 3000 }); else setTimeout(() => this.warm(), 1500);
+  }
+
+  /** Loads the plan images that are not on screen yet into the browser cache. */
+  warm(): void {
+    if (!this.browser || this.warmed) return;
+    this.warmed = true;
+    for (const l of this.levels) for (const v of l.views) { const i = new Image(); i.decoding = 'async'; i.src = v.id === '3d' ? v.item.thumb : v.item.src; }
   }
 
   ngOnDestroy(): void { this.sub.unsubscribe(); }
@@ -69,30 +116,10 @@ export class PlansComponent implements OnDestroy {
   selectLevel(i: number) { this.levelIdx = i; this.zoom = 1; this.analytics.event('plan_level', { level: this.level.id }); }
   selectView(j: number) { this.viewIdx = j; this.zoom = 1; this.analytics.event('plan_view', { view: this.view.id }); }
 
-  zoomBy(dir: 1 | -1) {
-    const i = Math.max(0, Math.min(this.zooms.length - 1, this.zooms.indexOf(this.zoom) + dir));
-    this.zoom = this.zooms[i];
-    this.analytics.event('plan_zoom', { zoom: this.zoom });
-  }
-  fit() { this.zoom = 1; const v = this.viewport?.nativeElement; if (v) { v.scrollLeft = 0; v.scrollTop = 0; } }
-  toggleZoom() { this.zoom = this.zoom === 1 ? 2 : 1; }
-
-  /** Drag the drawing when it is zoomed in. */
-  down(e: PointerEvent) {
-    const v = this.viewport?.nativeElement;
-    if (!v || this.zoom === 1) return;
-    this.drag = { x: e.clientX, y: e.clientY, sl: v.scrollLeft, st: v.scrollTop };
-    v.setPointerCapture?.(e.pointerId);
-  }
-  move(e: PointerEvent) {
-    const v = this.viewport?.nativeElement;
-    if (!v || !this.drag) return;
-    v.scrollLeft = this.drag.sl - (e.clientX - this.drag.x);
-    v.scrollTop = this.drag.st - (e.clientY - this.drag.y);
-  }
-  up() { this.drag = null; }
+  zoomBy(dir: 1 | -1) { this.stage?.zoomBy(dir > 0 ? 1.6 : 1 / 1.6); this.analytics.event('plan_zoom', { dir }); }
+  fit() { this.stage?.reset(); }
 
   open() { this.lightboxIndex = Math.max(0, this.gallery.findIndex((g) => g.id === this.view.item.id)); this.analytics.event('plan_open'); }
   openPopup() { openLeadPath({ source: 'floor_plans', path: 'visit', context: this.level.tab }); }
-  getPdf() { this.analytics.event('plan_pdf_click'); openLeadPath({ source: 'floor_plans', path: 'brochure', context: this.level.tab }); }
+  getPdf() { this.analytics.event('plan_pdf_click'); downloadBrochure('floor_plans'); }
 }

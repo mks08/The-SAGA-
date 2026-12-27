@@ -58,34 +58,29 @@ export function concreteTexture(): Texture {
   }, true);
 }
 
-/** Brass jali screen: a square lattice of small cut-outs on a dark ground, like the screen on the west of the front. */
-export function jaliTexture(): Texture {
-  return make(256, 512, (c, w, h) => {
-    c.fillStyle = '#2b2118'; c.fillRect(0, 0, w, h);
-    const n = 8, s = w / n;
-    for (let y = 0; y < h / s; y++) {
-      for (let x = 0; x < n; x++) {
-        const cx = x * s + s / 2, cy = y * s + s / 2;
-        c.fillStyle = '#c9a15a';
-        c.fillRect(x * s + 2, y * s + 2, s - 4, s - 4);
-        c.fillStyle = '#7a5a26';
-        c.beginPath(); c.arc(cx, cy, s * 0.26, 0, Math.PI * 2); c.fill();
-        c.fillStyle = '#e8cf96';
-        c.beginPath(); c.arc(cx, cy, s * 0.12, 0, Math.PI * 2); c.fill();
+/** Red brick in running bond with light joints. One texture is 0.96 m x 0.96 m: 4 bricks wide, 12 courses high. */
+export function brickTexture(): Texture {
+  return make(256, 256, (c, w, h) => {
+    c.fillStyle = '#b39a86'; c.fillRect(0, 0, w, h);
+    const r = rng(9), bw = w / 4, bh = h / 12, tones = ['#9a583f', '#8f4f38', '#a3614a', '#86482f', '#95543c'];
+    for (let y = 0; y < 12; y++) {
+      for (let x = -1; x < 5; x++) {
+        c.fillStyle = tones[Math.floor(((x + 4) % 4 + y * 3 + r() * 1.4) % tones.length)];
+        c.fillRect(x * bw + (y % 2 ? bw / 2 : 0) + 1, y * bh + 1, bw - 2, bh - 2);
       }
     }
-    noise(c, w, h, 10, 5);
+    noise(c, w, h, 12, 5);
   }, true);
 }
 
-/** Dark plaque with brass letters, letter-spaced. Used for the crown sign and the name board. */
+/** Dark board with light letters: the name on top of the front and over the guard room. */
 export function signTexture(text: string, aspect = 7): Texture {
   const w = 1400, h = Math.round(w / aspect);
   return make(w, h, (c) => {
     const g = c.createLinearGradient(0, 0, 0, h);
-    g.addColorStop(0, '#2a231d'); g.addColorStop(1, '#171310');
+    g.addColorStop(0, '#241c17'); g.addColorStop(1, '#171210');
     c.fillStyle = g; c.fillRect(0, 0, w, h);
-    c.fillStyle = '#e1bd72';
+    c.fillStyle = '#fff3dc';
     c.textBaseline = 'middle';
     const size = Math.round(h * 0.5);
     c.font = `${size}px "Instrument Serif", Georgia, serif`;

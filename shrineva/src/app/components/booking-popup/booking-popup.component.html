@@ -1,4 +1,4 @@
-<div class="popup-overlay fixed inset-0 z-[1200] grid place-items-end bg-ink/55 backdrop-blur-sm sm:place-items-center sm:p-6" *ngIf="show" (click)="onOverlayClick($event)" role="dialog" aria-modal="true" [attr.aria-label]="txt.dialog" [attr.lang]="hindi ? 'hi' : null">
+<div class="popup-overlay fixed inset-0 z-[1200] grid place-items-end bg-ink/60 sm:place-items-center sm:p-6" *ngIf="show" (click)="onOverlayClick($event)" role="dialog" aria-modal="true" [attr.aria-label]="txt.dialog" [attr.lang]="hindi ? 'hi' : null">
   <div #card class="popup-card theme-light relative w-full max-w-[27rem] overflow-hidden rounded-t-3xl bg-white text-ink shadow-lift animate-rise sm:rounded-3xl">
 
     <button type="button" class="popup-close absolute right-2.5 top-2.5 z-20 grid size-11 place-items-center rounded-full bg-ink/[0.08] text-ink hover:bg-ink/15" (click)="close()" [attr.aria-label]="txt.close">
@@ -6,8 +6,7 @@
     </button>
 
     <div class="max-h-[92dvh] overflow-y-auto p-5 pb-6 pt-14 sm:p-7 sm:pt-14">
-      <app-lead-form [(path)]="path" [context]="context" [source]="source" [category]="category" [message]="message" [hindi]="hindi"
-                     [showTabs]="true" idPrefix="dlg" [headingLevel]="2"></app-lead-form>
+      <app-lead-form [path]="path" [context]="context" [source]="source" [category]="category" [message]="message" [hindi]="hindi" idPrefix="dlg" [headingLevel]="2"></app-lead-form>
     </div>
   </div>
 </div>

@@ -1,4 +1,4 @@
-<footer class="theme-soft relative overflow-hidden border-t border-paper/10 bg-ink text-paper" role="contentinfo">
+<footer class="theme-soft cv relative overflow-hidden border-t border-paper/10 bg-ink text-paper" role="contentinfo">
   <div class="container-srineva relative pt-10 pb-6 md:pt-14">
 
     <div class="grid gap-9 lg:grid-cols-[1.25fr_1fr_1fr]">
@@ -19,13 +19,14 @@
       </div>
 
       <nav aria-label="Footer" appReveal [style.--i]="1">
-        <h2 class="font-mono text-[0.7rem] uppercase tracking-[0.2em] text-brass-soft">Explore</h2>
+        <h2 class="font-mono text-[0.75rem] uppercase tracking-[0.2em] text-brass-soft">Explore</h2>
         <ul class="mt-3 grid grid-cols-2 gap-x-6 text-[0.9rem]">
           <li><a routerLink="/" class="flex min-h-[44px] items-center text-paper/80 transition-colors hover:text-brass-soft">Home</a></li>
           <li><a routerLink="/walkthrough" class="flex min-h-[44px] items-center text-paper/80 transition-colors hover:text-brass-soft">Walkthrough</a></li>
           <li><a routerLink="/floor-plans" class="flex min-h-[44px] items-center text-paper/80 transition-colors hover:text-brass-soft">Floor Plans</a></li>
           <li><a routerLink="/location-contact" class="flex min-h-[44px] items-center text-paper/80 transition-colors hover:text-brass-soft">Location &amp; Visit</a></li>
           <li><a routerLink="/leasing" class="flex min-h-[44px] items-center text-paper/80 transition-colors hover:text-brass-soft">Leasing</a></li>
+          <li><a routerLink="/about" class="flex min-h-[44px] items-center text-paper/80 transition-colors hover:text-brass-soft">About SHRINEVA</a></li>
           <li><a routerLink="/healthcare-diagnostic-space" class="flex min-h-[44px] items-center text-paper/80 transition-colors hover:text-brass-soft">Healthcare &amp; Diagnostics</a></li>
           <li><a routerLink="/office-bank-coaching-space" class="flex min-h-[44px] items-center text-paper/80 transition-colors hover:text-brass-soft">Office, Bank &amp; Coaching</a></li>
           <li><a routerLink="/retail-showroom-cafe-space" class="flex min-h-[44px] items-center text-paper/80 transition-colors hover:text-brass-soft">Retail, Showroom &amp; Café</a></li>
@@ -33,12 +34,12 @@
       </nav>
 
       <div appReveal [style.--i]="2">
-        <h2 class="font-mono text-[0.7rem] uppercase tracking-[0.2em] text-brass-soft">Leasing desk</h2>
+        <h2 class="font-mono text-[0.75rem] uppercase tracking-[0.2em] text-brass-soft">Leasing desk</h2>
         <ul class="mt-3 grid gap-0.5 text-[0.92rem]">
           <li *ngIf="property.contact.publicEmail"><a [href]="'mailto:' + property.contact.publicEmail" class="flex min-h-[44px] items-center font-semibold text-brass-soft hover:underline">{{ property.contact.publicEmail }}</a></li>
           <li><a [href]="'tel:' + property.contact.phoneE164" class="flex min-h-[44px] items-center text-paper/85 hover:text-brass-soft">{{ property.contact.phoneDisplay }}</a></li>
           <li><a [href]="waHref" target="_blank" rel="noopener" class="flex min-h-[44px] items-center text-paper/85 hover:text-brass-soft">WhatsApp leasing ↗</a></li>
-          <li><button type="button" (click)="openBrochure()" aria-haspopup="dialog" class="flex min-h-[44px] items-center text-left font-semibold text-paper/85 hover:text-brass-soft">Brochure (PDF) ↓</button></li>
+          <li><button type="button" (click)="openBrochure()" class="flex min-h-[44px] items-center text-left font-semibold text-paper/85 hover:text-brass-soft">Brochure (PDF) ↓</button></li>
         </ul>
       </div>
     </div>

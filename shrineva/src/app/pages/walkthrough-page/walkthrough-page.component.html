@@ -2,10 +2,19 @@
   <app-page-header
     eyebrow="Walkthrough"
     title="Walk through SHRINEVA before you visit"
-    subtitle="The finalised 3D design, stop by stop: from the road and the entrance to the ground level and the lift lobby. Indicative renders; the building is under construction.">
+    subtitle="A 50-second film, a map of what is around the plot, then the building floor by floor. Indicative renders; the building is under construction.">
   </app-page-header>
 
-  <app-guided-tour variant="page"></app-guided-tour>
+  <!-- 1. The film: the quickest way to see everything -->
+  <app-walkthrough-film></app-walkthrough-film>
+
+  <!-- 2. Where it is: the map with the roads and what is around the plot -->
+  <app-neighbourhood-map></app-neighbourhood-map>
+
+  <!-- 3. The building floor by floor: one floor opens by itself, tap another -->
+  <app-building-explorer [compact]="true" [autoOpen]="true"></app-building-explorer>
+
+  <!-- 4. The site today, and the project's progress -->
   <app-project-timeline [showPhotos]="false" [showChanges]="false"></app-project-timeline>
   <app-gallery></app-gallery>
 
@@ -20,7 +29,7 @@
             <img [src]="u.photo" [alt]="u.alt || u.title" [attr.width]="u.width || 1600" [attr.height]="u.height || 1200" loading="lazy" decoding="async" class="aspect-[4/3] w-full object-cover">
           </button>
           <div class="p-4 md:p-5">
-            <time [attr.datetime]="u.date" class="font-mono text-[0.7rem] uppercase tracking-[0.16em] text-brass-deep">{{ u.date | date: 'd MMM y' }}</time>
+            <time [attr.datetime]="u.date" class="font-mono text-[0.75rem] uppercase tracking-[0.16em] text-brass-deep">{{ u.date | date: 'd MMM y' }}</time>
             <h3 class="mt-1 font-display text-[1.35rem] leading-tight text-ink">{{ u.title }}</h3>
             <p class="mt-1 text-[0.92rem] leading-relaxed text-ink/75">{{ u.text }}</p>
           </div>
@@ -32,7 +41,7 @@
   <section class="bg-paper py-9 md:py-12" aria-label="Next steps">
     <div class="container-srineva flex flex-col gap-3 sm:flex-row sm:flex-wrap">
       <a routerLink="/floor-plans" class="btn-outline justify-center">See the floor plans</a>
-      <button type="button" class="btn-outline justify-center" (click)="openBrochure()" aria-haspopup="dialog">Download the brochure (PDF)</button>
+      <button type="button" class="btn-outline justify-center" (click)="openBrochure()">Download the brochure (PDF)</button>
     </div>
   </section>
   <app-final-cta></app-final-cta>

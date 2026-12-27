@@ -1,5 +1,9 @@
 :host { display: contents; }
 
+.mbar { transition: transform 0.35s var(--ease-smooth), opacity 0.25s ease, visibility 0s; }
+.mbar.is-aside { transform: translate3d(0, 130%, 0); opacity: 0; visibility: hidden; transition: transform 0.35s var(--ease-smooth), opacity 0.25s ease, visibility 0s linear 0.35s; }
+@media (prefers-reduced-motion: reduce) { .mbar, .mbar.is-aside { transition: none; } }
+
 /* One cell of the phone action bar: icon over a short label, 54 px tall for a comfortable thumb target. */
 .mbar-item {
   display: flex;

@@ -1,13 +1,13 @@
 import { AfterViewInit, ChangeDetectorRef, Component, ElementRef, HostListener, Inject, Input, OnDestroy, PLATFORM_ID, ViewChild } from '@angular/core';
 import { DOCUMENT, isPlatformBrowser } from '@angular/common';
-import { MediaItem, TOUR_PINS, TOUR_STOPS } from '../../config/media.config';
+import { MediaItem, pictureSet, TOUR_PINS, TOUR_STOPS } from '../../config/media.config';
 import { PLAN, PROPERTY } from '../../config/property.config';
 import { AnalyticsService } from '../../core/services/analytics.service';
 import { openLeadPath } from '../../core/ui-events';
 
 /**
- * Guided walkthrough: the finalised 3D renders in the order a visitor would meet the building (road, entrance, walkway,
- * ground level, lift lobby). Plain images, so it is fast and works on any phone.
+ * Guided walkthrough: the 3D renders in the order a visitor would meet the building (road, street wall, walking entrance, east walk,
+ * lift lobby, stairs, ground level, an open floor, the west side). Plain images, so it is fast and works on any phone.
  *
  * Tools: previous / next, play / pause, a stop list with thumbnails, progress bars you can tap, zoom and drag, full screen,
  * a "you are here" mini plan (approximate viewpoints), keyboard keys and swipe. It plays by itself (about 6 s a stop) once it
@@ -28,6 +28,7 @@ export class GuidedTourComponent implements AfterViewInit, OnDestroy {
 
   property = PROPERTY;
   stops: MediaItem[] = TOUR_STOPS;
+  readonly set = pictureSet;
   /** Seconds each stop stays on screen while playing. */
   readonly seconds = 6;
   readonly zooms = [1, 1.7, 2.6];

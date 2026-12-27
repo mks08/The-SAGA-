@@ -2,9 +2,10 @@ import { AfterViewInit, Directive, ElementRef, Input, NgZone, OnDestroy } from '
 import { prefersReducedMotion } from './motion.util';
 
 /**
- * Counts a number up when it scrolls into view.   <span [appCountUp]="3520" countSuffix=" sq ft">
- * The final value is already in the DOM (so crawlers, print and reduced-motion users see it); the animation only
- * replays it from zero. Indian digit grouping.
+ * Brings a number in when it scrolls into view: it rises into place once.   <span [appCountUp]="3520" countSuffix=" sq ft">
+ *
+ * Until December 2026 the number counted up from zero, so for a second or two the page showed wrong facts ("36 ft", "2,523 sq ft").
+ * The right value is now on the page from the first moment, for visitors, crawlers, print and screenshots alike. Indian digit grouping.
  */
 @Directive({ selector: '[appCountUp]' })
 export class CountUpDirective implements AfterViewInit, OnDestroy {
@@ -12,10 +13,8 @@ export class CountUpDirective implements AfterViewInit, OnDestroy {
   @Input() countDecimals = 0;
   @Input() countPrefix = '';
   @Input() countSuffix = '';
-  @Input() countDuration = 1600;
 
   private io?: IntersectionObserver;
-  private raf = 0;
 
   constructor(private host: ElementRef<HTMLElement>, private zone: NgZone) {}
 
@@ -25,28 +24,18 @@ export class CountUpDirective implements AfterViewInit, OnDestroy {
 
   ngAfterViewInit(): void {
     const el = this.host.nativeElement;
-    el.style.fontVariantNumeric = 'tabular-nums';
     el.textContent = this.fmt(this.appCountUp);
-    if (prefersReducedMotion() || typeof IntersectionObserver === 'undefined') return;
+    if (prefersReducedMotion() || typeof IntersectionObserver === 'undefined' || typeof el.animate !== 'function') return;
+    el.style.display = 'inline-block';
     this.zone.runOutsideAngular(() => {
       this.io = new IntersectionObserver((entries) => {
         if (!entries.some((e) => e.isIntersecting)) return;
         this.io?.disconnect();
-        const start = performance.now();
-        const target = this.appCountUp;
-        const step = (now: number) => {
-          const t = Math.min(1, (now - start) / this.countDuration);
-          const eased = 1 - Math.pow(1 - t, 4);
-          el.textContent = this.fmt(target * eased);
-          if (t < 1) this.raf = requestAnimationFrame(step);
-          else el.textContent = this.fmt(target);
-        };
-        el.textContent = this.fmt(0);
-        this.raf = requestAnimationFrame(step);
+        el.animate([{ transform: 'translateY(45%)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 700, easing: 'cubic-bezier(0.2, 0.7, 0.2, 1)' });
       }, { threshold: 0.6 });
       this.io.observe(el);
     });
   }
 
-  ngOnDestroy(): void { this.io?.disconnect(); if (this.raf && typeof cancelAnimationFrame === 'function') cancelAnimationFrame(this.raf); }
+  ngOnDestroy(): void { this.io?.disconnect(); }
 }

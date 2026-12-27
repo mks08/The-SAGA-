@@ -5,6 +5,7 @@ import { HI, HI_DISTANCES } from '../../config/hindi.config';
 import { HERO, HERO_H, HERO_W, MediaItem } from '../../config/media.config';
 import { PROPERTY, waLink } from '../../config/property.config';
 import { openLeadPath, openLightbox } from '../../core/ui-events';
+import { layOutAllSections } from '../../shared/util/cv';
 
 /** Hindi page (/hi): the same facts as the English site, for people who search in Hindi. Copy: config/hindi.config.ts. */
 @Component({
@@ -21,12 +22,16 @@ export class HindiPageComponent implements OnInit {
   /** The hero picture as the image viewer shows it (the viewer takes its Hindi button labels from the page language). */
   private heroItem: MediaItem = {
     id: 'hero', group: 'Home', title: HI.imageTitle, caption: HI.imageCaption,
-    alt: HI.imageAlt, src: HERO.src1920, thumb: HERO.src960, width: HERO_W, height: HERO_H,
+    alt: HI.imageAlt, src: HERO.large, thumb: HERO.small, width: HERO_W, height: HERO_H,
   };
 
   constructor(private seo: SeoService, private analytics: AnalyticsService) {}
 
-  ngOnInit(): void { this.seo.apply(HI.path); }
+  ngOnInit(): void {
+    this.seo.apply(HI.path);
+    // a link that opens the page at a section ("/hi#enquiry") needs the sections below the first screen laid out, so it lands exactly
+    if (typeof location !== 'undefined' && location.hash) layOutAllSections();
+  }
 
   enlarge(): void { openLightbox({ items: [this.heroItem], disclaimer: HI.imageNote }); }
 

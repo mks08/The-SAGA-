@@ -10,6 +10,8 @@ import { openChaix } from '../../core/ui-events';
  *
  * On wide screens the heading stays in view in its own column beside the questions, with a shortcut to ChaiX and the phone number.
  * On phones and tablets the layout stacks and the shortcut is left out (the action bar and the ChaiX button are always on screen there).
+ *
+ * The answers are native <details>: the first one is open, every answer is in the HTML, and the list works before the app has started.
  */
 @Component({
   selector: 'app-faq',

@@ -2,10 +2,11 @@ import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { SeoService } from '../../core/services/seo.service';
 import { PROPERTY, waLink } from '../../config/property.config';
-import { RENDERS } from '../../config/media.config';
+import { MediaItem, pictureSet, renderById } from '../../config/media.config';
 import { Faq, faqForPath } from '../../config/faq.config';
 import { LANDING_PAGES, LandingPage } from '../../config/landing.config';
 import { openLightbox } from '../../core/ui-events';
+import { jumpTo } from '../../shared/util/jump';
 
 /**
  * One template for the three intent landing pages (healthcare / office / retail). All copy lives in landing.config.ts so the
@@ -21,7 +22,10 @@ export class LandingPageComponent implements OnInit {
   others: LandingPage[] = [];
   property = PROPERTY;
   waHref = waLink();
-  render = RENDERS.find((r) => r.id === 'facade-day') ?? RENDERS[0];
+  /** The renders for this visitor, most useful first. */
+  pictures: MediaItem[] = [];
+  readonly set = pictureSet;
+  readonly jump = jumpTo;
 
   facts: { label: string; value: string }[] = [
     { label: 'Frontage', value: 'About 50 ft' },
@@ -34,13 +38,14 @@ export class LandingPageComponent implements OnInit {
 
   constructor(private route: ActivatedRoute, private seo: SeoService) {}
 
-  enlarge(): void {
-    openLightbox({ items: [this.render], disclaimer: 'Indicative render. Construction is ongoing and the design is subject to change.' });
+  enlarge(i: number): void {
+    openLightbox({ items: this.pictures, index: i, disclaimer: 'Indicative render. Construction is ongoing and the design is subject to change.' });
   }
 
   ngOnInit(): void {
     const key = this.route.snapshot.data['landing'] as string;
     this.page = LANDING_PAGES.find((l) => l.key === key) ?? LANDING_PAGES[0];
+    this.pictures = this.page.pictures.map(renderById);
     this.others = LANDING_PAGES.filter((l) => l.key !== this.page.key);
     this.faqs = faqForPath(this.page.path, this.page.faq);
     this.seo.apply(this.page.path);

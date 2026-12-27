@@ -29,9 +29,9 @@ module.exports = {
         ok: c('ok'),
       },
       fontFamily: {
-        display: ['"Instrument Serif"', 'Georgia', '"Times New Roman"', 'serif'],
-        sans: ['"Manrope Variable"', 'Manrope', 'system-ui', '-apple-system', 'Segoe UI', 'sans-serif'],
-        mono: ['"DM Mono"', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+        display: ['"Instrument Serif"', '"SV Symbols"', 'Georgia', '"Times New Roman"', 'serif'],
+        sans: ['"Manrope Variable"', '"SV Symbols"', 'Manrope', 'system-ui', '-apple-system', 'Segoe UI', 'sans-serif'],
+        mono: ['"DM Mono"', '"SV Symbols"', 'ui-monospace', 'SFMono-Regular', 'monospace'],
       },
       fontSize: {
         'display-2xl': ['clamp(2.9rem, 8.4vw, 7.25rem)', { lineHeight: '0.95', letterSpacing: '-0.028em' }],
@@ -40,6 +40,8 @@ module.exports = {
         'display-md': ['clamp(1.6rem, 3vw, 2.5rem)', { lineHeight: '1.08', letterSpacing: '-0.02em' }],
         'display-sm': ['clamp(1.3rem, 2vw, 1.75rem)', { lineHeight: '1.15', letterSpacing: '-0.012em' }],
       },
+      // 12 % is used for hairlines and quiet fills; without this entry bg-ink/12 and border-ink/12 produce no style at all.
+      opacity: { 12: '0.12' },
       maxWidth: { shell: '1320px' },
       borderRadius: { '4xl': '2rem', '5xl': '2.5rem' },
       boxShadow: {

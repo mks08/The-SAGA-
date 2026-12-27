@@ -6,7 +6,6 @@
  */
 import { PROPERTY, PLAN } from './property.config';
 import { HI } from './hindi.config';
-import { PROJECT_STATUS } from './content.config';
 
 export interface RouteSeo {
   path: string;
@@ -31,10 +30,10 @@ const domain = PROPERTY.domain.canonical;
 
 /**
  * The date the site's content last really changed (YYYY-MM-DD). It is the sitemap <lastmod> and the schema.org dateModified.
- * Search engines learn to ignore a lastmod that changes on every build, so it moves only when PROJECT_STATUS.updatedISO does:
- * bump it in content.config.ts whenever the progress, photos or any page text is updated.
+ * Search engines learn to ignore a lastmod that changes on every build, so change it only when a page's text, pictures or plans change.
+ * The date of the building status is separate (PROJECT_STATUS.updatedISO in content.config.ts).
  */
-export const SITE_UPDATED = PROJECT_STATUS.updatedISO;
+export const SITE_UPDATED = '2026-12-27';
 
 /**
  * IndexNow key (https://www.indexnow.org). Bing, Yandex and other engines that take IndexNow pings are told about new and
@@ -65,7 +64,7 @@ export const SEO_ROUTES: RouteSeo[] = [
     h1: 'Floor Plans',
     priority: 0.9,
     changefreq: 'monthly',
-    image: `${domain}/assets/images/og-shrineva.jpg`,
+    image: `${domain}/assets/images/og-shrineva-front.jpg`,
   },
   {
     path: 'healthcare-diagnostic-space',
@@ -108,9 +107,17 @@ export const SEO_ROUTES: RouteSeo[] = [
     changefreq: 'weekly',
   },
   {
+    path: 'about',
+    title: 'About SHRINEVA: Commercial Building for Lease, Varanasi',
+    description: 'About SHRINEVA, a commercial building leased directly by its owner in Bada Lalpur, Varanasi: open floors, parking, lift, location and how leasing works.',
+    h1: 'About SHRINEVA',
+    priority: 0.8,
+    changefreq: 'monthly',
+  },
+  {
     path: 'walkthrough',
-    title: '3D Walkthrough: SHRINEVA Building, Bada Lalpur, Varanasi',
-    description: 'Walk through the final 3D design of SHRINEVA, Bada Lalpur, Varanasi, from the road to the lift lobby, with zoom and a plan. Indicative; may change.',
+    title: 'Walkthrough Film, Map & 3D | SHRINEVA, Bada Lalpur, Varanasi',
+    description: 'Watch the 50-second SHRINEVA film, see the map of Bada Lalpur around the plot, then open the building in 3D. Renders are indicative and may change.',
     h1: 'Walk through SHRINEVA before you visit',
     priority: 0.8,
     changefreq: 'monthly',

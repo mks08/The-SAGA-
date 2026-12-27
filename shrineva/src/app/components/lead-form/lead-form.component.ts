@@ -1,7 +1,6 @@
 import { Component, ElementRef, EventEmitter, Input, OnChanges, OnInit, Output, SimpleChanges } from '@angular/core';
 import { AbstractControl, FormBuilder, FormGroup, ValidationErrors, Validators } from '@angular/forms';
 import { PROPERTY, waLink } from '../../config/property.config';
-import { BROCHURE } from '../../config/media.config';
 import { HI } from '../../config/hindi.config';
 import { LeadService } from '../../core/services/lead.service';
 import { AnalyticsService } from '../../core/services/analytics.service';
@@ -13,14 +12,13 @@ import { LEAD_EN, LEAD_HI, LeadText } from './lead-text';
 const nameValid = (c: AbstractControl): ValidationErrors | null => (String(c.value ?? '').trim().length >= 2 ? null : { name: true });
 
 /**
- * The three ways to get in touch, as one small form: schedule a visit, download the brochure, ask a question.
- * Every path collects the same four things: name, mobile number, email and a query (required on "ask a question",
- * optional on the other two), nothing about money. The ChaiX "send my question to the team" form asks for the same four.
+ * One small enquiry form for everything (see the building, ask a question): name, mobile number, email and an optional
+ * query, nothing about money. The ChaiX "send my question to the team" form asks for the same four. The brochure is not
+ * behind this form: it downloads straight away (downloadBrochure in core/ui-events.ts).
  *
  * Used inside the site-wide dialog (BookingPopupComponent) and inline in the contact section and on the landing pages.
  * Delivery is LeadService: the site's own PHP handler first, FormSubmit as backup. Success fires shrineva_commercial_lead
- * (and the Ads conversion when configured). On the brochure path the PDF download starts after the details are accepted;
- * if delivery fails the visitor still gets the PDF, with the error and the phone / WhatsApp fallback shown, never a false "sent".
+ * (and the Ads conversion when configured). If delivery fails the error and the phone / WhatsApp fallback are shown, never a false "sent".
  */
 @Component({
   selector: 'app-lead-form',
@@ -28,7 +26,6 @@ const nameValid = (c: AbstractControl): ValidationErrors | null => (String(c.val
 })
 export class LeadFormComponent implements OnInit, OnChanges {
   @Input() path: LeadPath = 'visit';
-  @Output() pathChange = new EventEmitter<LeadPath>();
   /** What the visitor was looking at ("Second floor"); sent with the enquiry. */
   @Input() context = '';
   /** Where this form sits (hero, explorer, contact_section, landing...); sent with the enquiry and to analytics. */
@@ -37,7 +34,6 @@ export class LeadFormComponent implements OnInit, OnChanges {
   @Input() category = '';
   @Input() message = '';
   @Input() hindi = false;
-  @Input() showTabs = true;
   /** Unique prefix for element ids (two forms can be on a page). */
   @Input() idPrefix = 'lf';
   /** Anchor id on the form (the sticky bar and ad links jump to #enquiry). */
@@ -46,11 +42,9 @@ export class LeadFormComponent implements OnInit, OnChanges {
   @Input() headingLevel = 3;
   @Output() sent = new EventEmitter<LeadPath>();
 
-  readonly paths: LeadPath[] = ['visit', 'brochure', 'query'];
   form!: FormGroup;
   txt: LeadText = LEAD_EN;
   property = PROPERTY;
-  brochure = BROCHURE;
   submitting = false;
   failed = false;
   done: LeadPath | null = null;
@@ -80,7 +74,6 @@ export class LeadFormComponent implements OnInit, OnChanges {
       website: [''], // honeypot: real visitors never see or fill this
     });
     this.contextShown = this.context;
-    this.applyPath();
   }
 
   ngOnChanges(c: SimpleChanges): void {
@@ -88,37 +81,6 @@ export class LeadFormComponent implements OnInit, OnChanges {
     if (c['hindi']) this.txt = this.hindi ? LEAD_HI : LEAD_EN;
     if (c['context']) this.contextShown = this.context;
     if (c['message'] && this.message) this.form.patchValue({ message: this.message });
-    if (c['path']) this.applyPath();
-  }
-
-  select(p: LeadPath): void {
-    if (p === this.path) return;
-    this.path = p;
-    this.pathChange.emit(p);
-    this.failed = false;
-    this.applyPath();
-    this.analytics.event('lead_path_select', { path: p, source: this.source });
-  }
-
-  /** Arrow keys move between the three tabs. */
-  tabKey(e: KeyboardEvent): void {
-    const i = this.paths.indexOf(this.path);
-    let n = i;
-    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') n = (i + 1) % 3;
-    else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') n = (i + 2) % 3;
-    else if (e.key === 'Home') n = 0;
-    else if (e.key === 'End') n = 2;
-    else return;
-    e.preventDefault();
-    this.select(this.paths[n]);
-    (this.host.nativeElement.querySelector(`#${this.idPrefix}-tab-${this.paths[n]}`) as HTMLElement | null)?.focus();
-  }
-
-  private applyPath(): void {
-    const m = this.form.get('message');
-    if (!m) return;
-    m.setValidators(this.path === 'query' ? [Validators.required, Validators.minLength(3)] : []);
-    m.updateValueAndValidity({ emitEvent: false });
   }
 
   isInvalid(field: string): boolean {
@@ -149,8 +111,9 @@ export class LeadFormComponent implements OnInit, OnChanges {
     if (v.website) { this.done = this.path; return; } // bot: pretend success, send nothing
 
     const path = this.path;
-    const kind = path === 'visit' ? 'site-visit' : path;
-    const subject = { visit: 'New site-visit request for SHRINEVA', brochure: 'SHRINEVA brochure requested', query: 'New question from the SHRINEVA website' }[path];
+    // One form, one kind. 'query' is kept for callers that ask a question (the message is then what matters); everything else is a visit request.
+    const kind: 'site-visit' | 'query' = path === 'query' ? 'query' : 'site-visit';
+    const subject = kind === 'query' ? 'New question from the SHRINEVA website' : 'New enquiry from the SHRINEVA website';
 
     this.submitting = true;
     this.failed = false;
@@ -162,7 +125,7 @@ export class LeadFormComponent implements OnInit, OnChanges {
       business_category: this.category,
       preferred_floor: this.contextShown,
       other_details: `Source: ${this.source}`,
-    }, kind as 'site-visit' | 'brochure' | 'query');
+    }, kind);
     this.submitting = false;
 
     if (result.ok) {
@@ -177,15 +140,9 @@ export class LeadFormComponent implements OnInit, OnChanges {
       });
       this.done = path;
       this.sent.emit(path);
-      if (path === 'brochure') this.startDownload();
     } else {
       this.failed = true; // keep what the visitor typed
       this.analytics.event('lead_form_error', { path, reason: result.reason, source: this.source });
     }
-  }
-
-  /** The PDF starts after the details are accepted; the visible button below is the fallback if the browser blocks it. */
-  private startDownload(): void {
-    setTimeout(() => (this.host.nativeElement.querySelector(`#${this.idPrefix}-dl`) as HTMLAnchorElement | null)?.click(), 120);
   }
 }

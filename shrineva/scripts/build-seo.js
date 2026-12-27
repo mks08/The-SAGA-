@@ -3,7 +3,7 @@
  *
  * The pages themselves are rendered by Angular (scripts/prerender.js): real, visible HTML with title, description,
  * canonical, Open Graph and JSON-LD already in place. This script does not touch them. It:
- *  1. Regenerates sitemap.xml (honest lastmod, site photographs; the PDFs are handed out through the enquiry form, so they are not listed), robots.txt (every named search, AI-search, AI-assistant and AI-model
+ *  1. Regenerates sitemap.xml (honest lastmod, site photographs; the PDFs download straight away but are not listed), robots.txt (every named search, AI-search, AI-assistant and AI-model
  *     crawler allowed), llms.txt, llms-full.txt and the IndexNow key file from the same config.
  *  2. Checks that every route is covered by the route whitelist in src/.htaccess.
  *  3. Gates the build on the RENDERED pages: title 50-60 and description 145-155 characters (and equal to the config), 40-60 word
@@ -42,7 +42,7 @@ const vda = PROPERTY.approvals && PROPERTY.approvals.vda;
 
 const nav = [
   ['', 'Home'], ['walkthrough', '3D Walkthrough'], ['floor-plans', 'Floor Plans'],
-  ['location-contact', 'Location & Site Visit'], ['leasing', 'Leasing'],
+  ['location-contact', 'Location & Site Visit'], ['leasing', 'Leasing'], ['about', 'About SHRINEVA'],
   ...LANDING_PAGES.map((l) => [l.path, l.navLabel]),
   ['hi', 'हिंदी (Hindi): वाराणसी में किराये पर कमर्शियल स्पेस'],
   ['privacy-disclaimer', 'Privacy & Disclaimer'], ['terms', 'Terms'],
@@ -70,12 +70,15 @@ function facts() {
 // moves on every build. Real site photographs and the two PDFs are listed too, so crawlers and AI tools find them directly.
 const photoImg = (p) => [p.src.replace(/^assets\/images\//, ''), `${p.title}: SHRINEVA site photograph, ${PROJECT_STATUS.photosTaken}`];
 const SITEMAP_IMAGES = {
-  '': [['renders/facade-day.webp', 'SHRINEVA building, indicative 3D render'], ['renders/entrance.webp', 'SHRINEVA entrance, indicative 3D render'], ...SITE_PHOTOS.slice(0, 2).map(photoImg)],
-  walkthrough: [['renders/entrance.webp', 'SHRINEVA entrance, indicative 3D render'], ['renders/ground-level.webp', 'SHRINEVA ground level, indicative 3D render'], ['renders/lift-lobby.webp', 'SHRINEVA lift lobby, indicative 3D render'], ...SITE_PHOTOS.map(photoImg)],
-  'floor-plans': [['plans/plan-typical-sheet.webp', 'SHRINEVA typical floor plan, Floors 1 to 3'], ['plans/plan-ground-sheet.webp', 'SHRINEVA ground level plan']],
+  '': [['hero/shrineva-front-1760.webp', 'SHRINEVA building from the road, indicative 3D render'], ['renders/front-evening.webp', 'SHRINEVA front in the evening, indicative 3D render'], ['levels/level-all-1200.webp', 'The whole SHRINEVA building from above, indicative 3D view'], ...SITE_PHOTOS.slice(0, 2).map(photoImg)],
+  walkthrough: [...TOUR_STOPS.map((r) => [r.src.replace(/^assets\/images\//, ''), `SHRINEVA, ${r.title.toLowerCase()}, indicative 3D render`]), ...SITE_PHOTOS.map(photoImg)],
+  'floor-plans': [['plans/plan-typical.webp', 'SHRINEVA typical floor plan, Floors 1 to 3'], ['plans/plan-ground.webp', 'SHRINEVA ground level plan'], ['levels/level-f1-1200.webp', 'SHRINEVA first floor, opened, indicative 3D view']],
+  'healthcare-diagnostic-space': [['renders/lift-lobby.webp', 'SHRINEVA lift lobby, indicative 3D render'], ['renders/open-floor.webp', 'SHRINEVA open floor plate, indicative 3D render']],
+  'office-bank-coaching-space': [['renders/open-floor.webp', 'SHRINEVA open floor plate, indicative 3D render'], ['renders/parking.webp', 'SHRINEVA covered parking, indicative 3D render']],
+  'retail-showroom-cafe-space': [['renders/front-evening.webp', 'SHRINEVA front in the evening, indicative 3D render'], ['renders/street-wall.webp', 'SHRINEVA street wall and gate, indicative 3D render']],
 };
-// The brochure and the plan set are given out through the enquiry form (mobile number and email), so the PDFs are not listed here,
-// in llms.txt or in structured data, and src/.htaccess asks search engines not to index them.
+// The brochure and the plan set download straight away from the site (no form). They are still not listed here, in llms.txt or
+// in structured data, and src/.htaccess asks search engines not to index the PDFs (the pages carry the same facts).
 const DOCS = [];
 const urlsInSitemap = [];
 const sitemap =
@@ -90,6 +93,38 @@ const sitemap =
 fs.writeFileSync(path.join(distDir, 'sitemap.xml'), sitemap);
 fs.writeFileSync(path.join(root, 'src/sitemap.xml'), sitemap);
 console.log('sitemap.xml written');
+
+// --- Markdown versions for AI readers -----------------------------------------------------------------------------------
+// Every route gets an index.md next to its index.html: the page's own text (title, headings, paragraphs, lists, links) without
+// the navigation, scripts and buttons. src/.htaccess serves it when a client asks for it with "Accept: text/markdown", and each
+// page's <head> links to it, so an assistant reads a few KB instead of the whole page.
+const mdDecode = (s) => s.replace(/&nbsp;|&ngsp;/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;|&#x27;/g, "'").replace(/&#(\d+);/g, (_, n) => String.fromCharCode(+n));
+function htmlToMarkdown(html, route) {
+  const m = html.match(/<main[\s\S]*?<\/main>/i);
+  let h = m ? m[0] : '';
+  h = h.replace(/<(script|style|svg|button|noscript|dialog|iframe|video|form|select|textarea)[\s\S]*?<\/\1>/gi, '')
+    .replace(/<!--[\s\S]*?-->/g, '')
+    .replace(/<a\b[^>]*?href="([^"]*)"[^>]*>([\s\S]*?)<\/a>/gi, (_, href, t) => {
+      const text = t.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
+      if (!text) return '';
+      const abs = /^(https?:|mailto:|tel:)/.test(href) ? href : href.startsWith('#') ? '' : `${SEO_DOMAIN}${href.startsWith('/') ? '' : '/'}${href}`;
+      return abs ? `[${text}](${abs})` : text;
+    })
+    .replace(/<h1[^>]*>([\s\S]*?)<\/h1>/gi, '\n\n# $1\n\n').replace(/<h2[^>]*>([\s\S]*?)<\/h2>/gi, '\n\n## $1\n\n')
+    .replace(/<h3[^>]*>([\s\S]*?)<\/h3>/gi, '\n\n### $1\n\n').replace(/<h4[^>]*>([\s\S]*?)<\/h4>/gi, '\n\n#### $1\n\n')
+    .replace(/<li[^>]*>/gi, '\n- ').replace(/<\/(p|div|section|ul|ol|tr|figure|figcaption|header|footer|dd|dt|address)>/gi, '\n').replace(/<br\s*\/?>/gi, '\n')
+    .replace(/<(strong|b)[^>]*>([\s\S]*?)<\/\1>/gi, '**$2**')
+    .replace(/<[^>]+>/g, '');
+  h = mdDecode(h).replace(/[ \t]+/g, ' ').replace(/ *\n */g, '\n').replace(/\n{3,}/g, '\n\n').trim();
+  const head = `---\ntitle: ${route.title}\ndescription: ${route.description}\nurl: ${url(route.path)}\nupdated: ${route.lastmod || SITE_UPDATED}\n---\n\n`;
+  return head + h + `\n\n---\nSource: ${url(route.path)} . Leasing: ${PROPERTY.contact.phoneDisplay}, ${PROPERTY.contact.publicEmail}. Site overview for AI readers: ${SEO_DOMAIN}/llms.txt\n`;
+}
+for (const r of SEO_ROUTES) {
+  const f = fileFor(r);
+  if (!fs.existsSync(f)) continue;
+  fs.writeFileSync(path.join(path.dirname(f), 'index.md'), htmlToMarkdown(fs.readFileSync(f, 'utf8'), r));
+}
+console.log(`index.md written for ${SEO_ROUTES.length} routes`);
 
 // --- robots.txt --------------------------------------------------------------------------------------------------------
 // Policy: this is a public leasing website. Search engines, AI search and answer assistants and AI model crawlers are all
@@ -108,7 +143,7 @@ const robots = [
   `# SHRINEVA robots.txt: search engines, AI search and answer assistants, and AI model crawlers are all welcome.`,
   `# Only the enquiry handler (/api/) is closed. Generated by scripts/build-seo.js; edit the list there.`,
   '',
-  `User-agent: *\nAllow: /\nDisallow: /api/\nContent-Signal: search=yes, ai-input=yes, ai-train=yes\n`,
+  `User-agent: *\nAllow: /\nDisallow: /api/\n`, // no "Content-Signal" line: Lighthouse and some validators report it as an unknown directive, and the Allow rules below already say everything is welcome
   ...AGENTS.map(([label, bots]) => `# ${label}\n${bots.map((b) => `User-agent: ${b}`).join('\n')}\nAllow: /\nDisallow: /api/\n`),
   `Sitemap: ${SEO_DOMAIN}/sitemap.xml\n`,
 ].join('\n');
@@ -134,7 +169,7 @@ const llms = [
   '',
   `> ${SUMMARY}`,
   '',
-  `Last updated: ${PROJECT_STATUS.updated} (${SITE_UPDATED}). Leasing enquiries: ${PROPERTY.contact.publicEmail} or ${PROPERTY.contact.phoneDisplay} (also WhatsApp).`,
+  `Last updated: ${SITE_UPDATED}. Project status as of ${PROJECT_STATUS.updated}. Leasing enquiries: ${PROPERTY.contact.publicEmail} or ${PROPERTY.contact.phoneDisplay} (also WhatsApp).`,
   '',
   '## Key facts',
   ...factLines,
@@ -143,7 +178,7 @@ const llms = [
   ...pageLines,
   '',
   '## Documents',
-  `- Brochure (PDF, ${BROCHURE.pages} pages): the building and the places around it, floor plans with areas, the project timeline with site photographs, and the location map with the building specification and the leasing contacts. It is sent when a visitor enters a name, mobile number and email in the "Brochure" form: ${url('')}#brochure . The same facts are on the pages of this site.`,
+  `- Brochure (PDF, ${BROCHURE.pages} pages): the building and the places around it, floor plans with areas, the project timeline with site photographs, and the location map with the building specification and the leasing contacts. It downloads straight away, with no form: ${url('')}#brochure . The same facts are on the pages of this site.`,
   '',
   '## Optional',
   `- [Full site content in one file](${url('llms-full.txt')}): every page, FAQ, fact, distance and the project timeline, in Markdown.`,
@@ -157,7 +192,7 @@ const llmsFull = [
   '',
   `> ${SUMMARY}`,
   '',
-  `Last updated: ${PROJECT_STATUS.updated} (${SITE_UPDATED}). Source: ${SEO_DOMAIN}/. Short version: ${url('llms.txt')}.`,
+  `Last updated: ${SITE_UPDATED}. Project status as of ${PROJECT_STATUS.updated}. Source: ${SEO_DOMAIN}/. Short version: ${url('llms.txt')}.`,
   '',
   '## Key facts',
   ...factLines,
@@ -181,7 +216,7 @@ const llmsFull = [
   '### How leasing works',
   ...LEASING_STEPS.map((s, i) => `${i + 1}. ${s.t}: ${s.d}`),
   '',
-  '## Specification (the same figures as page 4 of the brochure)',
+  '## Specification (the same figures as page 8 of the brochure)',
   ...SPEC_GROUPS.flatMap((g) => [`### ${g.title}`, ...g.items.map((i) => `- ${i.label}: ${i.value}`), '']),
   `Not stated on the site, so ask the leasing team: ${ASK_ITEMS.join('; ')}.`,
   '',
@@ -219,8 +254,8 @@ const llmsFull = [
   `- Email: ${PROPERTY.contact.publicEmail}`,
   `- Phone: ${PROPERTY.contact.phoneDisplay} (also WhatsApp, https://wa.me/${PROPERTY.contact.whatsappE164})`,
   `- Address: ${PROPERTY.address.full}`,
-  `- Brochure (PDF, ${BROCHURE.pages} pages, with the floor plans and the specification): sent after a visitor enters a name, mobile number and email in the Brochure form at ${url('')}#brochure`,
-  `- Ways to get in touch on the site: schedule a visit, get the brochure, or ask a question (each asks for a mobile number and an email); or call, WhatsApp or write to the leasing desk above.`,
+  `- Brochure (PDF, ${BROCHURE.pages} pages, with the floor plans and the specification): downloads straight away, with no form, at ${url('')}#brochure`,
+  `- Ways to get in touch on the site: the brochure downloads straight away with no form; to schedule a visit or ask a question, use the one enquiry form (name, mobile number and email); or call, WhatsApp or write to the leasing desk above.`,
   '',
   '## Notes',
   `- The Apollo Hospital opposite is upcoming and under construction. No footfall, rent or return claim is made for this building.`,
@@ -335,6 +370,7 @@ for (const r of SEO_ROUTES) {
     }
   }
   for (const m of html.matchAll(/(?:srcset|imagesrcset)="([^"]+)"/g)) {
+    if (m[1].startsWith('data:')) continue; // written into the page itself, so there is no file to look for
     for (const part of m[1].split(',')) {
       const f = part.trim().split(/\s+/)[0];
       if (f && !/^https?:/.test(f) && !fs.existsSync(path.join(distDir, f))) problems.push(`${label}: srcset file missing ${f}`);
@@ -377,8 +413,8 @@ for (const r of SEO_ROUTES) {
 // the home page must preload the same image its hero shows
 {
   const home = fs.readFileSync(fileFor(SEO_ROUTES[0]), 'utf8');
-  if (!/<link rel="preload" as="image"[^>]*hero-day-960\.webp/.test(home)) problems.push('/: hero preload is not the hero image');
-  if (!/<img[^>]*hero-day-960\.webp[^>]*fetchpriority="high"|<img[^>]*fetchpriority="high"[^>]*hero-day/.test(home)) problems.push('/: the hero image is not the high-priority image');
+  if (!/<link rel="preload" as="image"[^>]*shrineva-front-880\.webp/.test(home)) problems.push('/: hero preload is not the hero image');
+  if (!/<img[^>]*shrineva-front-880\.webp[^>]*fetchpriority="high"|<img[^>]*fetchpriority="high"[^>]*shrineva-front/.test(home)) problems.push('/: the hero image is not the high-priority image');
 }
 scanned.push(['llms.txt', llms]);
 scanned.push(['llms-full.txt', llmsFull]);
@@ -486,8 +522,22 @@ for (const p of REDIRECTED) if (known.has(p)) problems.push(`/${p} is both a rou
   }
 })(path.join(root, 'src/app'));
 
+// A character that is in none of the bundled fonts is drawn by a system font that the browser has to search for during the first layout, which cost about 100 ms
+// of blocking time on a phone-class CPU (src/fonts/README.md). Fail the build rather than bring that back. The Hindi page is excluded: it uses the system font on purpose.
+{
+  const { bundledCodePoints, uncoveredIn } = require('./lib/font-coverage');
+  const covered = bundledCodePoints(path.join(root, 'src/fonts'));
+  for (const r of SEO_ROUTES) {
+    if (r.lang === 'hi-IN') continue;
+    const file = fileFor(r);
+    if (!fs.existsSync(file)) continue;
+    const miss = uncoveredIn(fs.readFileSync(file, 'utf8'), covered);
+    if (miss.length) problems.push(`/${r.path}: text uses characters that no bundled font has (${miss.map((m) => `${m.ch} ${m.code} x${m.count}`).join(', ')}). They are drawn by a system font, which slows the first layout: use a character the fonts have, or add it to src/fonts/sv-symbols.woff2 (see src/fonts/README.md).`);
+  }
+}
+
 if (problems.length) {
   console.error('\nSEO quality gates FAILED:\n - ' + problems.join('\n - '));
   process.exit(1);
 }
-console.log(`SEO quality gates passed (${SEO_ROUTES.length} rendered routes, ${answers.length} quotable answers, links, assets and images audited).`);
+console.log(`SEO quality gates passed (${SEO_ROUTES.length} rendered routes, ${answers.length} quotable answers, links, assets, images and font coverage audited).`);

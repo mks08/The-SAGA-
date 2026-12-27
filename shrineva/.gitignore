@@ -3,3 +3,6 @@
 src/api/config.local.php
 src/api/_data/
 shrineva-leads/
+
+# The architect's drawings (read by tools/plans/geom_fp.py)
+tools/plans/cad/

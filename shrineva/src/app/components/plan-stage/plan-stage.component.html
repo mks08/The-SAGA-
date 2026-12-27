@@ -1,0 +1,5 @@
+<div #box class="ps" [class.is-live]="live" tabindex="0" role="group" aria-roledescription="drawing" aria-label="Floor plan. Plus and minus enlarge it, the arrow keys move it, zero shows the whole sheet.">
+  <img #pic class="ps-pic" [src]="src" [alt]="alt" [attr.width]="width" [attr.height]="height" loading="eager" decoding="async" draggable="false" (load)="loaded()" (error)="broken()">
+  <p *ngIf="loading && !failed" class="ps-note" role="status"><span class="ps-spin" aria-hidden="true"></span>Loading the drawing</p>
+  <div *ngIf="failed" class="ps-note" role="alert">The drawing did not load. <button type="button" (click)="retry()">Try again</button></div>
+</div>

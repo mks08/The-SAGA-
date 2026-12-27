@@ -1,11 +1,13 @@
 /**
  * Small window events that let any button open the shared dialogs without importing them.
  *
- *  - openLeadPath(): the three enquiry paths (schedule a visit, download the brochure, ask a question). The event keeps its
- *    original name, 'open-booking-popup', so older call sites that dispatch it with no detail still open the visit path.
+ *  - openLeadPath(): the one enquiry dialog (a visit or a question: same form). The event keeps its original name,
+ *    'open-booking-popup', so older call sites that dispatch it with no detail still open it. A request with path 'brochure'
+ *    no longer opens a form: the PDF simply downloads (downloadBrochure), because a brochure should never sit behind a form.
  *  - openChaix(): the ChaiX assistant, optionally with a first question or the floor the visitor is looking at.
  *  - openLightbox(): the full-screen image viewer, for any picture that can be pressed to enlarge it.
  */
+import { BROCHURE } from '../config/media.config';
 import type { MediaItem } from '../config/media.config';
 
 export type LeadPath = 'visit' | 'brochure' | 'query';
@@ -41,8 +43,26 @@ export const OPEN_LEAD_EVENT = 'open-booking-popup';
 export const OPEN_CHAIX_EVENT = 'open-chaix';
 export const OPEN_LIGHTBOX_EVENT = 'open-lightbox';
 
+/**
+ * Downloads the brochure PDF straight away, with no form. The link is attached to the page for the click so the one
+ * delegated listener in AnalyticsService counts it as shrineva_brochure_download, with the given source.
+ */
+export function downloadBrochure(source = 'page', file: 'brochure' | 'plans' = 'brochure'): void {
+  if (typeof document === 'undefined') return;
+  const a = document.createElement('a');
+  a.href = file === 'plans' ? BROCHURE.plansHref : BROCHURE.href;
+  a.download = a.href.split('/').pop() || 'shrineva-brochure.pdf';
+  a.rel = 'noopener';
+  a.dataset['trackSource'] = source;
+  a.style.display = 'none';
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(() => a.remove(), 0);
+}
+
 export function openLeadPath(req: LeadPathRequest = {}): void {
   if (typeof window === 'undefined') return;
+  if (req.path === 'brochure') { downloadBrochure(req.source || 'page'); return; }
   window.dispatchEvent(new CustomEvent<LeadPathRequest>(OPEN_LEAD_EVENT, { detail: req }));
 }
 

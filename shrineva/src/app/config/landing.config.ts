@@ -28,6 +28,14 @@ export interface LandingPage {
   /** Page-specific questions; the shared core questions are added by faqForPath(). */
   faq: Faq[];
   approvalNote: string;
+  /** Renders shown on the page (ids from media.config.ts), the one that matters most to this visitor first. */
+  pictures: string[];
+  /** The render on the business card of the home page. */
+  card: string;
+  /** Heading of the four facts for this visitor. */
+  whyHeading: string;
+  /** Heading of the questions block. */
+  faqHeading: string;
 }
 
 const APPROVALS = 'Use of any floor is subject to floor suitability and applicable statutory approvals.';
@@ -35,6 +43,10 @@ const APPROVALS = 'Use of any floor is subject to floor suitability and applicab
 export const LANDING_PAGES: LandingPage[] = [
   {
     key: 'healthcare',
+    card: 'lift-lobby',
+    whyHeading: 'What the building offers a clinic or lab',
+    faqHeading: 'Questions from clinics, labs and diagnostic centres',
+    pictures: ['front-day', 'lift-lobby', 'open-floor'],
     path: 'healthcare-diagnostic-space',
     navLabel: 'Healthcare & Diagnostics',
     eyebrow: 'Healthcare & diagnostics',
@@ -69,6 +81,10 @@ export const LANDING_PAGES: LandingPage[] = [
   },
   {
     key: 'office',
+    card: 'open-floor',
+    whyHeading: 'What the building offers an office, bank or institute',
+    faqHeading: 'Questions from offices, banks and institutes',
+    pictures: ['open-floor', 'front-evening', 'parking'],
     path: 'office-bank-coaching-space',
     navLabel: 'Office, Bank & Coaching',
     eyebrow: 'Offices, banks & coaching',
@@ -103,6 +119,10 @@ export const LANDING_PAGES: LandingPage[] = [
   },
   {
     key: 'retail',
+    card: 'front-evening',
+    whyHeading: 'What the building offers a shop, showroom or café',
+    faqHeading: 'Questions from shops, showrooms and cafés',
+    pictures: ['front-evening', 'street-wall', 'walking-entrance'],
     path: 'retail-showroom-cafe-space',
     navLabel: 'Retail, Showroom & Café',
     eyebrow: 'Retail, showrooms & cafés',

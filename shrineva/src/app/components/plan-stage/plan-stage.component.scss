@@ -1,0 +1,19 @@
+:host { display: block; }
+.ps {
+  position: relative; display: grid; place-items: center; width: 100%; height: var(--ps-h, clamp(28rem, 78vh, 52rem)); overflow: hidden; contain: strict;
+  border-radius: 1rem; background: #f6f2e8; touch-action: pan-y; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; cursor: zoom-in;
+}
+@supports (height: 1svh) { .ps { height: var(--ps-h, clamp(28rem, 76svh, 52rem)); } }
+.ps.is-zoomed { touch-action: none; cursor: grab; }
+.ps.is-zoomed:active { cursor: grabbing; }
+.ps:focus-visible { outline: 2px solid rgb(var(--brass-deep)); outline-offset: 3px; }
+.ps-pic { display: block; width: auto; height: auto; max-width: 100%; max-height: 100%; -webkit-user-drag: none; pointer-events: none; }
+.is-live .ps-pic { position: absolute; left: 0; top: 0; max-width: none; max-height: none; transform-origin: 0 0; }
+.ps-note {
+  position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: inline-flex; align-items: center; gap: 0.6rem; white-space: nowrap;
+  padding: 0.65rem 1.05rem; border-radius: 999px; background: rgb(255 255 255 / 0.94); border: 1px solid rgb(var(--ink) / 0.14); font-size: 0.86rem; font-weight: 600; color: rgb(var(--ink));
+}
+.ps-note button { min-height: 44px; font-weight: 700; color: rgb(var(--brass-deep)); text-decoration: underline; }
+.ps-spin { width: 14px; height: 14px; border-radius: 50%; border: 2px solid rgb(var(--ink) / 0.2); border-top-color: rgb(var(--brass-deep)); animation: psSpin 0.9s linear infinite; }
+@keyframes psSpin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .ps-spin { animation: none; } }

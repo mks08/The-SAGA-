@@ -1,4 +1,5 @@
 import { Component, ElementRef, HostListener, Inject, NgZone, OnDestroy, OnInit, PLATFORM_ID, ViewChild } from '@angular/core';
+import { layOutAllSections } from '../../shared/util/cv';
 import { DOCUMENT, isPlatformBrowser } from '@angular/common';
 import { AbstractControl, FormBuilder, FormControl, FormGroup, ValidationErrors, Validators } from '@angular/forms';
 import { NavigationEnd, Router } from '@angular/router';
@@ -10,7 +11,7 @@ import { AnalyticsService } from '../../core/services/analytics.service';
 import { AttributionService } from '../../core/services/attribution.service';
 import { LeadService } from '../../core/services/lead.service';
 import { PageLangService } from '../../core/services/page-lang.service';
-import { ChaixRequest, OPEN_CHAIX_EVENT, openLeadPath } from '../../core/ui-events';
+import { ChaixRequest, OPEN_CHAIX_EVENT, downloadBrochure, openLeadPath } from '../../core/ui-events';
 import { LEAD_EN, LEAD_HI, LeadText } from '../lead-form/lead-text';
 import { Block, KnownContacts, formatAnswer } from './chaix.format';
 import { CHAIX_EN, CHAIX_HI, ChaixText } from './chaix.text';
@@ -47,6 +48,9 @@ const BUBBLE_HELP_MS = 6500;    // "How can I help you?" stays this long
 const BUBBLE_GAP_MS = 1100;     // blank between the two messages
 const BUBBLE_NAME_MS = 6000;    // "My name is ChaiX · Online" stays this long
 const BUBBLE_MAX_VIEWS = 3;
+// On a phone the bubble lies over the page, so it comes once a visit, after the visitor has had time to read, and only with the question.
+const BUBBLE_PHONE_MS = 14000;
+const BUBBLE_PHONE_HELP_MS = 4500;
 const INTRO_KEY = 'shrineva.chaix.intro';
 const FIELD = /^(INPUT|TEXTAREA|SELECT)$/;
 
@@ -103,9 +107,13 @@ export class ChaixComponent implements OnInit, OnDestroy {
   bubble: 'none' | 'help' | 'name' = 'none';
   /**
    * The launcher steps aside (fades out) while the keyboard is coming up for a form field on a phone, and while the page's scroll is
-   * locked by something else (the mobile menu, the visit dialog, the picture viewer), so it never covers them.
+   * locked by something else (the mobile menu, the visit dialog, the picture viewer), so it never covers them. On phones it also
+   * steps aside while "Schedule a visit" or "Download brochure" of the first screen lies under it, and comes back right after.
    */
-  get away(): boolean { return this.fieldAway || this.locked; }
+  get away(): boolean { return this.fieldAway || this.locked || this.overButton; }
+  private overButton = false;
+  private buttonIo?: IntersectionObserver;
+  private readonly watchButtons = (): void => this.watchMainButtons();
   private fieldAway = false;
   private locked = false;
   private lockWatch?: MutationObserver;
@@ -188,7 +196,10 @@ export class ChaixComponent implements OnInit, OnDestroy {
     this.routeSub = this.router.events.pipe(filter((e): e is NavigationEnd => e instanceof NavigationEnd)).subscribe(() => {
       this.fieldAway = false;
       this.startBubbles(BUBBLE_NAV_MS);
+      setTimeout(this.watchButtons, 60); // after the new page has been drawn
     });
+    setTimeout(this.watchButtons, 60);
+    this.zone.runOutsideAngular(() => window.addEventListener('resize', this.watchButtons, { passive: true }));
     // Something else locking the page's scroll (menu, dialog, viewer) means it is on top: the launcher and bubble step aside.
     const sync = (): void => {
       const locked = this.doc.body.style.overflow === 'hidden';
@@ -206,9 +217,29 @@ export class ChaixComponent implements OnInit, OnDestroy {
     window.removeEventListener(OPEN_CHAIX_EVENT, this.listener);
     this.routeSub?.unsubscribe();
     this.lockWatch?.disconnect();
+    this.buttonIo?.disconnect();
+    window.removeEventListener('resize', this.watchButtons);
     this.stopBubbles();
     this.lockScroll(false);
     this.watchKeyboard(false);
+  }
+
+  /** Watches the band of the screen the launcher stands in (54 px high, 94 px above the bottom edge on phones). */
+  private watchMainButtons(): void {
+    this.buttonIo?.disconnect();
+    this.overButton = false;
+    if (typeof IntersectionObserver === 'undefined' || !this.phone()) return;
+    const buttons = ['hero-visit-btn', 'hero-brochure-btn'].map((id) => this.doc.getElementById(id)).filter((b): b is HTMLElement => !!b);
+    if (!buttons.length) return;
+    const under = new Set<Element>();
+    this.zone.runOutsideAngular(() => {
+      this.buttonIo = new IntersectionObserver((list) => {
+        for (const e of list) { if (e.isIntersecting) under.add(e.target); else under.delete(e.target); }
+        const now = under.size > 0;
+        if (now !== this.overButton) this.zone.run(() => { this.overButton = now; });
+      }, { rootMargin: `-${Math.max(0, window.innerHeight - 94 - 54 - 6)}px 0px -88px 0px` });
+      buttons.forEach((b) => this.buttonIo?.observe(b));
+    });
   }
 
   // ── The speech bubble ─────────────────────────────────────────────────────────────────────────────────────────────
@@ -220,9 +251,13 @@ export class ChaixComponent implements OnInit, OnDestroy {
   private startBubbles(delay: number): void {
     this.stopBubbles();
     if (!this.browser || this.intro.off || this.intro.n >= BUBBLE_MAX_VIEWS) return;
-    const withName = this.intro.n === 0;
-    this.bubbleTimer = setTimeout(() => this.showHelp(withName, 0), delay);
+    const phone = this.phone();
+    if (phone && this.intro.n >= 1) return;
+    const withName = this.intro.n === 0 && !phone;
+    this.bubbleTimer = setTimeout(() => this.showHelp(withName, 0), phone ? BUBBLE_PHONE_MS : delay);
   }
+
+  private phone(): boolean { return typeof matchMedia === 'function' && matchMedia('(max-width: 767px)').matches; }
 
   private stopBubbles(): void {
     if (this.bubbleTimer) clearTimeout(this.bubbleTimer);
@@ -245,7 +280,7 @@ export class ChaixComponent implements OnInit, OnDestroy {
     this.intro.n++;
     this.saveIntro();
     this.analytics.event('chaix_prompt_show', { step: 'help', lang: this.hindiUi ? 'hi' : 'en', page: this.page() });
-    this.bubbleTimer = setTimeout(() => this.hideBubble(() => { if (withName) this.bubbleTimer = setTimeout(() => this.showName(), BUBBLE_GAP_MS); }), BUBBLE_HELP_MS);
+    this.bubbleTimer = setTimeout(() => this.hideBubble(() => { if (withName) this.bubbleTimer = setTimeout(() => this.showName(), BUBBLE_GAP_MS); }), this.phone() ? BUBBLE_PHONE_HELP_MS : BUBBLE_HELP_MS);
   }
 
   private showName(): void {
@@ -486,11 +521,12 @@ export class ChaixComponent implements OnInit, OnDestroy {
   run(a: ResolvedAction): void {
     this.analytics.event('chaix_action', { kind: a.kind, source: this.source });
     if (a.kind === 'callback') { this.openForm('question'); return; }
-    if (a.kind === 'visit' || a.kind === 'brochure') {
+    if (a.kind === 'brochure') { downloadBrochure('chaix'); return; } // the PDF just downloads; the chat stays open
+    if (a.kind === 'visit') {
       // The enquiry dialog sits above everything; the chat steps aside (it is still here, with its history, when reopened).
       const context = this.floorContext();
       this.close(false);
-      setTimeout(() => openLeadPath({ path: a.kind as 'visit' | 'brochure', source: 'chaix', context }), 40);
+      setTimeout(() => openLeadPath({ path: 'visit', source: 'chaix', context }), 40);
     }
   }
 
@@ -515,7 +551,7 @@ export class ChaixComponent implements OnInit, OnDestroy {
     }
     setTimeout(() => {
       const smooth = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      if (frag) this.doc.getElementById(frag)?.scrollIntoView({ behavior: smooth ? 'smooth' : 'auto', block: 'start' });
+      if (frag) { layOutAllSections(); this.doc.getElementById(frag)?.scrollIntoView({ behavior: smooth ? 'smooth' : 'auto', block: 'start' }); }
       else window.scrollTo({ top: 0, behavior: smooth ? 'smooth' : 'auto' });
     }, this.sheet ? 140 : 0);
   }

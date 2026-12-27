@@ -1,4 +1,4 @@
-<section id="status" data-rail="Progress" class="relative bg-paper py-10 md:py-14" aria-labelledby="status-title">
+<section id="status" data-rail="Progress" class="cv relative bg-paper py-10 md:py-14" aria-labelledby="status-title">
   <div class="container-srineva">
     <div appReveal class="mb-6 flex flex-col gap-3 md:mb-8 md:flex-row md:items-end md:justify-between">
       <div class="max-w-2xl">
@@ -6,7 +6,7 @@
         <h2 id="status-title" class="font-display text-display-md text-ink">Where the building <em class="text-brass-deep">stands today.</em></h2>
         <p class="mt-2 text-[0.96rem] leading-relaxed text-ink/70">{{ status.lead }}</p>
       </div>
-      <p class="inline-flex w-fit shrink-0 items-center gap-2 rounded-full border border-ink/15 bg-white px-3.5 py-1.5 font-mono text-[0.7rem] uppercase tracking-[0.13em] text-ink/75">
+      <p class="inline-flex w-fit shrink-0 items-center gap-2 rounded-full border border-ink/15 bg-white px-3.5 py-1.5 font-mono text-[0.75rem] uppercase tracking-[0.13em] text-ink/75">
         <span class="tl-live" aria-hidden="true"></span>
         Updated <time datetime="2026-11">{{ status.updated }}</time>
       </p>
@@ -18,7 +18,7 @@
         <span *ngFor="let s of status.stages" class="tl-seg" [ngClass]="'sg-' + s.state"></span>
       </div>
       <p class="mt-2.5 text-[0.9rem] leading-snug text-ink/75">
-        <span class="font-mono text-[0.7rem] uppercase tracking-[0.14em] text-ok">Stage {{ activeIndex + 1 }} of {{ status.stages.length }}</span>
+        <span class="font-mono text-[0.75rem] uppercase tracking-[0.14em] text-ok">Stage {{ activeIndex + 1 }} of {{ status.stages.length }}</span>
         <span class="mx-1.5 text-ink/30" aria-hidden="true">·</span>
         <strong class="font-semibold text-ink">{{ activeStage.title }}</strong>
         <span class="text-ink/60"> ({{ activeStage.label.toLowerCase() }})</span>

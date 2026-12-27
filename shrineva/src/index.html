@@ -16,7 +16,7 @@
   <meta property="og:url" content="https://shrineva.in/">
   <meta property="og:title" content="Commercial Space for Lease, Bada Lalpur, Varanasi | SHRINEVA">
   <meta property="og:description" content="Commercial and office space for lease on a 24 m wide north-facing road, Bada Lalpur, Varanasi, opposite the upcoming Apollo Hospital. Open floors of about 3,500 sq ft.">
-  <meta property="og:image" content="https://shrineva.in/assets/images/og-shrineva.jpg">
+  <meta property="og:image" content="https://shrineva.in/assets/images/og-shrineva-front.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="SHRINEVA commercial building, Bada Lalpur, Varanasi (indicative 3D render)">
@@ -25,7 +25,7 @@
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Commercial Space for Lease, Bada Lalpur, Varanasi | SHRINEVA">
   <meta name="twitter:description" content="Commercial and office space for lease on a 24 m wide north-facing road, Bada Lalpur, Varanasi, opposite the upcoming Apollo Hospital. Open floors of about 3,500 sq ft.">
-  <meta name="twitter:image" content="https://shrineva.in/assets/images/og-shrineva.jpg">
+  <meta name="twitter:image" content="https://shrineva.in/assets/images/og-shrineva-front.jpg">
   <meta name="twitter:image:alt" content="SHRINEVA commercial building, Bada Lalpur, Varanasi (indicative 3D render)">
 
   <meta name="geo.region" content="IN-UP">
@@ -41,9 +41,38 @@
     .boot{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.75rem;color:#1B1A17;font-family:Georgia,'Times New Roman',serif}
     .boot img{display:block;width:min(15rem,60vw);height:auto}
     .boot span{font:500 .7rem/1 system-ui,sans-serif;letter-spacing:.22em;color:#5B4113;text-transform:uppercase}
+
+    /* Intro: the SG mark and SHRINEVA on the same sandstone paper and brass as the site, then the sheet lifts away upward and the page is already there. Pure CSS, about 2.9 s, once per browser session, skipped for reduced motion. */
+    #intro{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;pointer-events:none;color:#7a5614;background:#e9e2d2;
+      animation:introLift .85s cubic-bezier(.76,0,.24,1) 2s forwards;will-change:transform}
+    #intro::before{content:'';position:absolute;inset:0;background:radial-gradient(62% 52% at 50% 42%,#f8f4ea 0%,rgba(248,244,234,0) 100%)}
+    #intro::after{content:'';position:absolute;left:-10%;right:-10%;top:calc(100% - 1px);height:14vh;background:#e9e2d2;border-radius:0 0 50% 50%/0 0 100% 100%;box-shadow:0 18px 30px -16px rgba(16,14,12,.30)}
+    #intro .in-c{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;padding:0 1.25rem;animation:introOut .55s cubic-bezier(.5,0,.75,0) 2s forwards}
+    #intro .in-mark{width:clamp(4.6rem,8vw,6.6rem);height:auto;opacity:0;animation:introMark .9s cubic-bezier(.16,1,.3,1) .1s forwards}
+    #intro .in-word{width:clamp(15rem,30vw,27rem);max-width:78vw;height:auto;margin-top:1rem;clip-path:inset(0 100% 0 0);animation:introWipe .95s cubic-bezier(.65,0,.2,1) .3s forwards}
+    #intro .in-rule{display:block;width:clamp(10rem,18vw,16rem);height:1px;margin-top:1.15rem;background:linear-gradient(90deg,transparent,#a8782c,transparent);transform:scaleX(0);animation:introRule .8s cubic-bezier(.65,0,.2,1) .7s forwards}
+    #intro .in-tag{margin:.95rem 0 0;max-width:28rem;font:600 clamp(.66rem,1vw,.8rem)/1.6 system-ui,-apple-system,'Segoe UI',sans-serif;letter-spacing:.26em;text-transform:uppercase;color:#7a5614;opacity:0;transform:translateY(8px);animation:introTag .8s cubic-bezier(.16,1,.3,1) .75s forwards}
+    @keyframes introMark{from{opacity:0;transform:scale(.88)}to{opacity:1;transform:none}}
+    @keyframes introWipe{to{clip-path:inset(0 0 0 0)}}
+    @keyframes introRule{to{transform:scaleX(1)}}
+    @keyframes introTag{to{opacity:1;transform:none}}
+    @keyframes introOut{to{opacity:0;transform:translateY(-2.5rem) scale(.985)}}
+    @keyframes introLift{from{transform:none}to{transform:translateY(-100%);visibility:hidden}}
+    .intro-off #intro{display:none}
+    @media (prefers-reduced-motion:reduce){#intro{display:none}}
   </style>
+  <script>try{if(sessionStorage.getItem('sv_intro'))document.documentElement.className+=' intro-off';else sessionStorage.setItem('sv_intro','1')}catch(e){}</script>
 </head>
 <body>
+  <div id="intro" aria-hidden="true">
+    <div class="in-c">
+      <img class="in-mark" src="assets/images/logo-mark.webp" alt="" width="120" height="116" loading="eager" decoding="async">
+      <img class="in-word" src="assets/images/logo-wordmark-sm.webp" srcset="assets/images/logo-wordmark-sm.webp 320w, assets/images/logo-wordmark-448.webp 448w, assets/images/logo-wordmark-md.webp 640w" sizes="(min-width:800px) 27rem, 15rem" alt="" width="320" height="82" loading="eager" decoding="async">
+      <span class="in-rule"></span>
+      <p class="in-tag">Commercial and mixed-use spaces</p>
+    </div>
+  </div>
   <app-root><div class="boot" aria-hidden="true"><img src="assets/images/logo-wordmark-sm.webp" alt="" width="320" height="82"><span>Bada Lalpur, Varanasi</span></div></app-root>
+  <script>(function(){var i=document.getElementById('intro');if(i)i.addEventListener('animationend',function(e){if(e.animationName==='introLift')i.remove()})})()</script>
 </body>
 </html>

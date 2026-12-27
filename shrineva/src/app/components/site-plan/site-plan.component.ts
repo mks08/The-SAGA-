@@ -35,7 +35,7 @@ export class SitePlanComponent {
   readonly gw = 35.5;              // ground structure width
   readonly gl = 84.5;              // ground structure length
   readonly uw = 40.5;              // upper floor width
-  readonly ul = 89.5;              // upper floor length
+  readonly ul = 94.5;              // upper floor length: 5 ft + 84'-6" + 5 ft (architect's first floor plan, 27.04.26)
   readonly coreW = 12.75;
   readonly coreL = 27.75;
   /** Middle of the strip between the upper floors' east edge (44.5 ft) and the east boundary. */

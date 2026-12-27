@@ -6,12 +6,12 @@
 import { MARKETING_AREA, PLAN, PROPERTY } from './property.config';
 
 export interface Fact { label: string; value: string; }
-export interface LevelInfo { id: 'ground' | 'typical'; title: string; value: string; label: string; sub: string; facts: Fact[]; }
+export interface LevelInfo { id: 'ground' | 'typical' | 'structure'; title: string; value: string; label: string; sub: string; facts: Fact[]; }
 
 const lift = `${PLAN.lift.adjective} lift, serves every level`;
 
 /** Areas and facts per drawing set (floor plans page and home teaser). */
-export const LEVEL_INFO: Record<'ground' | 'typical', LevelInfo> = {
+export const LEVEL_INFO: Record<'ground' | 'typical' | 'structure', LevelInfo> = {
   ground: {
     id: 'ground', title: 'Ground level',
     value: 'About 3,000 sq ft', label: 'Open to the road, parking for 12+ cars', sub: 'About 279 sq m',
@@ -26,7 +26,7 @@ export const LEVEL_INFO: Record<'ground' | 'typical', LevelInfo> = {
   },
   typical: {
     id: 'typical', title: 'Floors 1, 2 and 3 (identical)',
-    value: MARKETING_AREA.gross.replace('about', 'About'), label: 'Gross, on each of Floors 1, 2 and 3', sub: `${MARKETING_AREA.carpet.replace('about', 'About')} carpet`,
+    value: MARKETING_AREA.gross.replace('about', 'About'), label: 'Gross, on each floor', sub: `${MARKETING_AREA.carpet.replace('about', 'About')} carpet`,
     facts: [
       { label: 'Floors', value: '1, 2 and 3 are identical' },
       { label: 'Floor to floor', value: 'About 11.5 ft' },
@@ -36,10 +36,21 @@ export const LEVEL_INFO: Record<'ground' | 'typical', LevelInfo> = {
       { label: 'Condition', value: 'Open shell, fitted out by the tenant' },
     ],
   },
+  // Planned; shown as structure with the rest of the building. The floors on offer are Floors 1 to 3.
+  structure: {
+    id: 'structure', title: 'Fourth floor and roof (planned structure)',
+    value: 'Structure', label: 'Planned, shown with the building as a whole', sub: 'The floors on offer are Floors 1 to 3',
+    facts: [
+      { label: 'Road side', value: 'Open to the sky' },
+      { label: 'Behind', value: 'Covered structure, roof slab above' },
+      { label: 'Columns', value: 'Same grid as the floors below' },
+      { label: 'Lift and stairs', value: 'Same core as below' },
+    ],
+  },
 };
 
 export const LEASING_POINTS: string[] = [
-  `${MARKETING_AREA.gross} gross per floor (${MARKETING_AREA.carpet} carpet), in one open floor plate`,
+  `${MARKETING_AREA.gross.replace('about', 'About')} gross per floor (${MARKETING_AREA.carpet} carpet), in one open floor plate`,
   'Full-floor lease or subdivision, subject to requirement',
   'Long-term leases accepted',
   'Commercial use across Floors 1, 2 and 3, subject to floor suitability and applicable statutory approvals',
@@ -158,7 +169,7 @@ export const KEY_FACTS: KeyFact[] = [
 export const LEASE_OPTIONS: string[] = ['A whole floor', 'Part of a floor', 'More than one floor'];
 
 /**
- * The specification sheet (home page, and page 4 of the brochure). Only facts the owner or the architect's sheets state are
+ * The specification sheet (home page, and page 8 of the brochure). Only facts the owner or the architect's sheets state are
  * listed as facts, with the same figures as the brochure. Anything not yet confirmed (fire-fighting systems and clearances,
  * power backup, water, washrooms, air-conditioning, connectivity, floor loading, signage permissions) is NOT claimed: it appears
  * under ASK_ITEMS as a prompt to ask the leasing team. Move an item into SPEC_GROUPS once the owner or architect confirms it.
@@ -189,7 +200,7 @@ export const SPEC_GROUPS: SpecGroup[] = [
   {
     title: 'Building', icon: 'building',
     items: [
-      { label: 'Configuration', value: 'Ground (parking) plus three floors' },
+      { label: 'Configuration', value: 'Ground level (parking) and Floors 1 to 3; a fourth floor is planned' },
       { label: 'Gross floor area', value: `${MARKETING_AREA.gross.replace('about', 'About')} per floor (Floors 1 to 3)` },
       { label: 'Carpet floor area', value: `${MARKETING_AREA.carpet.replace('about', 'About')} per floor (Floors 1 to 3)` },
       { label: 'Floor to floor', value: 'Ground about 9′-6″ · Floors about 11′-6″' },
@@ -204,7 +215,7 @@ export const SPEC_GROUPS: SpecGroup[] = [
       { label: 'Parking', value: 'Covered, at ground level, for 12+ cars' },
       { label: 'Passenger lift', value: `One ${PLAN.lift.adjective} lift, serving every level` },
       { label: 'Lift and stair lobby', value: 'One core on the east side, reached by west and east walkways' },
-      { label: 'Staircase', value: `${PLAN.stilt.staircase.split(' · ')[0].replace(' flights', '')} wide flights from the ground level to Floor 3` },
+      { label: 'Staircase', value: `${PLAN.stilt.staircase.split(' · ')[0].replace(' flights', '')} wide flights, serving every level` },
       { label: 'Fire escape', value: 'A dedicated exit on every level, marked on the plans' },
       { label: 'Open sides', value: 'Open setbacks on all four sides of the building' },
     ],

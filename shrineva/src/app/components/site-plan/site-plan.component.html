@@ -1,12 +1,12 @@
 <figure class="overflow-hidden rounded-3xl border border-ink/10 bg-white shadow-soft">
   <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-b border-ink/10 bg-paper-2 px-4 py-2.5 md:px-5">
     <p class="font-display text-[1.05rem] leading-tight text-ink">Site plan</p>
-    <p class="font-mono text-[0.7rem] uppercase tracking-[0.14em] text-ink/70">SHRINEVA · Plot D-15 · North at the top</p>
+    <p class="font-mono text-[0.75rem] uppercase tracking-[0.14em] text-ink/70"><span class="hidden sm:inline">SHRINEVA · </span>Plot D-15 · North at the top</p>
   </div>
 
   <div appReveal class="grid gap-0 md:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)]">
     <div class="bg-[#f6f2e8] p-2 md:p-4">
-      <svg viewBox="0 0 540 740" class="mx-auto block h-auto w-full max-w-[26rem]" role="img" aria-labelledby="site-t site-d" font-family="DM Sans, system-ui, sans-serif">
+      <svg viewBox="0 0 540 740" class="mx-auto block h-auto w-full max-w-[26rem]" role="img" aria-labelledby="site-t site-d" font-family="'Manrope Variable', 'SV Symbols', system-ui, sans-serif">
         <title id="site-t">Site plan of SHRINEVA, Plot D-15</title>
         <desc id="site-d">The plot, 49 feet 5 and a half inches wide and 115 feet 6 and a half inches long, faces north onto a 24 metre (80 feet) wide road. The building stands inside the plot with setbacks of 15 feet 8 inches at the front, 15 feet 4 and a half inches at the rear, 8 feet 11 and a half inches on the east and 5 feet on the west. The Apollo Hospital site (upcoming) is opposite, 50 metres away, and NIFT Varanasi is about 100 metres away.</desc>
 
@@ -41,8 +41,8 @@
         <text [attr.x]="core.x + core.w / 2" [attr.y]="core.y + core.h / 2 - 4" text-anchor="middle" font-size="11" font-weight="700" fill="#1b1714">LIFT</text>
         <text [attr.x]="core.x + core.w / 2" [attr.y]="core.y + core.h / 2 + 11" text-anchor="middle" font-size="11" font-weight="700" fill="#1b1714">STAIR</text>
 
-        <text [attr.x]="ground.x + ground.w / 2 - 24" [attr.y]="ground.y + 150" text-anchor="middle" font-size="14" font-weight="700" fill="#1b1714">SHRINEVA</text>
-        <text [attr.x]="ground.x + ground.w / 2 - 24" [attr.y]="ground.y + 168" text-anchor="middle" font-size="11" fill="#5b5249">Ground + 3 floors</text>
+        <text [attr.x]="ground.x + ground.w / 2" [attr.y]="ground.y + 74" text-anchor="middle" font-size="15" font-weight="700" fill="#1b1714">SHRINEVA</text>
+        <text [attr.x]="ground.x + ground.w / 2" [attr.y]="ground.y + 92" text-anchor="middle" font-size="12" fill="#5b5249">North-facing front</text>
 
         <!-- Frontage: callout to the left of the plot, so it never sits on the drawing -->
         <g fill="#8a6a21" stroke="#8a6a21">
@@ -98,10 +98,10 @@
 
     <div class="flex flex-col gap-4 p-4 md:p-6">
       <div>
-        <p class="font-mono text-[0.7rem] uppercase tracking-[0.15em] text-brass-deep">Setbacks from the boundary</p>
+        <p class="font-mono text-[0.75rem] uppercase tracking-[0.15em] text-brass-deep">Setbacks from the boundary</p>
         <dl class="mt-2 grid grid-cols-2 gap-2">
           <div *ngFor="let b of setbacks" class="rounded-xl border border-ink/10 bg-paper px-3 py-2">
-            <dt class="font-mono text-[0.7rem] uppercase tracking-[0.13em] text-ink/70">{{ b.side }}</dt>
+            <dt class="font-mono text-[0.75rem] uppercase tracking-[0.13em] text-ink/70">{{ b.side }}</dt>
             <dd class="mt-0.5 text-[0.95rem] font-semibold text-ink">{{ b.value }}</dd>
           </div>
         </dl>
@@ -110,7 +110,7 @@
         <div class="flex justify-between gap-4 border-b border-ink/10 pb-2"><dt class="text-ink/70">Plot</dt><dd class="text-right font-semibold text-ink">{{ plan.plot.areaSqM }} sq m, {{ label(W) }} × {{ label(L) }}</dd></div>
         <div class="flex justify-between gap-4 border-b border-ink/10 pb-2"><dt class="text-ink/70">Road</dt><dd class="text-right font-semibold text-ink">{{ plan.plot.roadWidthM }} m (80 ft) wide, to the north</dd></div>
         <div class="flex justify-between gap-4 border-b border-ink/10 pb-2"><dt class="text-ink/70">Ground structure</dt><dd class="text-right font-semibold text-ink">35′-6″ × 84′-6″</dd></div>
-        <div class="flex justify-between gap-4 border-b border-ink/10 pb-2"><dt class="text-ink/70">Floors 1 to 3</dt><dd class="text-right font-semibold text-ink">40′-6″ × 89′-6″, 5 ft towards the road</dd></div>
+        <div class="flex justify-between gap-4 border-b border-ink/10 pb-2"><dt class="text-ink/70">Floors 1 to 3</dt><dd class="text-right font-semibold text-ink">40′-6″ × 94′-6″, with 5 ft towards the road and 5 ft at the rear</dd></div>
       </dl>
       <ul class="grid gap-1.5 text-[0.8rem] text-ink/80" aria-label="Legend">
         <li class="flex items-center gap-2"><span class="h-3 w-5 rounded-sm border border-ink bg-[#f6efdc]" aria-hidden="true"></span>Ground structure</li>

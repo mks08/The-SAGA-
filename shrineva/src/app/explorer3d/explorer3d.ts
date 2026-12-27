@@ -1,5 +1,5 @@
 import {
-  ACESFilmicToneMapping, BufferGeometry, DirectionalLight, Float32BufferAttribute, HemisphereLight, LineBasicMaterial, LineSegments, PCFSoftShadowMap,
+  ACESFilmicToneMapping, BufferGeometry, DirectionalLight, Float32BufferAttribute, HemisphereLight, LineBasicMaterial, LineSegments, PCFShadowMap, PCFSoftShadowMap,
   PerspectiveCamera, PMREMGenerator, Scene, Vector3, WebGLRenderer,
 } from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
@@ -26,7 +26,6 @@ export interface Explorer3DOptions {
   reduceMotion: boolean;
   /** The north arrow, rotated to follow the camera. */
   compass?: HTMLElement | null;
-  onFirstFrame?: () => void;
   /** The preset in force, or null once the visitor has turned the model by hand. */
   onView?: (v: ViewPreset | null) => void;
   /** The graphics context was lost: the page falls back to the picture. */
@@ -66,7 +65,7 @@ export class Explorer3D {
   private renderer: WebGLRenderer;
   private scene = new Scene();
   private camera = new PerspectiveCamera(VFOV, 1, 0.5, 400);
-  private model: BuildingModel;
+  private model!: BuildingModel;
   private sun = new DirectionalLight('#ffe9c8', 2.2);
   private hemi = new HemisphereLight('#c3ccff', '#46382b', 0.8);
   private pmrem: PMREMGenerator;
@@ -93,7 +92,9 @@ export class Explorer3D {
   private raf = 0;
   private last = 0;
   private active = true;
-  private firstFrame = false;
+  /** Called once, when the first frame has been drawn. */
+  private first: (() => void) | null = null;
+  private ready = false;
   private settledAt = 0;
   private lastInput = 0;
   private lastMove = 0;
@@ -108,12 +109,14 @@ export class Explorer3D {
   private cleanups: (() => void)[] = [];
   private readonly v3 = new Vector3();
 
-  constructor(opts: Explorer3DOptions) {
+  private constructor(opts: Explorer3DOptions) {
     this.opts = opts;
     this.host = opts.host;
     this.level = opts.level;
     const nav = navigator as Navigator & { deviceMemory?: number };
-    this.lowPower = (nav.hardwareConcurrency || 8) <= 4 || (nav.deviceMemory || 8) <= 4;
+    const touchFirst = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches;
+    // phones and tablets get the lighter settings even when they report many cores: their graphics chips are the limit
+    this.lowPower = touchFirst || (nav.hardwareConcurrency || 8) <= 4 || (nav.deviceMemory || 8) <= 4;
 
     this.renderer = new WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, this.lowPower ? 1.5 : 2));
@@ -121,7 +124,7 @@ export class Explorer3D {
     this.renderer.toneMapping = ACESFilmicToneMapping;
     this.renderer.toneMappingExposure = 0.95;
     this.renderer.shadowMap.enabled = true;
-    this.renderer.shadowMap.type = PCFSoftShadowMap;
+    this.renderer.shadowMap.type = this.lowPower ? PCFShadowMap : PCFSoftShadowMap;
 
     const cv = this.renderer.domElement;
     // pan-y: the page still scrolls when a finger moves up or down over the model; sideways drags turn it
@@ -135,11 +138,28 @@ export class Explorer3D {
     this.host.appendChild(this.labelLayer);
 
     this.pmrem = new PMREMGenerator(this.renderer);
+  }
+
+  /**
+   * Prepares the scene in small steps: the page keeps scrolling and answering while a phone builds the model and compiles its
+   * materials. Resolves when the first frame has been drawn.
+   */
+  static async create(opts: Explorer3DOptions): Promise<Explorer3D> {
+    const e = new Explorer3D(opts);
+    try { await e.prepare(); } catch (err) { e.dispose(); throw err; }
+    return e;
+  }
+
+  private async prepare(): Promise<void> {
+    const opts = this.opts;
+    const rest = (): Promise<void> => new Promise((r) => setTimeout(r, 0));
+    await rest();
     const room = new RoomEnvironment();
     this.scene.environment = this.pmrem.fromScene(room, 0.04).texture;
     room.dispose();
 
-    this.model = buildModel();
+    this.model = await buildModel(rest);
+    if (this.disposed) throw new Error('closed');
     this.model.rigs.forEach((r) => [r.baseMats, r.upperMats].forEach((s) => s.all().forEach((m) => { m.envMapIntensity = 0.45; })));
     this.scene.add(this.model.root, this.hemi, this.sun, this.sun.target, this.dims);
 
@@ -156,17 +176,23 @@ export class Explorer3D {
     this.buildLabels();
     this.setSizeFromHost();
 
-    // The first view: the whole building from the road, like the front-elevation picture, and then it opens up
+    // The first view: the whole building from the road, and then it opens up
     this.model.rigs.forEach((r) => { r.state = { offset: 0, base: 1, upper: 1, ghost: 0 }; this.paint(r); });
     this.goal = this.poseFor(this.level, 'angle');
     this.cur = opts.reduceMotion
       ? { ...this.goal }
-      : { yaw: -0.42, pitch: 0.1, dist: this.fitDist(this.level, 'front') * 1.3, tx: 0, ty: 6.5, tz: PLOT_CENTRE.z };
+      : { yaw: -0.42, pitch: 0.1, dist: this.fitDist(this.level, 'front') * 1.3, tx: 0, ty: 8, tz: PLOT_CENTRE.z };
     this.applyLevel(this.level, opts.reduceMotion);
     this.setDimensions();
     this.updateLabelVisibility();
+    this.placeCamera();
+    await rest();
+    // materials are compiled in the background where the browser can do that; the picture stays on screen meanwhile
+    await this.renderer.compileAsync(this.scene, this.camera);
+    if (this.disposed) throw new Error('closed');
+    this.ready = true;
     this.bind();
-    this.request();
+    await new Promise<void>((r) => { this.first = r; this.request(); setTimeout(r, 2500); });
   }
 
   /* ── public ─────────────────────────────────────────────────────────────────────────── */
@@ -218,7 +244,7 @@ export class Explorer3D {
     this.cleanups = [];
     this.dims.geometry.dispose();
     (this.dims.material as LineBasicMaterial).dispose();
-    this.model.dispose();
+    this.model?.dispose();
     this.scene.environment?.dispose();
     this.pmrem.dispose();
     this.renderer.dispose();
@@ -482,7 +508,7 @@ export class Explorer3D {
   private buildLabels(): void {
     for (const def of labelsFor()) this.labels.push(this.makeLabel(def));
     this.road = this.makeLabel({ id: 'road', text: '24 m wide road', x: 0, y: 0.05, z: -3.4, levels: ['g'], tone: 'plain', priority: 6 });
-    const names: Partial<Record<RigKey, string>> = { f1: 'First floor', f2: 'Second floor', f3: 'Third floor', roof: 'Roof' };
+    const names: Partial<Record<RigKey, string>> = { f1: 'First floor', f2: 'Second floor', f3: 'Third floor', f4: 'Fourth floor', roof: 'Roof' };
     for (const rig of this.model.rigs) {
       const name = names[rig.key];
       if (!name) continue;
@@ -531,7 +557,7 @@ export class Explorer3D {
   /* ── loop ───────────────────────────────────────────────────────────────────────────── */
 
   private request(): void {
-    if (!this.raf && this.active && !this.disposed) this.raf = requestAnimationFrame((t) => this.tick(t));
+    if (!this.raf && this.active && this.ready && !this.disposed) this.raf = requestAnimationFrame((t) => this.tick(t));
   }
 
   private tick(now: number): void {
@@ -589,7 +615,7 @@ export class Explorer3D {
     this.renderer.render(this.scene, this.camera);
     this.placeLabels(labelsOn);
     if (this.opts.compass) this.opts.compass.style.transform = `rotate(${((Math.PI - c.yaw) * 180) / Math.PI}deg)`;
-    if (!this.firstFrame) { this.firstFrame = true; this.opts.onFirstFrame?.(); }
+    if (this.first) { const f = this.first; this.first = null; f(); }
 
     if (rigsMoving || camMoving || touching || (!animating && !labelsOn)) this.raf = requestAnimationFrame((t) => this.tick(t));
   }

@@ -23,9 +23,12 @@ import { ChaixComponent } from './components/chaix/chaix.component';
 
 import { FloorPlansPageComponent } from './pages/floor-plans-page/floor-plans-page.component';
 import { LeasingPageComponent } from './pages/leasing-page/leasing-page.component';
+import { AboutPageComponent } from './pages/about-page/about-page.component';
 import { TermsPageComponent } from './pages/terms-page/terms-page.component';
+import { PlanStageComponent } from './components/plan-stage/plan-stage.component';
 import { PlansComponent } from './components/plans/plans.component';
 import { HomeHeroComponent } from './components/home-hero/home-hero.component';
+import { WalkthroughFilmComponent } from './components/walkthrough-film/walkthrough-film.component';
 import { BrochureCardComponent } from './components/brochure-card/brochure-card.component';
 import { GuidedTourComponent } from './components/guided-tour/guided-tour.component';
 import { ProjectTimelineComponent } from './components/project-timeline/project-timeline.component';
@@ -38,6 +41,7 @@ import { PrivacyDisclaimerPageComponent } from './pages/privacy-disclaimer-page/
 import { FaqComponent } from './components/faq/faq.component';
 import { LeadFormComponent } from './components/lead-form/lead-form.component';
 import { BuildingExplorerComponent } from './components/building-explorer/building-explorer.component';
+import { NeighbourhoodMapComponent } from './components/neighbourhood-map/neighbourhood-map.component';
 import { BuildingSpecsComponent } from './components/building-specs/building-specs.component';
 import { SitePlanComponent } from './components/site-plan/site-plan.component';
 import { HindiPageComponent } from './pages/hindi-page/hindi-page.component';
@@ -59,8 +63,10 @@ import { HindiPageComponent } from './pages/hindi-page/hindi-page.component';
     FloorPlansPageComponent,
     LeasingPageComponent,
     TermsPageComponent,
-    PlansComponent,
+    AboutPageComponent,
+    PlansComponent, PlanStageComponent,
     HomeHeroComponent,
+    WalkthroughFilmComponent,
     BrochureCardComponent,
     GuidedTourComponent,
     ProjectTimelineComponent,
@@ -73,6 +79,7 @@ import { HindiPageComponent } from './pages/hindi-page/hindi-page.component';
     FaqComponent,
     LeadFormComponent,
     BuildingExplorerComponent,
+    NeighbourhoodMapComponent,
     HindiPageComponent,
     SitePlanComponent,
     BuildingSpecsComponent,

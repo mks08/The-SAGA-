@@ -9,6 +9,12 @@ import { NavigationEnd, NavigationStart, Router } from '@angular/router';
 @Injectable({ providedIn: 'root' })
 export class NavigationMemoryService {
   private positions = new Map<string, number>();
+  /**
+   * The first navigation is the page the visitor has opened. It is already on the screen (every page is pre-rendered) and the visitor
+   * may have scrolled while the app was still loading, so it must never move the page. Before December 2026 it did: the page jumped back
+   * to the top about a second after the first scroll. (The router itself still handles an address with a #part.)
+   */
+  private first = true;
 
   constructor(
     private router: Router,
@@ -24,6 +30,7 @@ export class NavigationMemoryService {
       }
 
       if (event instanceof NavigationEnd) {
+        if (this.first) { this.first = false; return; }
         const nav = this.router.getCurrentNavigation();
         const url = this.normalize(event.urlAfterRedirects);
         const fragment = event.urlAfterRedirects.split('#')[1];

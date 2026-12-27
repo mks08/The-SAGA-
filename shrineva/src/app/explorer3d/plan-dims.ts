@@ -3,8 +3,8 @@
  *
  * Source: the architect's sheets SH-01 (ground level) and SH-02 (typical floor), read in feet. Plot coordinates: x runs west to east
  * from the west boundary, z runs north to south from the road-side boundary. The 3D view is drawn from these numbers, so it cannot
- * drift from the plans shown beside it. Everything the architect has not drawn (finishes, furniture) is left out on purpose: the
- * floors are offered as open shells, so the view shows the plan and nothing else.
+ * drift from the plans shown beside it. The floors are offered as open shells, so there is no furniture; the fourth floor is planned and
+ * drawn as structure. The outside (brick, bronze, glass, street wall, gate) follows the renders of the chosen design.
  *
  * World axes in the 3D scene (metres): x east, y up, z south. The road is on the north side (negative z).
  */
@@ -75,8 +75,8 @@ const cxm = DIM.plot.w / 2;
 export const wx = (x: number): number => (x - cxm) * FT;
 export const wz = (z: number): number => z * FT;
 
-export type LevelKey = 'g' | 'f1' | 'f2' | 'f3';
-export const LEVEL_ORDER: LevelKey[] = ['g', 'f1', 'f2', 'f3'];
+export type LevelKey = 'g' | 'f1' | 'f2' | 'f3' | 'f4';
+export const LEVEL_ORDER: LevelKey[] = ['g', 'f1', 'f2', 'f3', 'f4'];
 
 /** Finished-floor height of each level above the ground slab, metres. */
 export const BASE_Y: Record<LevelKey, number> = {
@@ -84,8 +84,15 @@ export const BASE_Y: Record<LevelKey, number> = {
   f1: H.ground,
   f2: H.ground + H.floor,
   f3: H.ground + 2 * H.floor,
+  f4: H.ground + 3 * H.floor,
 };
-export const ROOF_Y = H.ground + 3 * H.floor;
+export const ROOF_Y = H.ground + 4 * H.floor;
+
+/** Fourth floor, structure: open to the sky from the road side to the third column row, covered behind it. */
+export const COVERED_Z0 = ROWS[2] - 0.4;
+
+/** The front, in feet from the west edge of the floor plate: bronze corner, glass, brick tower. */
+export const FRONT = { bronze: 4.6, tower: 9.2 };
 
 /** Centre of the floor plate (world metres): where the camera looks. */
 export const PLATE_CENTRE = {

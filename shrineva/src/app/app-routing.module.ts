@@ -4,6 +4,7 @@ import { RouterModule, Routes } from '@angular/router';
 import { MainLayoutComponent } from './components/main-layout/main-layout.component';
 import { FloorPlansPageComponent } from './pages/floor-plans-page/floor-plans-page.component';
 import { LeasingPageComponent } from './pages/leasing-page/leasing-page.component';
+import { AboutPageComponent } from './pages/about-page/about-page.component';
 import { TermsPageComponent } from './pages/terms-page/terms-page.component';
 import { WalkthroughPageComponent } from './pages/walkthrough-page/walkthrough-page.component';
 import { LandingPageComponent } from './pages/landing-page/landing-page.component';
@@ -14,6 +15,7 @@ import { HindiPageComponent } from './pages/hindi-page/hindi-page.component';
 const routes: Routes = [
   { path: '', component: MainLayoutComponent },
   { path: 'walkthrough', component: WalkthroughPageComponent },
+  { path: 'about', component: AboutPageComponent },
   { path: 'healthcare-diagnostic-space', component: LandingPageComponent, data: { landing: 'healthcare' } },
   { path: 'office-bank-coaching-space', component: LandingPageComponent, data: { landing: 'office' } },
   { path: 'retail-showroom-cafe-space', component: LandingPageComponent, data: { landing: 'retail' } },

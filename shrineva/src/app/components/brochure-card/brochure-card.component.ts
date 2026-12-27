@@ -3,8 +3,7 @@ import { BROCHURE } from '../../config/media.config';
 import { openLeadPath } from '../../core/ui-events';
 
 /**
- * The brochure. The PDF is handed over through the enquiry form (mobile number and email), so the button opens the
- * "Brochure" path of the site-wide dialog; the download starts as soon as the details are accepted.
+ * The brochure. The button downloads the PDF straight away: no form, no details asked.
  * `compact` tightens the section spacing for use inside other pages.
  */
 @Component({

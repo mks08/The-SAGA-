@@ -1,1 +1,9 @@
 :host { display: contents; }
+.fab-tip {
+  opacity: 0;
+  transform: translate3d(10px, 0, 0);
+  transition: opacity 0.22s ease-out, transform 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+}
+#whatsapp-fab:hover .fab-tip,
+#whatsapp-fab:focus-visible .fab-tip { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) { .fab-tip, #whatsapp-fab { transition: none; } }

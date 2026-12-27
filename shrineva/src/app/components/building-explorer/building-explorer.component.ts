@@ -1,13 +1,13 @@
-import { AfterViewInit, Component, ElementRef, Inject, NgZone, OnDestroy, PLATFORM_ID } from '@angular/core';
+import { AfterViewInit, Component, ElementRef, Inject, Input, NgZone, OnDestroy, PLATFORM_ID } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
-import { EXPLORER_IMAGE, EXPLORER_LEVELS, EXPLORER_VIEW, ExplorerLevel, LEASE_OPTIONS, LevelId } from '../../config/explorer.config';
+import { EXPLORER_IMAGE, EXPLORER_LEVELS, EXPLORER_VIEW, ExplorerLevel, LEASE_OPTIONS, LevelId, TAB_LABEL } from '../../config/explorer.config';
 import { MediaItem, PLAN_LEVELS } from '../../config/media.config';
 import { AnalyticsService } from '../../core/services/analytics.service';
 import { openChaix, openLeadPath } from '../../core/ui-events';
 import type { Explorer3D, ViewPreset } from '../../explorer3d/explorer3d';
 
-/** What the stage shows: the building render, the 3D plan loading, or the 3D plan itself. */
-type StageMode = 'elevation' | 'loading' | 'plan3d';
+/** What the stage shows: the building, the building opened at the chosen level (a picture), the 3D model loading, or the 3D model. */
+type StageMode = 'elevation' | 'open' | 'loading' | 'plan3d';
 
 /** The graphics library is a separate download, fetched the first time it is needed (or a moment before, when the connection is good). */
 type Module3D = typeof import('../../explorer3d/explorer3d');
@@ -54,11 +54,12 @@ const toPath = (points: string): string => 'M' + points.trim().replace(/\s+/g, '
  * an extra way to choose and are hidden from assistive technology, since the tabs do the same job. All panels are in the
  * page's HTML (the others are only hidden), so search engines and assistants read every floor.
  *
- * 3D plan: choosing a level also turns the picture into a 3D model of that floor (explorer3d/). The floors above lift away and
- * show as faint outlines, the chosen floor is cut open low so its whole plan can be read, and the model can be turned from any
- * side (drag, pinch, keys) or set to Top, Angle or Front with one tap. The front-elevation render stays the standard look: it is
- * the picture until a floor is chosen, and the "Building" button brings it back. The graphics library is a separate download
- * and loads only when needed; with data saver on, 3D opens only from its own button. Where 3D cannot run, the render does the job.
+ * Opening a floor (December 2026): choosing a level cross-fades to a picture of the building opened at that level, from one fixed
+ * camera, so the floors above seem to lift away. It is a picture, so it appears at once on any phone.
+ *
+ * 3D: the turnable model (explorer3d/) is a separate download of about 550 KB and needs a second or more of work on a phone. It used
+ * to start by itself on every tap, which froze phones for a moment; now it starts only from its own button, "Turn it in 3D", shows a
+ * loader first, and is built in small steps so the page keeps answering. Where 3D cannot run, the button is not shown.
  *
  * Data: config/explorer.config.ts (floor facts come from content.config.ts; availability is LEVEL_STATUS there).
  */
@@ -68,9 +69,14 @@ const toPath = (points: string): string => 'M' + points.trim().replace(/\s+/g, '
   styleUrls: ['./building-explorer.component.scss'],
 })
 export class BuildingExplorerComponent implements AfterViewInit, OnDestroy {
+  /** On the walkthrough page the chosen floor opens by itself once the picture is in view, so nobody has to find a toggle. */
+  @Input() autoOpen = false;
+  /** Walkthrough page: the picture and a short card for the chosen floor only (plans and details live on the Floor Plans page). */
+  @Input() compact = false;
   readonly image = EXPLORER_IMAGE;
   readonly view = EXPLORER_VIEW;
   readonly lease = LEASE_OPTIONS;
+  readonly tabLabel = TAB_LABEL;
 
   readonly levels: LevelView[] = EXPLORER_LEVELS.map((l) => {
     const shape = l.hit || l.outline;
@@ -103,10 +109,16 @@ export class BuildingExplorerComponent implements AfterViewInit, OnDestroy {
     { id: 'angle', label: 'Angle', hint: 'Look from the road side at an angle' },
     { id: 'front', label: 'Front', hint: 'Look at the front from the road' },
   ];
-  /** False on the server, and once 3D is found not to work on this device. Hides the 3D buttons. */
+  /** False on the server, and once 3D is found not to work on this device. Hides the 3D button. */
   canUse3d = false;
-  /** Choosing a floor opens 3D by itself. Off with data saver or a slow connection (3D then opens from its button only). */
-  private auto3d = true;
+  /** Choosing a floor opens it. Off once the visitor has asked for the building itself. */
+  private autoCut = true;
+  /** Opened-level pictures that are in the page (each is added when it is first needed) and the ones that have arrived. */
+  readonly cutIn: Partial<Record<LevelId, boolean>> = {};
+  readonly cutReady: Partial<Record<LevelId, boolean>> = {};
+  /** The opened level that is on screen now (the last chosen one whose picture has arrived). */
+  cutShown: LevelId | null = null;
+  cutFailed = false;
   /** The "drag to turn" hint, shown for a few seconds after the model first appears. */
   hint3d = false;
   /** Spoken (screen reader) description of the 3D view; changes with the floor. */
@@ -120,13 +132,16 @@ export class BuildingExplorerComponent implements AfterViewInit, OnDestroy {
   private swipe: { x: number; y: number; t: number } | null = null;
   private readonly browser: boolean;
   private mod?: Promise<Module3D>;
+  private building3d = false;
   private engine?: Explorer3D;
   private stageOn = false;
   private warmed = false;
-  /** A floor was chosen while the picture was off screen (the pinned tabs allow it): 3D opens when the picture comes back into view. */
-  private pending3d: string | null = null;
+  /** A floor was chosen while the picture was off screen (the pinned tabs allow it): it opens when the picture comes back into view. */
+  private pending: string | null = null;
   private seen?: IntersectionObserver;
   private hintTimer?: ReturnType<typeof setTimeout>;
+  /** The short pause that shows the chosen floor on the building before it opens. */
+  private openTimer?: ReturnType<typeof setTimeout>;
   /** The model has been shown at least once, so the hint is not repeated. */
   private touchedModel = false;
 
@@ -137,16 +152,15 @@ export class BuildingExplorerComponent implements AfterViewInit, OnDestroy {
     @Inject(PLATFORM_ID) platformId: object,
   ) {
     this.browser = isPlatformBrowser(platformId);
-    if (this.browser) {
-      this.canUse3d = true;
-      const conn = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
-      if (conn && (conn.saveData || /2g/.test(conn.effectiveType || ''))) this.auto3d = false;
-    }
+    if (this.browser) this.canUse3d = true;
   }
 
   get selected(): LevelView { return this.levels.find((l) => l.id === this.sel) as LevelView; }
-  /** The name shown on the picture: the level under the pointer, otherwise the chosen one (always the chosen one in 3D). */
-  get labelled(): LevelView { return this.levels.find((l) => l.id === (this.mode === 'plan3d' ? this.sel : this.hoverId || this.sel)) as LevelView; }
+  /** The name shown on the picture: on the building the level under the pointer, otherwise the chosen one. */
+  get labelled(): LevelView { return this.levels.find((l) => l.id === (this.mode === 'elevation' ? this.hoverId || this.sel : this.sel)) as LevelView; }
+  /** The opened floor is on screen (also while the 3D model is being prepared behind it). */
+  get opened(): boolean { return this.mode === 'open' || this.mode === 'loading'; }
+  get cutWaiting(): boolean { return this.mode === 'open' && this.cutShown !== this.sel && !this.cutFailed; }
   get statusLines(): string {
     const open = this.levels.filter((l) => l.use === 'Commercial' && l.status === 'available');
     const all = this.levels.filter((l) => l.use === 'Commercial');
@@ -158,8 +172,9 @@ export class BuildingExplorerComponent implements AfterViewInit, OnDestroy {
   ngAfterViewInit(): void {
     if (!this.browser) return;
     this.watchStage();
+    if (this.autoOpen) this.pending = 'auto';
     // Is 3D possible here? Checked when the browser is idle, so it never delays the first paint.
-    this.idle(() => { if (!webglAvailable()) { this.canUse3d = false; this.mode = 'elevation'; } });
+    this.idle(() => { if (!webglAvailable()) this.canUse3d = false; });
     if (typeof IntersectionObserver === 'undefined') return;
     if (typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const root = this.host.nativeElement.querySelector<HTMLElement>('.ex-root');
@@ -179,37 +194,40 @@ export class BuildingExplorerComponent implements AfterViewInit, OnDestroy {
     });
   }
 
+  private gone = false;
   ngOnDestroy(): void {
+    this.gone = true;
     this.io?.disconnect();
     this.vis?.disconnect();
     this.seen?.disconnect();
     if (this.hintTimer) clearTimeout(this.hintTimer);
+    if (this.openTimer) clearTimeout(this.openTimer);
     this.engine?.dispose();
     this.engine = undefined;
   }
 
-  /* ── 3D plan ─────────────────────────────────────────────────────────────────────────── */
+  /* ── The opened floor (a picture) ──────────────────────────────────────────────────────── */
 
-  /** Warm the 3D download shortly before the stage scrolls into view (good connections only), and pause drawing while it is off screen. */
+  /** Fetches the opened-level pictures shortly before they are needed, and pauses the 3D model while it is off screen. */
   private watchStage(): void {
     const stage = this.host.nativeElement.querySelector<HTMLElement>('.ex-stage');
     if (!stage || typeof IntersectionObserver === 'undefined') return;
     this.zone.runOutsideAngular(() => {
       this.vis = new IntersectionObserver((entries) => {
         this.stageOn = entries.some((e) => e.isIntersecting);
-        if (this.stageOn && !this.warmed && this.auto3d && this.canUse3d) {
+        if (this.stageOn && !this.warmed) {
           this.warmed = true;
-          this.idle(() => { this.load3d().catch(() => undefined); });
+          this.idle(() => this.zone.run(() => { this.cutIn[this.sel] = true; }));
         }
         this.engine?.setActive(this.stageOn && this.mode === 'plan3d');
-      }, { rootMargin: '400px 0px' });
+      }, { rootMargin: '300px 0px' });
       this.vis.observe(stage);
-      // the picture itself coming into view (no margin): the moment to open a 3D plan that was asked for while it was away
+      // the picture itself coming into view (no margin): the moment to open a floor that was asked for while it was away
       this.seen = new IntersectionObserver((entries) => {
-        if (!this.pending3d || !entries.some((e) => e.isIntersecting)) return;
-        const via = this.pending3d;
-        this.pending3d = null;
-        this.zone.run(() => { if (this.mode === 'elevation' && this.auto3d && this.canUse3d) void this.enter3d(via); });
+        if (!this.pending || !entries.some((e) => e.isIntersecting)) return;
+        const via = this.pending;
+        this.pending = null;
+        this.zone.run(() => { if (this.mode === 'elevation' && this.autoCut) this.openSoon(via === 'auto' ? 1300 : 350); });
       }, { threshold: 0.15 });
       this.seen.observe(stage);
     });
@@ -229,6 +247,64 @@ export class BuildingExplorerComponent implements AfterViewInit, OnDestroy {
     else setTimeout(fn, 600);
   }
 
+  /** Opens the chosen floor after a short pause, so it is seen on the building first and the change reads as one move. */
+  private openSoon(delay: number): void {
+    if (this.openTimer) clearTimeout(this.openTimer);
+    this.cutIn[this.sel] = true; // the picture starts loading during the pause
+    this.openTimer = setTimeout(() => {
+      this.openTimer = undefined;
+      if (this.mode === 'elevation' && this.autoCut) this.openFloor();
+    }, delay);
+  }
+
+  /** Shows the building opened at the chosen level. */
+  openFloor(): void {
+    if (this.openTimer) { clearTimeout(this.openTimer); this.openTimer = undefined; }
+    if (this.mode === 'plan3d' || this.mode === 'loading') this.engine?.setActive(false);
+    this.autoCut = true;
+    this.pending = null;
+    this.mode = 'open';
+    this.hint3d = false;
+    this.showCut();
+  }
+
+  private showCut(): void {
+    this.cutFailed = false;
+    this.cutIn[this.sel] = true;
+    if (this.cutReady[this.sel]) { this.cutShown = this.sel; this.warmOthers(); }
+  }
+
+  cutLoaded(id: LevelId): void {
+    this.cutReady[id] = true;
+    if (id === this.sel) { this.cutShown = id; this.cutFailed = false; }
+    if (this.mode === 'open') this.warmOthers();
+  }
+  cutError(id: LevelId): void { this.cutIn[id] = false; if (id === this.sel) this.cutFailed = true; }
+
+  /** The other floors, once the first one is on screen and the browser is idle, so the next tap changes at once. */
+  private othersWarmed = false;
+  private warmOthers(): void {
+    if (this.othersWarmed || !this.browser) return;
+    const conn = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
+    if (conn && (conn.saveData || /2g/.test(conn.effectiveType || ''))) return;
+    this.othersWarmed = true;
+    this.idle(() => this.zone.run(() => { for (const l of this.levels) this.cutIn[l.id] = true; }));
+  }
+
+  /** The button: the building itself. */
+  showBuilding(): void {
+    if (this.mode === 'elevation') return;
+    this.autoCut = false; // the visitor chose the building: choosing a floor only outlines it until a floor is opened again
+    this.pending = null;
+    if (this.openTimer) { clearTimeout(this.openTimer); this.openTimer = undefined; }
+    if (this.mode === 'plan3d') this.analytics.event('explorer_3d_close', { floor: this.sel, via: 'button' });
+    this.engine?.setActive(false);
+    this.mode = 'elevation';
+    this.hint3d = false;
+  }
+
+  /* ── The 3D model (only when asked for) ─────────────────────────────────────────────────── */
+
   private load3d(): Promise<Module3D> {
     if (!this.mod) {
       this.mod = import('../../explorer3d/explorer3d');
@@ -237,59 +313,58 @@ export class BuildingExplorerComponent implements AfterViewInit, OnDestroy {
     return this.mod;
   }
 
-  /** The buttons: the building render, or the 3D plan. */
-  showBuilding(): void {
-    if (this.mode === 'elevation') return;
-    this.auto3d = false; // the visitor chose the render: choosing a floor no longer switches to 3D
-    this.pending3d = null;
-    this.leave3d('button');
-  }
-  show3d(via: 'button' | 'stage' | 'marker' | 'tab' | 'swipe' | 'key'): void {
-    if (via === 'button') this.auto3d = true;
-    void this.enter3d(via);
+  /** Starts the 3D download when a finger or pointer is about to press the 3D button. */
+  warm(): void {
+    if (this.canUse3d) this.load3d().catch(() => undefined);
   }
 
-  private async enter3d(via: string): Promise<void> {
-    if (!this.browser || !this.canUse3d || this.mode === 'loading') return;
-    if (this.mode === 'plan3d') return;
-    const fresh = !this.engine;
+  async show3d(): Promise<void> {
+    if (!this.browser || !this.canUse3d || this.mode === 'loading' || this.mode === 'plan3d') return;
     this.mode = 'loading';
-    this.analytics.event('explorer_3d_open', { floor: this.sel, via });
+    this.showCut();
+    this.analytics.event('explorer_3d_open', { floor: this.sel, via: 'button' });
     try {
+      // two frames first: the loader is on screen before any heavy work starts
+      await new Promise<void>((r) => requestAnimationFrame(() => requestAnimationFrame(() => r())));
       const mod = await this.load3d();
-      if (this.mode !== 'loading') return; // the visitor went back to the render meanwhile
-      if (fresh || !this.engine) {
-        const el = this.host.nativeElement;
-        const stageHost = el.querySelector<HTMLElement>('.ex-3d');
-        if (!stageHost) throw new Error('no 3D host');
-        const compass = el.querySelector<HTMLElement>('.ex-compass-rose');
-        const reduceMotion = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
-        this.zone.runOutsideAngular(() => {
-          this.engine = new mod.Explorer3D({
-            host: stageHost,
-            level: this.sel,
-            reduceMotion,
-            compass,
-            onFirstFrame: () => this.zone.run(() => this.shown3d()),
-            onView: (v) => this.zone.run(() => { this.view3d = v; if (v === null) this.hint3d = false; }),
-            onLost: () => this.zone.run(() => this.lost3d()),
-          });
-        });
-      } else {
+      if (this.mode !== 'loading') return; // the visitor went back meanwhile
+      if (this.engine) {
         this.engine.setLevel(this.sel);
         this.engine.setActive(true);
         this.shown3d();
+        return;
       }
+      if (this.building3d) return;
+      this.building3d = true;
+      const el = this.host.nativeElement;
+      const stageHost = el.querySelector<HTMLElement>('.ex-3d');
+      if (!stageHost) throw new Error('no 3D host');
+      const compass = el.querySelector<HTMLElement>('.ex-compass-rose');
+      const reduceMotion = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const engine = await this.zone.runOutsideAngular(() => mod.Explorer3D.create({
+        host: stageHost,
+        level: this.sel,
+        reduceMotion,
+        compass,
+        onView: (v) => this.zone.run(() => { this.view3d = v; if (v === null) this.hint3d = false; }),
+        onLost: () => this.zone.run(() => this.lost3d()),
+      }));
+      this.building3d = false;
+      if (this.gone) { engine.dispose(); return; }
+      this.engine = engine;
+      engine.setLevel(this.sel);
+      this.zone.run(() => { if (this.mode === 'loading') this.shown3d(); else engine.setActive(false); });
     } catch {
-      this.lost3d();
+      this.building3d = false;
+      this.zone.run(() => this.lost3d());
     }
   }
 
-  /** The first 3D frame is drawn: cross-fade from the render. */
+  /** The first 3D frame is ready: cross-fade from the picture. */
   private shown3d(): void {
     if (this.mode !== 'loading') return;
     this.mode = 'plan3d';
-    this.engine?.setActive(this.stageOn || !this.vis);
+    this.engine?.setActive(true);
     this.live3d = this.describe(this.selected);
     this.hint3d = !this.touchedModel;
     this.touchedModel = true;
@@ -297,18 +372,11 @@ export class BuildingExplorerComponent implements AfterViewInit, OnDestroy {
     this.hintTimer = setTimeout(() => { this.hint3d = false; }, 5800);
   }
 
-  private leave3d(via: string): void {
-    if (this.mode === 'elevation') return;
-    this.analytics.event('explorer_3d_close', { floor: this.sel, via });
-    this.mode = 'elevation';
-    this.hint3d = false;
-    this.engine?.setActive(false);
-  }
-
-  /** 3D cannot run (no WebGL, the library did not load, or the graphics context was lost): the render does the job. */
+  /** 3D cannot run (no WebGL, the library did not load, or the graphics context was lost): the picture does the job. */
   private lost3d(): void {
     this.canUse3d = false;
-    this.mode = 'elevation';
+    this.mode = 'open';
+    this.showCut();
     this.hint3d = false;
     this.engine?.dispose();
     this.engine = undefined;
@@ -323,7 +391,7 @@ export class BuildingExplorerComponent implements AfterViewInit, OnDestroy {
   zoom3d(factor: number): void { this.engine?.zoom(factor); this.hint3d = false; }
 
   private describe(l: LevelView): string {
-    const lifted = l.id === 'f3' ? 'The roof is lifted away.' : 'The floors above are lifted away.';
+    const lifted = l.id === 'f4' ? 'The roof is lifted away.' : 'The floors above are lifted away.';
     return `${l.title}, ${l.use.toLowerCase()}, in 3D. ${lifted} Drag to turn the model, or use the Top, Angle and Front buttons. With the keyboard, the arrow keys turn it and plus and minus zoom.`;
   }
 
@@ -335,15 +403,13 @@ export class BuildingExplorerComponent implements AfterViewInit, OnDestroy {
       this.sel = id;
       this.analytics.event('explorer_select', { floor: id, via });
     }
-    if (this.mode === 'plan3d' || this.mode === 'loading') {
-      if (!same) {
-        this.engine?.setLevel(id);
-        if (this.mode === 'plan3d') this.live3d = this.describe(this.selected);
-      }
-    } else if (this.auto3d && this.canUse3d) {
-      // the picture grows taller in 3D, so it opens only while it is on screen (otherwise the page would jump under the visitor's finger)
-      if (!this.browser || this.stageVisible()) void this.enter3d(via);
-      else this.pending3d = via;
+    if (this.mode === 'plan3d') {
+      if (!same) { this.engine?.setLevel(id); this.live3d = this.describe(this.selected); }
+    } else if (this.mode === 'open' || this.mode === 'loading') {
+      this.showCut();
+    } else if (this.autoCut) {
+      if (!this.browser || this.stageVisible()) this.openSoon(420);
+      else this.pending = via;
     }
   }
 

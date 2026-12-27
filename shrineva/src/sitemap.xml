@@ -2,63 +2,84 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1" xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
     <loc>https://shrineva.in/</loc>
-    <lastmod>2026-11-20</lastmod>
+    <lastmod>2026-12-27</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
     <xhtml:link rel="alternate" hreflang="en-IN" href="https://shrineva.in/"/>
     <xhtml:link rel="alternate" hreflang="hi-IN" href="https://shrineva.in/hi"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://shrineva.in/"/>
-    <image:image><image:loc>https://shrineva.in/assets/images/renders/facade-day.webp</image:loc><image:title>SHRINEVA building, indicative 3D render</image:title></image:image>
-    <image:image><image:loc>https://shrineva.in/assets/images/renders/entrance.webp</image:loc><image:title>SHRINEVA entrance, indicative 3D render</image:title></image:image>
+    <image:image><image:loc>https://shrineva.in/assets/images/hero/shrineva-front-1760.webp</image:loc><image:title>SHRINEVA building from the road, indicative 3D render</image:title></image:image>
+    <image:image><image:loc>https://shrineva.in/assets/images/renders/front-evening.webp</image:loc><image:title>SHRINEVA front in the evening, indicative 3D render</image:title></image:image>
+    <image:image><image:loc>https://shrineva.in/assets/images/levels/level-all-1200.webp</image:loc><image:title>The whole SHRINEVA building from above, indicative 3D view</image:title></image:image>
     <image:image><image:loc>https://shrineva.in/assets/images/photos/front-day.webp</image:loc><image:title>The building today: SHRINEVA site photograph, November 2026</image:title></image:image>
     <image:image><image:loc>https://shrineva.in/assets/images/photos/ground-level.webp</image:loc><image:title>Ground level: SHRINEVA site photograph, November 2026</image:title></image:image>
   </url>
   <url>
     <loc>https://shrineva.in/floor-plans</loc>
-    <lastmod>2026-11-20</lastmod>
+    <lastmod>2026-12-27</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
-    <image:image><image:loc>https://shrineva.in/assets/images/plans/plan-typical-sheet.webp</image:loc><image:title>SHRINEVA typical floor plan, Floors 1 to 3</image:title></image:image>
-    <image:image><image:loc>https://shrineva.in/assets/images/plans/plan-ground-sheet.webp</image:loc><image:title>SHRINEVA ground level plan</image:title></image:image>
+    <image:image><image:loc>https://shrineva.in/assets/images/plans/plan-typical.webp</image:loc><image:title>SHRINEVA typical floor plan, Floors 1 to 3</image:title></image:image>
+    <image:image><image:loc>https://shrineva.in/assets/images/plans/plan-ground.webp</image:loc><image:title>SHRINEVA ground level plan</image:title></image:image>
+    <image:image><image:loc>https://shrineva.in/assets/images/levels/level-f1-1200.webp</image:loc><image:title>SHRINEVA first floor, opened, indicative 3D view</image:title></image:image>
   </url>
   <url>
     <loc>https://shrineva.in/healthcare-diagnostic-space</loc>
-    <lastmod>2026-11-20</lastmod>
+    <lastmod>2026-12-27</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
+    <image:image><image:loc>https://shrineva.in/assets/images/renders/lift-lobby.webp</image:loc><image:title>SHRINEVA lift lobby, indicative 3D render</image:title></image:image>
+    <image:image><image:loc>https://shrineva.in/assets/images/renders/open-floor.webp</image:loc><image:title>SHRINEVA open floor plate, indicative 3D render</image:title></image:image>
   </url>
   <url>
     <loc>https://shrineva.in/office-bank-coaching-space</loc>
-    <lastmod>2026-11-20</lastmod>
+    <lastmod>2026-12-27</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
+    <image:image><image:loc>https://shrineva.in/assets/images/renders/open-floor.webp</image:loc><image:title>SHRINEVA open floor plate, indicative 3D render</image:title></image:image>
+    <image:image><image:loc>https://shrineva.in/assets/images/renders/parking.webp</image:loc><image:title>SHRINEVA covered parking, indicative 3D render</image:title></image:image>
   </url>
   <url>
     <loc>https://shrineva.in/retail-showroom-cafe-space</loc>
-    <lastmod>2026-11-20</lastmod>
+    <lastmod>2026-12-27</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
+    <image:image><image:loc>https://shrineva.in/assets/images/renders/front-evening.webp</image:loc><image:title>SHRINEVA front in the evening, indicative 3D render</image:title></image:image>
+    <image:image><image:loc>https://shrineva.in/assets/images/renders/street-wall.webp</image:loc><image:title>SHRINEVA street wall and gate, indicative 3D render</image:title></image:image>
   </url>
   <url>
     <loc>https://shrineva.in/location-contact</loc>
-    <lastmod>2026-11-20</lastmod>
+    <lastmod>2026-12-27</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
     <loc>https://shrineva.in/leasing</loc>
-    <lastmod>2026-11-20</lastmod>
+    <lastmod>2026-12-27</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://shrineva.in/walkthrough</loc>
-    <lastmod>2026-11-20</lastmod>
+    <loc>https://shrineva.in/about</loc>
+    <lastmod>2026-12-27</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
-    <image:image><image:loc>https://shrineva.in/assets/images/renders/entrance.webp</image:loc><image:title>SHRINEVA entrance, indicative 3D render</image:title></image:image>
-    <image:image><image:loc>https://shrineva.in/assets/images/renders/ground-level.webp</image:loc><image:title>SHRINEVA ground level, indicative 3D render</image:title></image:image>
-    <image:image><image:loc>https://shrineva.in/assets/images/renders/lift-lobby.webp</image:loc><image:title>SHRINEVA lift lobby, indicative 3D render</image:title></image:image>
+  </url>
+  <url>
+    <loc>https://shrineva.in/walkthrough</loc>
+    <lastmod>2026-12-27</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <image:image><image:loc>https://shrineva.in/assets/images/renders/front-day.webp</image:loc><image:title>SHRINEVA, the front, indicative 3D render</image:title></image:image>
+    <image:image><image:loc>https://shrineva.in/assets/images/renders/front-evening.webp</image:loc><image:title>SHRINEVA, the front in the evening, indicative 3D render</image:title></image:image>
+    <image:image><image:loc>https://shrineva.in/assets/images/renders/street-wall.webp</image:loc><image:title>SHRINEVA, the street wall and the gate, indicative 3D render</image:title></image:image>
+    <image:image><image:loc>https://shrineva.in/assets/images/renders/walking-entrance.webp</image:loc><image:title>SHRINEVA, the walking entrance, indicative 3D render</image:title></image:image>
+    <image:image><image:loc>https://shrineva.in/assets/images/renders/east-walk.webp</image:loc><image:title>SHRINEVA, the east walk, indicative 3D render</image:title></image:image>
+    <image:image><image:loc>https://shrineva.in/assets/images/renders/lift-lobby.webp</image:loc><image:title>SHRINEVA, the lift lobby, indicative 3D render</image:title></image:image>
+    <image:image><image:loc>https://shrineva.in/assets/images/renders/stairs.webp</image:loc><image:title>SHRINEVA, the stairs, indicative 3D render</image:title></image:image>
+    <image:image><image:loc>https://shrineva.in/assets/images/renders/parking.webp</image:loc><image:title>SHRINEVA, the ground level, indicative 3D render</image:title></image:image>
+    <image:image><image:loc>https://shrineva.in/assets/images/renders/open-floor.webp</image:loc><image:title>SHRINEVA, floors 1 to 3, indicative 3D render</image:title></image:image>
+    <image:image><image:loc>https://shrineva.in/assets/images/renders/west-side.webp</image:loc><image:title>SHRINEVA, the west side, indicative 3D render</image:title></image:image>
     <image:image><image:loc>https://shrineva.in/assets/images/photos/front-day.webp</image:loc><image:title>The building today: SHRINEVA site photograph, November 2026</image:title></image:image>
     <image:image><image:loc>https://shrineva.in/assets/images/photos/ground-level.webp</image:loc><image:title>Ground level: SHRINEVA site photograph, November 2026</image:title></image:image>
     <image:image><image:loc>https://shrineva.in/assets/images/photos/upper-floor-south.webp</image:loc><image:title>Upper floor, looking south: SHRINEVA site photograph, November 2026</image:title></image:image>
@@ -69,7 +90,7 @@
   </url>
   <url>
     <loc>https://shrineva.in/hi</loc>
-    <lastmod>2026-11-20</lastmod>
+    <lastmod>2026-12-27</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="en-IN" href="https://shrineva.in/"/>
@@ -78,13 +99,13 @@
   </url>
   <url>
     <loc>https://shrineva.in/privacy-disclaimer</loc>
-    <lastmod>2026-11-20</lastmod>
+    <lastmod>2026-12-27</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.3</priority>
   </url>
   <url>
     <loc>https://shrineva.in/terms</loc>
-    <lastmod>2026-11-20</lastmod>
+    <lastmod>2026-12-27</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.2</priority>
   </url>

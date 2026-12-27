@@ -2,6 +2,7 @@ import { AfterViewInit, ChangeDetectorRef, Component, ElementRef, Inject, NgZone
 import { isPlatformBrowser } from '@angular/common';
 import { NavigationEnd, Router } from '@angular/router';
 import { Subscription, filter } from 'rxjs';
+import { jumpTo } from '../../shared/util/jump';
 
 interface RailItem { id: string; label: string; }
 
@@ -17,8 +18,8 @@ interface RailItem { id: string; label: string; }
     <nav *ngIf="items.length > 1 && visible" class="pointer-events-none fixed right-4 top-1/2 z-40 hidden -translate-y-1/2 xl:block" aria-label="Page sections">
       <ul class="flex flex-col items-end gap-1">
         <li *ngFor="let it of items">
-          <a [href]="'#' + it.id" (click)="go($event, it.id)" class="group flex min-h-[28px] items-center gap-3" [attr.aria-current]="active === it.id ? 'true' : null">
-            <span class="rounded-full bg-ink/80 px-2.5 py-1 font-mono text-[0.7rem] uppercase tracking-[0.14em] text-paper opacity-0 backdrop-blur transition-opacity duration-300 group-hover:opacity-100 group-focus-visible:opacity-100">{{ it.label }}</span>
+          <a [href]="here + '#' + it.id" (click)="jump($event, it.id)" class="group flex min-h-[28px] items-center gap-3" [attr.aria-current]="active === it.id ? 'true' : null">
+            <span class="rounded-full bg-ink/80 px-2.5 py-1 font-mono text-[0.7rem] uppercase tracking-[0.14em] text-paper opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-visible:opacity-100">{{ it.label }}</span>
             <span class="pointer-events-auto flex h-7 w-6 items-center justify-center">
               <span class="block rounded-full border border-brass/70 transition-all duration-300"
                     [ngClass]="active === it.id ? 'h-6 w-2 bg-brass' : 'size-2 bg-ink/30 group-hover:bg-brass/70'"></span>
@@ -32,27 +33,23 @@ export class SectionRailComponent implements AfterViewInit, OnDestroy {
   items: RailItem[] = [];
   active = '';
   visible = true;
+  readonly jump = jumpTo;
   private io?: IntersectionObserver;
   private sub: Subscription;
 
   private readonly browser: boolean;
 
-  constructor(private host: ElementRef<HTMLElement>, private zone: NgZone, private cdr: ChangeDetectorRef, router: Router, @Inject(PLATFORM_ID) platformId: object) {
+  constructor(private host: ElementRef<HTMLElement>, private zone: NgZone, private cdr: ChangeDetectorRef, private router: Router, @Inject(PLATFORM_ID) platformId: object) {
     this.browser = isPlatformBrowser(platformId);
     this.sub = router.events.pipe(filter((e) => e instanceof NavigationEnd)).subscribe(() => { if (this.browser) setTimeout(() => this.scan()); });
   }
 
+  /** Path of the open page: the dots must not lead to the home page. */
+  get here(): string { return this.router.url.split(/[?#]/)[0]; }
+
   ngAfterViewInit(): void { if (this.browser) setTimeout(() => this.scan()); }
 
   ngOnDestroy(): void { this.io?.disconnect(); this.sub.unsubscribe(); }
-
-  go(ev: Event, id: string): void {
-    ev.preventDefault();
-    const el = document.getElementById(id);
-    if (!el) return;
-    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    el.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
-  }
 
   private scan(): void {
     this.io?.disconnect();

@@ -1,6 +1,6 @@
 import { seoForPath, SEO_DOMAIN, SEO_ROUTES, SITE_UPDATED } from '../../config/seo.config';
 import { PROPERTY, PLAN, MARKETING_AREA } from '../../config/property.config';
-import { RENDERS, SITE_PHOTOS } from '../../config/media.config';
+import { RENDERS, SITE_PHOTOS, WALKTHROUGH_FILM } from '../../config/media.config';
 import { PROJECT_STATUS } from '../../config/content.config';
 import { NEARBY_DISTANCES } from '../../config/location.config';
 import { faqForPath } from '../../config/faq.config';
@@ -83,6 +83,8 @@ export function buildGraph(path: string, canonical: string) {
       ...(PROPERTY.contact.publicEmail ? { email: PROPERTY.contact.publicEmail } : {}),
       areaServed: 'IN',
       availableLanguage: ['en', 'hi'],
+      // Calling hours as listed on the Google Business Profile; site visits are by appointment (see PROPERTY.contact.hoursText).
+      hoursAvailable: { '@type': 'OpeningHoursSpecification', dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'], opens: '08:00', closes: '22:00' },
     },
     location: { '@id': ID.place },
     ...(sameAs.length ? { sameAs } : {}),
@@ -140,7 +142,8 @@ export function buildGraph(path: string, canonical: string) {
 
   if (LISTING_PATHS.has(path)) graph.push(listing(path, canonical));
   if (!path) graph.push(...homeExtras(), sitePhotoGallery(canonical));
-  if (path === 'walkthrough') graph.push(gallerySchema(), sitePhotoGallery(canonical));
+  if (path === 'walkthrough') graph.push(filmSchema(canonical), gallerySchema(), sitePhotoGallery(canonical));
+  if (path === 'about') graph[3] = { ...(graph[3] as object), '@type': ['WebPage', 'AboutPage'] };
 
   const faqs = faqForPath(path, landingByPath(path)?.faq ?? []);
   if (faqs.length) {
@@ -153,6 +156,25 @@ export function buildGraph(path: string, canonical: string) {
   }
 
   return { '@context': 'https://schema.org', '@graph': graph.filter(Boolean) };
+}
+
+/** The 50-second walkthrough film (a VideoObject: eligible for video results in Google Search). */
+function filmSchema(canonical: string) {
+  const f = WALKTHROUGH_FILM;
+  return {
+    '@type': 'VideoObject',
+    '@id': `${canonical}#film`,
+    name: f.title,
+    description: f.description,
+    thumbnailUrl: [abs(f.poster)],
+    uploadDate: '2026-11-24',
+    duration: `PT${f.seconds}S`,
+    contentUrl: abs(f.src),
+    inLanguage: 'en-IN',
+    isFamilyFriendly: true,
+    about: { '@id': ID.place },
+    publisher: { '@id': ID.org },
+  };
 }
 
 /** The lease listing: floors of about 3,500 sq ft, price on request (no rent is published or implied). */
@@ -184,6 +206,7 @@ function crumbName(path: string): string {
   if (path === 'location-contact') return 'Location & Site Visit';
   if (path === 'privacy-disclaimer') return 'Privacy & Disclaimer';
   if (path === 'floor-plans') return 'Floor Plans';
+  if (path === 'about') return 'About SHRINEVA';
   return route?.h1 ?? path;
 }
 

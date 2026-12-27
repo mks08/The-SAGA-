@@ -3,3 +3,12 @@
 .open .hamburger-line:nth-child(1) { transform: translateY(6px) rotate(45deg); }
 .open .hamburger-line:nth-child(2) { opacity: 0; }
 .open .hamburger-line:nth-child(3) { transform: translateY(-6px) rotate(-45deg); }
+
+/* The closed menu is an invisible, inert overlay, yet its links were still part of the first layout (about a seventh of it, including the Hindi link, which needs a system font).
+   While it is closed the browser skips its contents; they are laid out when it opens. content-visibility is animated as a discrete step so the fade-out still shows the links
+   until it ends. A browser without content-visibility or allow-discrete just hides them at once, and the dark panel still fades. */
+#mobile-menu {
+  transition-property: opacity, transform, content-visibility;
+  transition-behavior: allow-discrete;
+  &[inert] { content-visibility: hidden; }
+}
