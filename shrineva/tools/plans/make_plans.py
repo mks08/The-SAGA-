@@ -1,4 +1,4 @@
-"""Draws the SHRINEVA plan sheets (ground, typical floor, structure of the fourth floor) as vector SVG from the architect's CAD geometry (see geom_fp.py).
+"""Draws the SHRINEVA plan sheets (ground, typical floor, fourth floor and upper deck as structure) as vector SVG from the architect's CAD geometry (see geom_fp.py).
 North (the 24 m road) at the top.  Only the architect's dimension values are printed, plus the plot width and length (sums of
 the architect's own figures).  1 foot = 10 SVG units."""
 import math, sys
@@ -84,21 +84,38 @@ def draw_core(P, g, kind):
     # flight arrows: up the east flight (south), back down the west flight (north)
     P.arrow(33.1, 49.0, 33.1, 54.6, INK, 1.3, 6)
     P.arrow(27.1, 54.6, 27.1, 49.0, INK, 1.3, 6)
-    P.text(32.7, 36.95, 'LIFT', 15, INK, 'middle', 800, 1.4)
-    P.text(30.1, 58.55, 'STAIR', 15, INK, 'middle', 800, 1.4)
-    P.text(30.1, 43.8, 'LIFT LOBBY', 10.5, GREYTXT, 'middle', 700, 1.0)
+    P.text(32.7, 36.95, 'LIFT', 17, INK, 'middle', 800, 1.2)
+    P.text(30.1, 58.55, 'STAIRS', 17, INK, 'middle', 800, 1.2)
+    P.text(30.1, 43.8, 'LIFT LOBBY', 12.6, GREYTXT, 'middle', 800, .6)
 
 def draw_columns(P, g):
     for u0, v0, u1, v1 in g['cols']:
         P.rect(u0, v0, u1, v1, INK)
 
-def road(P, label='24 m wide road', y0=6):
-    x0, x1 = 0, P.W
-    y1 = y0 + 48
-    P.add('<rect x="%s" y="%s" width="%s" height="%s" fill="#2c2d25"/>' % (x0, y0, f1(x1 - x0), y1 - y0))
+def road(P, label='STADIUM–LAMHI ROAD  ·  24 m WIDE MAIN ROAD', y0=6):
+    y1 = y0 + 48; w = 11.6 * len(label) + 30; cx = P.W / 2 - 14
+    P.add('<rect x="0" y="%s" width="%s" height="%s" fill="#2c2d25"/>' % (y0, f1(P.W), y1 - y0))
     P.add('<line x1="0" y1="%s" x2="%s" y2="%s" stroke="#d9cfae" stroke-width="2.4" stroke-dasharray="22 14"/>' % (y0 + 24, f1(P.W), y0 + 24))
-    P.add('<text x="%s" y="%s" fill="#f3efe4" text-anchor="end" style="%s;font-size:15px;font-weight:800;letter-spacing:.6px">N ↑</text>' % (f1(P.W - 12), y0 + 40, FS))
-    P.add('<text x="%s" y="%s" fill="#f3efe4" style="%s;font-size:14px;font-weight:700;letter-spacing:.3px">%s</text>' % (f1(P.LM + 8), y0 + 40, FS, label))
+    P.add('<rect x="%s" y="%s" width="%s" height="%s" fill="#2c2d25"/>' % (f1(cx - w / 2), y0 + 8, f1(w), 32))
+    P.add('<text x="%s" y="%s" text-anchor="middle" fill="#fbf7ec" style="%s;font-size:18px;font-weight:800;letter-spacing:.7px">%s</text>' % (f1(cx), y0 + 30.5, FS, label))
+    P.add('<rect x="%s" y="%s" width="42" height="32" fill="#2c2d25"/><text x="%s" y="%s" fill="#f3efe4" text-anchor="end" style="%s;font-size:17px;font-weight:800;letter-spacing:.6px">N ↑</text>' % (f1(P.W - 48), y0 + 8, f1(P.W - 10), y0 + 30, FS))
+
+EXIT = '#137a4b'
+def sign(P, U, V, t='FIRE EXIT', w=11.6, h=3.0):
+    """green exit sign: a door, an arrow, the words"""
+    x, y, W_, H_ = P.X(U), P.Y(V), w * S, h * S; k = H_ / 30.
+    P.add('<rect x="%s" y="%s" width="%s" height="%s" rx="%s" fill="%s"/>' % (f1(x - W_ / 2), f1(y - H_ / 2), f1(W_), f1(H_), f1(5 * k), EXIT))
+    P.add('<g transform="translate(%s %s) scale(%s)" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12-10V10M12-10H22V10M3 0H14M10-4.5L14.6 0 10 4.5" /></g>' % (f1(x - W_ / 2 + 2 * k), f1(y), f1(k)))
+    P.add('<text x="%s" y="%s" text-anchor="middle" dominant-baseline="central" fill="#fff" style="%s;font-size:%spx;font-weight:800;letter-spacing:%spx">%s</text>' % (f1(x + 13 * k), f1(y), FS, f1(15.5 * k), f1(.8 * k), t))
+def back_exit(P, u0=34.9, u1=38.5, v=94.5, inner=89.5, floor=CREAM, strip=TAN):
+    """the fire exit in the back wall, at its east end: opening, door leaf with its swing, the way to it, the sign (SH-02; owner: east side, at the edge of the south wall)"""
+    w = .37
+    P.rect(u0, inner - .06, u1, inner + w + .06, strip); P.rect(u0, v - w - .10, u1, v + .10, '#dff0e4')
+    for u in (u0, u1): P.line(u, v - w - .1, u, v + .1, EXIT, 4.2)
+    r = u1 - u0; P.add('<path d="M%s %s L%s %s A%s %s 0 0 0 %s %s z" fill="%s" fill-opacity=".16"/>' % (f1(P.X(u0)), f1(P.Y(v)), f1(P.X(u0)), f1(P.Y(v + r)), f1(r * S), f1(r * S), f1(P.X(u1)), f1(P.Y(v)), EXIT))
+    P.add('<path d="M%s %s A%s %s 0 0 0 %s %s" fill="none" stroke="%s" stroke-width="1.8" stroke-dasharray="5 4"/>' % (f1(P.X(u0)), f1(P.Y(v + r)), f1(r * S), f1(r * S), f1(P.X(u1)), f1(P.Y(v)), EXIT)); P.line(u0, v, u0, v + r, EXIT, 4.4)
+    m = (u0 + u1) / 2; P.line(20.0, 78.0, m - 1.2, 78.0, EXIT, 2.8, '7 5'); P.path('M%s %s Q%s %s %s %s' % tuple(f1(q) for q in (P.X(m - 1.2), P.Y(78.0), P.X(m), P.Y(78.0), P.X(m), P.Y(79.2))), EXIT, 2.8, dash='7 5'); P.arrow(m, 79.2, m, 93.4, EXIT, 2.8, 12, '7 5')
+    sign(P, 27.4, 97.1)
 
 def landmark(P, cx, name, dist, note):
     top = 6
@@ -117,20 +134,20 @@ def plan_ground():
     landmark(P, P.X(35.5), 'APOLLO HOSPITAL', '50 metres', 'Upcoming, opposite the plot')
     road(P, y0=146)
     plot = g['plot']
-    P.poly(plot, PLOT_G, INK, 4.5)
-    # ground level: only what stands on the ground, column line to column line (35'-6" x 84'-6"); the projection of the floors above is not shown here
-    P.rect(1.0, 5.0, 36.5, 89.5, CREAM)
-    P.text(13.5, 72.0, 'COVERED PARKING', 13.5, '#9a9382', 'middle', 700, 3.2, font=FM)
+    # the whole plot is one ground area (owner, 28 Dec 2026: show the complete 5,600 sq ft); a dashed line marks the outer columns
+    P.poly(plot, CREAM, INK, 4.5)
+    P.rect(1.0, 5.0, 36.5, 89.5, 'none', '#b3a785', 1.5, '8 6')
+    P.text(12.4, 21.2, 'GROUND AREA', 17, '#6f5a2a', 'middle', 800, 2.2); P.text(12.4, 24.6, 'About 5,600 sq ft', 24, INK, 'middle', 800, .2); P.text(12.4, 27.6, 'the complete plot', 15.5, GREYTXT, 'middle', 600, .3)
+    P.text(12.4, 68.6, 'PARKING', 17, '#6f5a2a', 'middle', 800, 2.2); P.text(12.4, 71.6, 'for 12+ cars', 17.5, INK, 'middle', 700, .2)
     draw_columns(P, g); draw_core(P, g, 'g')
     # open frontage, arrows from the road
     for u in (3.0, 20.8, 38.5): P.arrow(u, -10.0, u, -6.0, '#5d6552', 2.2, 8)
-    P.text(20.8, -3.4, 'OPEN FRONTAGE · ABOUT 50 FT', 13.5, '#5d5a4c', 'middle', 700, 1.6)
+    P.text(20.8, -3.6, 'OPEN FRONTAGE · ABOUT 50 FT', 15.5, '#5d5a4c', 'middle', 800, 1.2)
     # entries to the lift lobby (west and east, open on both sides at lobby level)
-    P.arrow(13.0, 43.8, 23.3, 43.8, GREEN, 2.4, 9); P.text(13.2, 41.4, 'ENTRY', 11.5, GREEN, 'start', 700, 1.2)
-    P.arrow(42.0, 43.8, 36.9, 43.8, GREEN, 2.4, 9); P.line(42.0, 43.8, 44.6, 43.8, GREEN, 2.4, '5 4'); P.text(36.9, 41.2, 'EAST ENTRY', 11, GREEN, 'start', 700, 1.0)
+    P.arrow(13.0, 43.8, 23.3, 43.8, GREEN, 2.4, 9); P.text(13.2, 41.6, 'ENTRY', 14, GREEN, 'start', 800, 1.0)
+    P.arrow(42.0, 43.8, 36.9, 43.8, GREEN, 2.4, 9); P.line(42.0, 43.8, 44.6, 43.8, GREEN, 2.4, '5 4'); P.text(37.0, 41.4, 'ENTRY', 14, GREEN, 'start', 800, 1.0)
     # fire exit (rear, east side)
-    P.rect(24.8, 85.1, 33.6, 87.3, GREEN, extra='rx="10"'); P.text(29.2, 86.2, 'FIRE EXIT', 11.5, '#fff', 'middle', 800, 1.4)
-    P.arrow(39.0, 89.7, 39.0, 96.8, GREEN, 2.4, 9)
+    sign(P, 28.4, 84.6); P.line(20.0, 88.0, 33.6, 88.0, EXIT, 2.8, '7 5'); P.arrow(33.6, 88.0, 40.9, 88.0, EXIT, 2.8, 12, '7 5'); P.arrow(41.0, 88.6, 41.0, 98.0, EXIT, 2.8, 12, '7 5')
     # ---- dimensions: the architect's values ----
     # west chain (outside the plot): north setback, six column bays, south setback
     X = -6.5
@@ -188,12 +205,10 @@ def plan_typical():
     P.line(36.5, 34.22, 40.5, 34.22, WALL, 2.0); P.line(36.5, 60.47, 40.5, 60.47, WALL, 2.0)
     P.line(36.5 + 0.0, 34.22, 36.5, 60.47, WALL, 2.0)
     P.poly(SLAB, 'none', WALL, 2.0)
-    P.text(20.2, 2.55, 'GLASS FRONT', 13.5, '#3f6f68', 'middle', 700, 3.6, font=FM)
-    P.text(14.0, 92.0, 'PROJECTION', 12.5, '#8a6d33', 'middle', 700, 3.0, font=FM)
+    P.text(20.2, 2.6, 'GLASS FRONT', 15.5, '#3f6f68', 'middle', 700, 3.2, font=FM); P.text(20.2, -5.2, 'MAIN ROAD SIDE', 15.5, '#5d5a4c', 'middle', 800, 1.4)
+    P.text(14.0, 92.2, 'PROJECTION', 14, '#8a6d33', 'middle', 700, 2.6, font=FM); P.text(12.4, 21.2, 'OPEN FLOOR', 17, '#6f5a2a', 'middle', 800, 2.2); P.text(12.4, 24.6, 'About 3,500 sq ft', 24, INK, 'middle', 800, .2); P.text(12.4, 27.6, 'gross, each floor', 15.5, GREYTXT, 'middle', 600, .3)
     draw_columns(P, g); draw_core(P, g, 't')
-    # fire exit
-    P.rect(24.6, 90.8, 33.4, 93.2, '#3f6a58', extra='rx="12"'); P.text(29.0, 92.0, 'FIRE EXIT', 11.5, '#fff', 'middle', 800, 1.4)
-    P.arrow(37.8, 94.8, 37.8, 98.6, GREEN, 2.4, 9)
+    back_exit(P)
     # ---- dimensions: the architect's values ----
     X = -6.5
     P.dim_v(X, 0, 5.0, '5′', side=-1, size=18.5); P.dim_v(X, 5.0, 89.5, '84′-6″', side=-1, size=18.5, bold=True); P.dim_v(X, 89.5, 94.5, '5′', side=-1, size=18.5)
@@ -213,37 +228,46 @@ def plan_typical():
     for uu in (-4.0, 45.44): P.line(uu, 104.5, uu, VW + 0.8, EXT, 0.8, '1.5 2.6')
     return P.svg()
 
-def plan_structure():
-    """fourth floor and roof as structure: the column grid, the slab edge and the core repeat from the floors below"""
-    g = load('first')
-    P = Plan('str', LM=112, RM=66, TM=16)
+TOP = 33.5                                                                            # third column row: the covered part of the fourth floor starts here
+def north(P):
     nx, ny = P.W - 30, P.Y(2.0)
     P.add('<text x="%s" y="%s" text-anchor="middle" fill="%s" style="%s;font-size:17px;font-weight:800">N</text>' % (f1(nx), f1(ny - 27), INK, FS))
     P.add('<circle cx="%s" cy="%s" r="20" fill="#fff" stroke="%s" stroke-width="1.6"/><path d="M%s %s l7 23 -7 -5 -7 5z" fill="%s"/>' % (f1(nx), f1(ny), INK, f1(nx), f1(ny - 13), INK))
-    P.poly(g['plot'], PLOT_T, INK, 4.5)
-    P.add('<defs><pattern id="sky" width="13" height="13" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.1" fill="#b9ad8c"/></pattern></defs>')
-    top = 33.5                                                                        # third column row: the covered part starts here
-    P.poly(SLAB, '#f3ead2', WALL, 2.0)
-    P.rect(0, 0, 40.5, top, 'url(#sky)')
-    P.poly([(0, top), (36.5, top), (36.5, 60.47), (40.5, 60.47), (40.5, 94.5), (0, 94.5)], '#e4ddca', WALL, 2.0)
-    P.poly(SLAB, 'none', WALL, 2.0)
-    P.line(0, top, 36.5, top, WALL, 3.2)
-    for u0, v0, u1, v1 in g['cols']:                                                # solid where the structure goes on, outline where the columns end below the open part
-        P.rect(u0, v0, u1, v1, INK if v1 > top - 1.2 else 'none', INK if v1 > top - 1.2 else '#a79c80', 1.4, None if v1 > top - 1.2 else '3 2.4')
-    draw_core(P, g, 's')
-    P.text(20.2, 15.5, 'OPEN TO THE SKY', 13.5, '#7d6a3b', 'middle', 700, 3.2, font=FM); P.text(20.2, 18.0, 'road side', 12.5, '#7d6a3b', 'middle', 600, .4)
-    P.text(13.6, 74.0, 'COVERED STRUCTURE', 13.0, '#6b6455', 'middle', 700, 2.6, font=FM); P.text(13.6, 76.5, 'roof slab above', 12.5, '#6b6455', 'middle', 600, .4)
+def upper_dims(P):
     X = -6.5
-    P.dim_v(X, 0, 5.0, '5′', side=-1, size=18.5); P.dim_v(X, 5.0, 89.5, '84′-6″', side=-1, size=18.5, bold=True); P.dim_v(X, 89.5, 94.5, '5′', side=-1, size=18.5)
-    for vv in (0, 5.0, 89.5, 94.5): P.line(0, vv, X - 0.9, vv, EXT, 0.8, '1.5 2.6')
-    VR = 101.6
-    P.dim_h(VR, 0, 1.0, '', side=-1, size=18.5, off=1.45); P.text(-0.45, VR, '1′', 18.5, DIM, 'end', 600, 0.2)
-    P.dim_h(VR, 1.0, 36.5, '35′-6″', side=-1, size=18.5, bold=True, off=1.45); P.dim_h(VR, 36.5, 40.5, '4′', side=-1, size=18.5, off=1.45)
-    for uu in (0, 1.0, 36.5, 40.5): P.line(uu, 94.5, uu, VR + 0.8, EXT, 0.8, '1.5 2.6')
-    return P.svg()
+    P.dim_v(X, 0, TOP, '33′-6″', side=-1, size=18.5, bold=True); P.dim_v(X, TOP, 94.5, '61′-0″', side=-1, size=18.5, bold=True)
+    for vv in (0, TOP, 94.5): P.line(0, vv, X - 0.9, vv, EXT, 0.8, '1.5 2.6')
+    VR = 101.6; P.dim_h(VR, 0, 40.5, '40′-6″', side=-1, size=18.5, bold=True, off=1.45)
+    for uu in (0, 40.5): P.line(uu, 94.5, uu, VR + 0.8, EXT, 0.8, '1.5 2.6')
+    P.text(20.2, -5.2, 'MAIN ROAD SIDE', 15.5, '#5d5a4c', 'middle', 800, 1.4)
+def skypat(P, k): P.add('<defs><pattern id="sky%s" width="13" height="13" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.1" fill="#b9ad8c"/></pattern></defs>' % k); return 'url(#sky%s)' % k
+COVER = [(0, TOP), (36.5, TOP), (36.5, 60.47), (40.5, 60.47), (40.5, 94.5), (0, 94.5)]
+
+def plan_structure():
+    """fourth floor as structure: open at the road side, covered behind; the column grid, the slab edge and the core repeat from the floors below"""
+    g = load('first'); P = Plan('str', LM=112, RM=66, TM=16); north(P); P.poly(g['plot'], PLOT_T, INK, 4.5); sk = skypat(P, '4')
+    P.poly(SLAB, '#f3ead2', WALL, 2.0); P.rect(0, 0, 40.5, TOP, sk); P.poly(COVER, '#e8e0cd', WALL, 2.0); P.poly(SLAB, 'none', WALL, 2.0); P.line(0, TOP, 36.5, TOP, WALL, 3.6)
+    for u0, v0, u1, v1 in g['cols']:                                                # solid where the structure goes on, outline where the columns end below the open part
+        up = v1 > TOP - 1.2; P.rect(u0, v0, u1, v1, INK if up else 'none', INK if up else '#a79c80', 1.4, None if up else '3 2.4')
+    draw_core(P, g, 's'); back_exit(P, inner=94.5, strip='none')
+    P.text(20.2, 14.6, 'OPEN TO THE SKY', 17, '#6f5a2a', 'middle', 800, 2.2); P.text(20.2, 17.6, 'road side of the floor', 16, GREYTXT, 'middle', 600, .3)
+    P.text(12.0, 67.6, 'COVERED', 17, '#6f5a2a', 'middle', 800, 2.2); P.text(12.0, 70.6, 'with the upper deck above', 16, GREYTXT, 'middle', 600, .3)
+    upper_dims(P); return P.svg()
+
+def plan_deck():
+    """upper deck as structure: the roof slab over the covered part of the fourth floor, with the stair head; the open part of the fourth floor lies below"""
+    g = load('first'); P = Plan('deck', LM=112, RM=66, TM=16); north(P); P.poly(g['plot'], PLOT_T, INK, 4.5); sk = skypat(P, 'd')
+    P.poly([(0, 0), (40.5, 0), (40.5, TOP), (0, TOP)], '#f1f2ea', '#9a9d8e', 1.6, '8 6'); P.poly(COVER, '#f3ead2', WALL, 2.0); P.poly(COVER, sk)
+    q = .6; inn = [(q, TOP + q), (36.5 - q, TOP + q), (36.5 - q, 60.47 + q), (40.5 - q, 60.47 + q), (40.5 - q, 94.5 - q), (q, 94.5 - q)]; P.poly(COVER, 'none', INK, 3.4); P.poly(inn, 'none', WALL, 1.3)          # parapet
+    P.rect(24.5, 45.0, 36.0, 60.4, CORE, INK, 3.0); [P.line(24.9 + (0 if k < 9 else 6.0), 50.2 + 1.0 * (k % 9), 29.6 + (0 if k < 9 else 6.0), 50.2 + 1.0 * (k % 9), '#b3ad9f', .9) for k in range(18)]; P.rect(28.2, 44.75, 31.6, 45.25, '#dff0e4', EXIT, 1.6)
+    P.arrow(33.1, 50.6, 33.1, 56.2, INK, 1.3, 6); P.arrow(27.1, 56.2, 27.1, 50.6, INK, 1.3, 6); P.text(30.2, 47.6, 'STAIR HEAD', 13.4, INK, 'middle', 800, .5)
+    P.text(20.2, 14.6, 'FOURTH FLOOR BELOW', 15.5, '#74776a', 'middle', 800, 1.8); P.text(20.2, 17.6, 'open part, road side', 16, '#74776a', 'middle', 600, .3)
+    P.text(20.2, 75.0, 'UPPER DECK', 19, '#6f5a2a', 'middle', 800, 2.4); P.text(20.2, 78.2, 'open to the sky', 16, GREYTXT, 'middle', 600, .3)
+    upper_dims(P); return P.svg()
 
 if __name__ == '__main__':
     open('plan_ground.svg', 'w').write(plan_ground())
     open('plan_typical.svg', 'w').write(plan_typical())
     open('plan_structure.svg', 'w').write(plan_structure())
+    open('plan_deck.svg', 'w').write(plan_deck())
     print('ok')

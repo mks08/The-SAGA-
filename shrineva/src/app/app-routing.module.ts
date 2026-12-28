@@ -6,6 +6,7 @@ import { FloorPlansPageComponent } from './pages/floor-plans-page/floor-plans-pa
 import { LeasingPageComponent } from './pages/leasing-page/leasing-page.component';
 import { AboutPageComponent } from './pages/about-page/about-page.component';
 import { TermsPageComponent } from './pages/terms-page/terms-page.component';
+import { BrochurePageComponent } from './pages/brochure-page/brochure-page.component';
 import { WalkthroughPageComponent } from './pages/walkthrough-page/walkthrough-page.component';
 import { LandingPageComponent } from './pages/landing-page/landing-page.component';
 import { LocationContactPageComponent } from './pages/location-contact-page/location-contact-page.component';
@@ -21,6 +22,7 @@ const routes: Routes = [
   { path: 'retail-showroom-cafe-space', component: LandingPageComponent, data: { landing: 'retail' } },
   { path: 'location-contact', component: LocationContactPageComponent },
   { path: 'floor-plans', component: FloorPlansPageComponent },
+  { path: 'brochure', component: BrochurePageComponent },
   { path: 'leasing', component: LeasingPageComponent },
   { path: 'privacy-disclaimer', component: PrivacyDisclaimerPageComponent },
   { path: 'terms', component: TermsPageComponent },

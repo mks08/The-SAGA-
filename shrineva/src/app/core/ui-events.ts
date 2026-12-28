@@ -66,6 +66,13 @@ export function openLeadPath(req: LeadPathRequest = {}): void {
   window.dispatchEvent(new CustomEvent<LeadPathRequest>(OPEN_LEAD_EVENT, { detail: req }));
 }
 
+export const OPEN_FLOOR_EVENT = 'open-floor';
+/** Opens a floor in the floors section of the page in view: 'third' = the opened floor, 'plan-third' = its plan. */
+export function openFloor(fragment: string): void {
+  if (typeof window === 'undefined') return;
+  window.dispatchEvent(new CustomEvent<string>(OPEN_FLOOR_EVENT, { detail: fragment }));
+}
+
 export function openChaix(req: ChaixRequest = {}): void {
   if (typeof window === 'undefined') return;
   window.dispatchEvent(new CustomEvent<ChaixRequest>(OPEN_CHAIX_EVENT, { detail: req }));

@@ -1,6 +1,7 @@
 import { seoForPath, SEO_DOMAIN, SEO_ROUTES, SITE_UPDATED } from '../../config/seo.config';
 import { PROPERTY, PLAN, MARKETING_AREA } from '../../config/property.config';
-import { RENDERS, SITE_PHOTOS, WALKTHROUGH_FILM } from '../../config/media.config';
+import { BROCHURE, BROCHURE_PAGES, MediaItem, PLANS, RENDERS, SITE_PHOTOS, WALKTHROUGH_FILM } from '../../config/media.config';
+import { FLOORS } from '../../config/floors.config';
 import { PROJECT_STATUS } from '../../config/content.config';
 import { NEARBY_DISTANCES } from '../../config/location.config';
 import { faqForPath } from '../../config/faq.config';
@@ -143,6 +144,8 @@ export function buildGraph(path: string, canonical: string) {
   if (LISTING_PATHS.has(path)) graph.push(listing(path, canonical));
   if (!path) graph.push(...homeExtras(), sitePhotoGallery(canonical));
   if (path === 'walkthrough') graph.push(filmSchema(canonical), gallerySchema(), sitePhotoGallery(canonical));
+  if (path === 'brochure') graph.push(...documents(), pictures(canonical, 'brochure-pages', 'SHRINEVA brochure, page by page', BROCHURE_PAGES), pictures(canonical, 'plans', 'SHRINEVA floor plans', Object.values(PLANS)));
+  if (path === 'floor-plans') graph.push(documents()[1], pictures(canonical, 'plans', 'SHRINEVA floor plans', Object.values(PLANS)), pictures(canonical, 'floors', 'SHRINEVA, the building opened floor by floor (indicative 3D renders)', FLOORS.map((f) => f.open)));
   if (path === 'about') graph[3] = { ...(graph[3] as object), '@type': ['WebPage', 'AboutPage'] };
 
   const faqs = faqForPath(path, landingByPath(path)?.faq ?? []);
@@ -177,6 +180,26 @@ function filmSchema(canonical: string) {
   };
 }
 
+/** The two PDFs, so that a search for the brochure or the floor plans can lead straight to the file. */
+function documents() {
+  const doc = (href: string, name: string, description: string, pages: number, cover: string) => ({
+    '@type': 'DigitalDocument', '@id': `${SEO_DOMAIN}/${href}#document`, name, description, url: abs(href), encodingFormat: 'application/pdf', inLanguage: 'en-IN',
+    thumbnailUrl: abs(cover), image: abs(cover), dateModified: SITE_UPDATED, isAccessibleForFree: true, about: { '@id': ID.place }, publisher: { '@id': ID.org }, size: `${pages} pages, A4`,
+  });
+  return [
+    doc(BROCHURE.href, 'SHRINEVA brochure (PDF)', 'Brochure of the SHRINEVA commercial building in Bada Lalpur, Varanasi: key facts, distances, floors, floor plans, site photographs, location map, specification and contact.', BROCHURE.pages, BROCHURE.cover),
+    doc(BROCHURE.plansHref, 'SHRINEVA floor plans (PDF)', 'Floor plans of the SHRINEVA commercial building in Bada Lalpur, Varanasi: ground level, Floors 1 to 3, fourth floor and terrace, each with area and height.', BROCHURE.plansPages, BROCHURE.plansCover),
+  ];
+}
+
+/** A set of pictures (pages of the brochure, plans, opened floors) with their descriptions, for picture searches. */
+function pictures(canonical: string, id: string, name: string, items: MediaItem[]) {
+  return {
+    '@type': 'ImageGallery', '@id': `${canonical}#${id}`, name, about: { '@id': ID.place },
+    image: items.map((m) => ({ '@type': 'ImageObject', contentUrl: abs(m.src.replace(/\.svg$/, '.webp')), thumbnailUrl: abs(m.thumb), name: m.title, description: m.alt, caption: m.caption, creditText: 'SHRINEVA', creator: { '@id': ID.org } })),
+  };
+}
+
 /** The lease listing: floors of about 3,500 sq ft, price on request (no rent is published or implied). */
 function listing(path: string, canonical: string) {
   return {
@@ -206,6 +229,7 @@ function crumbName(path: string): string {
   if (path === 'location-contact') return 'Location & Site Visit';
   if (path === 'privacy-disclaimer') return 'Privacy & Disclaimer';
   if (path === 'floor-plans') return 'Floor Plans';
+  if (path === 'brochure') return 'Brochure and Floor Plans';
   if (path === 'about') return 'About SHRINEVA';
   return route?.h1 ?? path;
 }

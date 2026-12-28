@@ -26,7 +26,7 @@ import { LeasingPageComponent } from './pages/leasing-page/leasing-page.componen
 import { AboutPageComponent } from './pages/about-page/about-page.component';
 import { TermsPageComponent } from './pages/terms-page/terms-page.component';
 import { PlanStageComponent } from './components/plan-stage/plan-stage.component';
-import { PlansComponent } from './components/plans/plans.component';
+import { FloorsComponent } from './components/floors/floors.component';
 import { HomeHeroComponent } from './components/home-hero/home-hero.component';
 import { WalkthroughFilmComponent } from './components/walkthrough-film/walkthrough-film.component';
 import { BrochureCardComponent } from './components/brochure-card/brochure-card.component';
@@ -34,14 +34,14 @@ import { GuidedTourComponent } from './components/guided-tour/guided-tour.compon
 import { ProjectTimelineComponent } from './components/project-timeline/project-timeline.component';
 import { PlaceMapComponent } from './components/place-map/place-map.component';
 import { SectionRailComponent } from './components/section-rail/section-rail.component';
+import { BrochurePageComponent } from './pages/brochure-page/brochure-page.component';
 import { WalkthroughPageComponent } from './pages/walkthrough-page/walkthrough-page.component';
 import { LandingPageComponent } from './pages/landing-page/landing-page.component';
 import { LocationContactPageComponent } from './pages/location-contact-page/location-contact-page.component';
 import { PrivacyDisclaimerPageComponent } from './pages/privacy-disclaimer-page/privacy-disclaimer-page.component';
 import { FaqComponent } from './components/faq/faq.component';
 import { LeadFormComponent } from './components/lead-form/lead-form.component';
-import { BuildingExplorerComponent } from './components/building-explorer/building-explorer.component';
-import { NeighbourhoodMapComponent } from './components/neighbourhood-map/neighbourhood-map.component';
+import { AskBarComponent } from './components/ask-bar/ask-bar.component';
 import { BuildingSpecsComponent } from './components/building-specs/building-specs.component';
 import { SitePlanComponent } from './components/site-plan/site-plan.component';
 import { HindiPageComponent } from './pages/hindi-page/hindi-page.component';
@@ -64,7 +64,7 @@ import { HindiPageComponent } from './pages/hindi-page/hindi-page.component';
     LeasingPageComponent,
     TermsPageComponent,
     AboutPageComponent,
-    PlansComponent, PlanStageComponent,
+    FloorsComponent, PlanStageComponent,
     HomeHeroComponent,
     WalkthroughFilmComponent,
     BrochureCardComponent,
@@ -73,13 +73,13 @@ import { HindiPageComponent } from './pages/hindi-page/hindi-page.component';
     PlaceMapComponent,
     SectionRailComponent,
     WalkthroughPageComponent,
+    BrochurePageComponent,
     LandingPageComponent,
     LocationContactPageComponent,
     PrivacyDisclaimerPageComponent,
     FaqComponent,
     LeadFormComponent,
-    BuildingExplorerComponent,
-    NeighbourhoodMapComponent,
+    AskBarComponent,
     HindiPageComponent,
     SitePlanComponent,
     BuildingSpecsComponent,

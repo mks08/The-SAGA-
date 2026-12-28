@@ -6,6 +6,7 @@ import { LeadService } from '../../core/services/lead.service';
 import { AnalyticsService } from '../../core/services/analytics.service';
 import { AttributionService } from '../../core/services/attribution.service';
 import { LeadPath, openChaix } from '../../core/ui-events';
+import { normalisePhone, phoneValid } from '../../shared/util/phone';
 import { LEAD_EN, LEAD_HI, LeadText } from './lead-text';
 
 /** A name of at least two characters once the spaces are trimmed. */
@@ -68,7 +69,7 @@ export class LeadFormComponent implements OnInit, OnChanges {
     this.txt = this.hindi ? LEAD_HI : LEAD_EN;
     this.form = this.fb.group({
       name: ['', [Validators.required, nameValid, Validators.maxLength(100)]],
-      phone: ['', [Validators.required, Validators.pattern(/^[6-9]\d{9}$/)]],
+      phone: ['', [Validators.required, phoneValid]],
       email: ['', [Validators.required, Validators.email, Validators.pattern(/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/)]],
       message: [this.message],
       website: [''], // honeypot: real visitors never see or fill this
@@ -119,8 +120,8 @@ export class LeadFormComponent implements OnInit, OnChanges {
     this.failed = false;
     const result = await this.leads.submit(subject, {
       name: String(v.name).trim(),
-      phone: v.phone,
-      email: v.email,
+      phone: normalisePhone(v.phone),
+      email: String(v.email).trim(),
       message: (v.message || '').trim(),
       business_category: this.category,
       preferred_floor: this.contextShown,

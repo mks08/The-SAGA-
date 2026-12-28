@@ -10,11 +10,11 @@ export interface LevelInfo { id: 'ground' | 'typical' | 'structure'; title: stri
 
 const lift = `${PLAN.lift.adjective} lift, serves every level`;
 
-/** Areas and facts per drawing set (floor plans page and home teaser). */
+/** Areas and facts per drawing set (llms-full.txt; the floors section reads config/floors.config.ts). */
 export const LEVEL_INFO: Record<'ground' | 'typical' | 'structure', LevelInfo> = {
   ground: {
     id: 'ground', title: 'Ground level',
-    value: 'About 3,000 sq ft', label: 'Open to the road, parking for 12+ cars', sub: 'About 279 sq m',
+    value: 'About 5,600 sq ft', label: 'Complete ground area', sub: 'Parking for 12+ cars, entries and the lift lobby',
     facts: [
       { label: 'Floor to floor', value: 'About 9.5 ft' },
       { label: 'Frontage', value: `${PLAN.plot.frontage} on a ${PLAN.plot.roadWidthM} m road` },
@@ -158,12 +158,26 @@ export const PROGRESS_UPDATES: ProgressUpdate[] = [];
  */
 export interface KeyFact { value?: number; text?: string; prefix?: string; suffix?: string; label: string; sub: string; icon: 'frontage' | 'road' | 'parking' | 'lift' | 'floor' | 'fire'; }
 export const KEY_FACTS: KeyFact[] = [
-  { value: PLAN.plot.frontageFt, prefix: '', suffix: ' ft', label: 'Road frontage', sub: 'About, on the road side', icon: 'frontage' },
-  { value: PLAN.plot.roadWidthM, suffix: ' m', label: 'Wide road', sub: 'North-facing, 80 ft', icon: 'road' },
+  { value: PLAN.plot.frontageFt, prefix: '', suffix: ' ft', label: 'Road frontage', sub: 'About, facing north', icon: 'frontage' },
+  { value: PLAN.plot.roadWidthM, suffix: ' m', label: 'Wide main road', sub: 'Stadium–Lamhi Road, 80 ft', icon: 'road' },
   { value: 12, suffix: '+', label: 'Covered parking', sub: 'Cars, at ground level', icon: 'parking' },
   { value: 10, suffix: '', label: 'Passenger lift', sub: 'Serves every level', icon: 'lift' },
   { value: MARKETING_AREA.grossNum, prefix: '≈ ', suffix: '', label: 'Sq ft per floor', sub: 'Gross, Floors 1 to 3', icon: 'floor' },
   { text: 'Every level', label: 'Fire exit', sub: 'Marked on each plan', icon: 'fire' },
+];
+
+/**
+ * Who the building suits, one line each (home page, and page 7 of the brochure). Only facts about the building; every use needs its own approvals.
+ * `path` is the page with the details for that kind of business.
+ */
+export interface Use { title: string; line: string; path: string; }
+export const USES: Use[] = [
+  { title: 'Clinic or lab', line: 'Lift for 10 passengers, stairs 5′-3″ wide, parking below, the upcoming Apollo Hospital opposite.', path: 'healthcare-diagnostic-space' },
+  { title: 'Bank or insurance', line: 'About 50 ft of front on the main road, a glass front, covered parking for customers.', path: 'office-bank-coaching-space' },
+  { title: 'Coaching or training', line: 'One open floor to divide into rooms, a fire exit on every level, NIFT about 100 m away.', path: 'office-bank-coaching-space' },
+  { title: 'Office', line: 'A whole floor, part of a floor or more than one. Glass in front, windows east and west.', path: 'office-bank-coaching-space' },
+  { title: 'Showroom', line: 'A glass front on a 24 m wide road, seen by day and at night.', path: 'retail-showroom-cafe-space' },
+  { title: 'Restaurant or gym', line: 'An open floor to plan freely. Food and gym use need their own approvals.', path: 'retail-showroom-cafe-space' },
 ];
 
 export const LEASE_OPTIONS: string[] = ['A whole floor', 'Part of a floor', 'More than one floor'];

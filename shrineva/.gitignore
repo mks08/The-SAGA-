@@ -6,3 +6,8 @@ shrineva-leads/
 
 # The architect's drawings (read by tools/plans/geom_fp.py)
 tools/plans/cad/
+
+# Made by the tools, not needed in the repository
+tools/**/__pycache__/
+tools/brochure/img/
+tools/brochure/press/

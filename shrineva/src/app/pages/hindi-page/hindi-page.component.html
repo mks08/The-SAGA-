@@ -23,9 +23,9 @@
       </div>
 
       <figure class="relative mt-7 overflow-hidden rounded-[1.6rem] border border-ink/10 bg-ink-3 shadow-lift">
-        <img [src]="hero.small" [attr.srcset]="hero.srcset" sizes="(min-width: 1320px) 1272px, (min-width: 768px) calc(100vw - 2.5rem), 72vw"
-             [alt]="t.imageAlt" width="1760" height="1320" loading="eager" decoding="async" fetchpriority="high"
-             class="block aspect-[4/3] h-auto w-full object-cover object-[58%_55%] sm:aspect-[16/9]">
+        <img [src]="hero.wide" [attr.srcset]="hero.wideSet" sizes="(min-width: 1320px) 1272px, (min-width: 768px) calc(100vw - 2.5rem), 110vw"
+             [alt]="t.imageAlt" width="1920" height="1080" loading="eager" decoding="async" fetchpriority="high"
+             class="block aspect-[4/3] h-auto w-full object-cover object-[82%_50%] sm:aspect-[16/9]">
         <button type="button" class="absolute inset-0 cursor-zoom-in focus-visible:[border-radius:1.6rem] focus-visible:[outline-offset:-6px]" (click)="enlarge()" aria-haspopup="dialog" [attr.aria-label]="t.enlargeAria"></button>
         <span class="pointer-events-none absolute right-3 top-3 grid size-9 place-items-center rounded-full bg-[#1b1714]/70 text-[#f6f1e8]" aria-hidden="true">
           <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5"/></svg>

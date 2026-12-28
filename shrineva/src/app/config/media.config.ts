@@ -29,21 +29,18 @@ const F = 'assets/images/photos/';
 const H = 'assets/images/hero/';
 
 /**
- * Hero: the building from the road, by day (640 to 1760 px wide, 4:3). One image, preloaded, so it is the first thing that paints.
- * `sizes` is used by the picture and by its preload (scripts/prerender.js): two different values would load the picture twice.
- * Phones are told 72vw, not 100vw: twice the screen's own resolution is as sharp as the eye can see, and the file is a third of the size.
- * December 2026: every render on the site shows the chosen design (brick tower, glass front, bronze corner, and the street wall and
- * gate in brick that opens up towards the top). The picture files have new names, so no browser shows an old one from its cache.
+ * Hero: the building from the road in the evening, as on the cover of the brochure. Wide for computers (building on the right, words on the sky beside it),
+ * tall for phones and tablets. One of the two is preloaded (scripts/prerender.js uses the same `sizes`), so it is the first thing that paints.
+ * Phones are told 82vw, not 100vw: twice the screen's own resolution is as sharp as the eye can see. Made by tools/pictures/hero_lights.py.
  */
+const wideSizes = 'max(100vw, 160vh)', tallSizes = '82vw';
 export const HERO = {
-  small: `${H}shrineva-front-880.webp`, large: `${H}shrineva-front-1760.webp`,
-  srcset: `${H}shrineva-front-640.webp 640w, ${H}shrineva-front-880.webp 880w, ${H}shrineva-front-1200.webp 1200w, ${H}shrineva-front-1760.webp 1760w`,
-  sizes: '(min-width: 1024px) 58vw, 72vw',
-  alt: 'Indicative 3D render of the SHRINEVA commercial building in Bada Lalpur, Varanasi: a brick tower, three glass floors and a bronze corner above the open ground level, behind a brick street wall',
+  wide: `${H}shrineva-evening-wide-1920.webp`,
+  wideSet: [1280, 1920, 2400].map((w) => `${H}shrineva-evening-wide-${w}.webp ${w}w`).join(', '), wideSizes,
+  tall: `${H}shrineva-evening-tall-860.webp`,
+  tallSet: [640, 860, 1080, 1440].map((w) => `${H}shrineva-evening-tall-${w}.webp ${w}w`).join(', '), tallSizes,
+  alt: 'Indicative 3D render of the SHRINEVA commercial building in Bada Lalpur, Varanasi, in the evening: brick tower with light along the brick, three lit glass floors, the SHRINEVA sign and a glowing metal corner, on the 24 m wide main road',
 };
-export const HERO_W = 1760;
-export const HERO_H = 1320;
-
 /** Landscape renders are 1600 x 1000. */
 const render = (id: string, title: string, caption: string, alt: string): MediaItem => ({
   id, group: 'Walkthrough', title, caption, alt,
@@ -57,12 +54,14 @@ export const pictureSet = (m: MediaItem): string => [`${m.thumb} 640w`, m.mid ? 
 export const TOUR_STOPS: MediaItem[] = [
   render('front-day', 'The front', 'Brick tower, three glass floors and a bronze corner, on a 24 m wide north-facing road.',
     'Indicative 3D render of the SHRINEVA front seen from across the road: brick tower with the SG mark, three glass floors, the SHRINEVA sign and a bronze corner'),
-  render('front-evening', 'The front in the evening', 'The floors light the front from inside, and the name reads clearly from the road.',
-    'Indicative 3D render of the SHRINEVA front in the evening with lit floors and a lit name'),
+  render('front-lights', 'The front in the evening', 'Light runs along the brick, the floors shine through the glass and the metal corner glows from behind.',
+    'Indicative 3D render of the SHRINEVA front in the evening: light along the brick tower, three lit glass floors, the lit name and a glowing metal corner'),
   render('street-wall', 'The street wall and the gate', 'Solid brick at the foot, more and more air towards the top. The metal gate repeats the pattern.',
     'Indicative 3D render of the SHRINEVA street wall in brick with a matching metal gate and the glass guard room'),
   render('walking-entrance', 'The walking entrance', 'Round bronze bars bend over the path. A blue inlay in the floor leads to the lift lobby.',
     'Indicative 3D render of the SHRINEVA walking entrance with round bronze bars above the path and a blue inlay in the stone floor'),
+  render('entrance-lights', 'The entrance in the evening', 'Every bar carries a line of light, and the path to the lift lobby is lit from the wall.',
+    'Indicative 3D render of the SHRINEVA walking entrance in the evening with a line of light in every bronze bar'),
   render('east-walk', 'The east walk', 'A covered path along the east side, with brick, planting and timber, to the lift lobby.',
     'Indicative 3D render of the covered east walk with brick piers, planting, a timber ceiling and a blue inlay in the floor'),
   render('lift-lobby', 'The lift lobby', 'Glass towards the walk, the lift and the start of the stairs, one step above the ground level.',
@@ -83,9 +82,10 @@ export const TOUR_STOPS: MediaItem[] = [
  */
 export const TOUR_PINS: Record<string, { x: number; y: number; chapter: string }> = {
   'front-day': { x: 24.7, y: -14, chapter: 'Outside' },
-  'front-evening': { x: 24.7, y: -14, chapter: 'Outside' },
+  'front-lights': { x: 24.7, y: -14, chapter: 'Outside' },
   'street-wall': { x: 19, y: -11, chapter: 'Outside' },
   'walking-entrance': { x: 48, y: -9, chapter: 'Arrival' },
+  'entrance-lights': { x: 47, y: -11, chapter: 'Arrival' },
   'east-walk': { x: 43.5, y: 10, chapter: 'Arrival' },
   'lift-lobby': { x: 33, y: 53, chapter: 'Arrival' },
   'stairs': { x: 33, y: 70, chapter: 'Inside' },
@@ -98,67 +98,22 @@ export const TOUR_PINS: Record<string, { x: number; y: number; chapter: string }
 export const RENDERS: MediaItem[] = TOUR_STOPS;
 export const renderById = (id: string): MediaItem => RENDERS.find((r) => r.id === id) ?? RENDERS[0];
 
-/**
- * The building opened floor by floor: one camera, the floors above taken away. Used by the building explorer (home and walkthrough)
- * and as the 3D view on the floor-plans page. Plain structure: columns, slabs, the lift and the stairs; no furniture, no use shown.
- */
-const L = 'assets/images/levels/';
-export const LEVEL_W = 1200;
-export const LEVEL_H = 1304;
-const level = (id: string, title: string, caption: string, alt: string): MediaItem => ({
-  id: 'level-' + id, group: 'The building, floor by floor', title, caption, alt, src: `${L}level-${id}-1200.webp`, thumb: `${L}level-${id}-600.webp`, width: LEVEL_W, height: LEVEL_H,
-});
-export const LEVEL_VIEWS: Record<'all' | 'g' | 'f1' | 'f2' | 'f3' | 'f4', MediaItem> = {
-  all: level('all', 'The whole building', 'Ground level, Floors 1 to 3, and the planned fourth floor and roof as structure.',
-    'Indicative 3D view of the whole SHRINEVA building from above: ground level, three glass floors, the fourth floor and the roof'),
-  g: level('g', 'Ground level, opened', 'Covered parking, the walking entrance on the east side, the lift lobby and the stairs.',
-    '3D view of the SHRINEVA ground level with the floors above taken away: parking, street wall, gate, lift lobby and stairs'),
-  f1: level('f1', 'First floor, opened', 'One open floor plate with the glass front on the road, the lift and the stairs.',
-    '3D view of the first floor of SHRINEVA with the floors above taken away: open floor plate, glass front, lift and stairs'),
-  f2: level('f2', 'Second floor, opened', 'The same open floor plate as the first floor.',
-    '3D view of the second floor of SHRINEVA with the floors above taken away: open floor plate, glass front, lift and stairs'),
-  f3: level('f3', 'Third floor, opened', 'The same open floor plate as the floors below.',
-    '3D view of the third floor of SHRINEVA with the structure above taken away: open floor plate, glass front, lift and stairs'),
-  f4: level('f4', 'Fourth floor, as structure', 'Planned. Open to the sky on the road side, covered behind.',
-    '3D view of the fourth floor of SHRINEVA as plain structure: open to the sky on the road side, covered part behind, lift and stairs'),
-};
-
 /** Plan sheets: vector drawings (sharp at any zoom, lettering as outlines), made by tools/plans from the architect's drawings of 27.04.26. */
 const plan = (id: string, group: string, title: string, caption: string, alt: string, width: number, height: number): MediaItem => ({
   id, group, title, caption, alt, src: `${P}${id}.svg`, thumb: `${P}${id}-sm.webp`, width, height, zoomSrc: `${P}${id}.svg`, zoomWidth: 1500,
 });
 
-export type PlanLevelId = 'ground' | 'typical' | 'structure';
-export interface PlanLevel { id: PlanLevelId; tab: string; title: string; views: { id: '2d' | '3d'; label: string; item: MediaItem }[]; }
-export const PLAN_LEVELS: PlanLevel[] = [
-  {
-    id: 'ground', tab: 'Ground level', title: 'Ground level',
-    views: [
-      { id: '2d', label: 'Floor plan', item: plan('plan-ground', 'Ground level', 'Ground level: floor plan',
-        'Ground level with the column grid, the lift and stair core, the entries and the open frontage. About 3,000 sq ft.',
-        'Floor plan of the SHRINEVA ground level with the architect\'s dimensions: column grid, lift and stair core, west and east entries, fire exit and setbacks', 716, 1436) },
-      { id: '3d', label: '3D view', item: LEVEL_VIEWS.g },
-    ],
-  },
-  {
-    id: 'typical', tab: 'Floors 1–3', title: 'Floors 1, 2 and 3 (identical)',
-    views: [
-      { id: '2d', label: 'Floor plan', item: plan('plan-typical', 'Floors 1–3', 'Floors 1–3: floor plan',
-        'One open floor plate, about 3,500 sq ft gross and about 3,100 sq ft carpet, repeated on Floors 1, 2 and 3.',
-        'Floor plan of SHRINEVA Floors 1 to 3 with the architect\'s dimensions: open floor plate, glass front, lift and stair core and fire exit', 674, 1246) },
-      { id: '3d', label: '3D view', item: LEVEL_VIEWS.f1 },
-    ],
-  },
-  {
-    id: 'structure', tab: 'Fourth floor', title: 'Fourth floor (planned structure)',
-    views: [
-      { id: '2d', label: 'Floor plan', item: plan('plan-structure', 'Fourth floor', 'Fourth floor: planned structure',
-        'Planned. The column grid, the lift and the stairs repeat from the floors below. Open to the sky on the road side, covered behind.',
-        'Structural plan of the SHRINEVA fourth floor: open to the sky on the road side, covered structure behind, with the same columns, lift and stairs as the floors below', 674, 1246) },
-      { id: '3d', label: '3D view', item: LEVEL_VIEWS.f4 },
-    ],
-  },
-];
+/** The four sheets. Every level points to one of them (config/floors.config.ts). */
+export const PLANS = {
+  ground: plan('plan-ground', 'Ground level', 'Ground level: floor plan', 'Ground level with the column grid, the lift and stairs, the entries, the fire exit and the open front. About 5,600 sq ft.',
+    'Floor plan of the SHRINEVA ground level in Varanasi with dimensions: about 5,600 sq ft, column grid, lift and stairs, west and east entries and fire exit', 716, 1436),
+  typical: plan('plan-typical', 'Floors 1 to 3', 'Floors 1, 2 and 3: floor plan', 'One open floor, about 3,500 sq ft gross and about 3,100 sq ft carpet, the same on Floors 1, 2 and 3.',
+    'Floor plan of SHRINEVA Floors 1, 2 and 3 in Varanasi with dimensions: open floor of about 3,500 sq ft, glass front, lift, stairs and fire exit', 674, 1246),
+  structure: plan('plan-structure', 'Fourth floor', 'Fourth floor: planned structure', 'Planned. Open to the sky on the road side, covered behind; columns, lift and stairs as on the floors below.',
+    'Plan of the SHRINEVA fourth floor as structure: open to the sky on the road side, covered part behind, lift, stairs and fire exit', 674, 1246),
+  deck: plan('plan-deck', 'Terrace', 'Terrace: planned structure', 'Planned. The upper deck above the covered part of the fourth floor, reached by stairs.',
+    'Plan of the SHRINEVA terrace (upper deck) as structure: about 2,350 sq ft above the covered part of the fourth floor, with the stair head', 674, 1246),
+};
 
 /** The 50-second walkthrough film (renders, site photographs and a schematic distance map), played on request. */
 export const WALKTHROUGH_FILM = {
@@ -183,36 +138,54 @@ export const WALKTHROUGH_FILM = {
 
 export const FLOOR_PLANS_PDF = 'assets/shrineva-floor-plans.pdf';
 
-/** The brochure (PDF, 8 pages, A4) and its website card. `size` is checked against the real file by scripts/build-seo.js. */
+/** The two PDFs and their covers. The sizes are checked against the real files by scripts/build-seo.js. */
 export const BROCHURE = {
   href: 'assets/shrineva-brochure.pdf',
   plansHref: FLOOR_PLANS_PDF,
-  cover: 'assets/images/brochure-front.webp',
+  cover: 'assets/images/brochure/shrineva-brochure-cover.webp',
+  plansCover: 'assets/images/brochure/shrineva-floor-plans-cover.webp',
   coverWidth: 909,
   coverHeight: 1287,
-  size: '4.2 MB',
+  size: '4.3 MB',
   pages: 8,
+  plansSize: '2.7 MB',
+  plansPages: 6,
 };
 
-/** Real photographs, taken on site. They show construction progress, not the finished building. */
-const photo = (id: string, title: string, caption: string, alt: string, width: number, height: number): MediaItem => ({
-  id, group: 'On site', title, caption, alt, src: `${F}${id}.webp`, thumb: `${F}${id}-sm.webp`, width, height,
+/** Every page of the brochure as a picture (tools/pictures/brochure_pages.py), for the brochure page and for picture searches. */
+const page = (n: number, file: string, title: string, caption: string, alt: string): MediaItem => ({
+  id: 'brochure-' + n, group: 'Brochure', title, caption, alt, src: `assets/images/brochure/shrineva-brochure-${n}-${file}.webp`, thumb: `assets/images/brochure/shrineva-brochure-${n}-${file}-sm.webp`, width: 1000, height: 1415,
+});
+export const BROCHURE_PAGES: MediaItem[] = [
+  page(1, 'cover', 'Cover', 'The building in the evening', 'SHRINEVA brochure, cover: the building in the evening, commercial space for lease in Bada Lalpur, Varanasi'),
+  page(2, 'at-a-glance', 'At a glance', 'Key facts, distances, location', 'SHRINEVA brochure, page 2: 50 ft frontage, 24 m wide main road, 12+ car parking, 10-passenger lift, 3,500 sq ft per floor, fire safety and distances'),
+  page(3, 'floor-by-floor', 'Floor by floor', 'The levels and an opened floor', 'SHRINEVA brochure, page 3: the building floor by floor and one floor opened'),
+  page(4, 'floor-plans', 'Floor plans', 'Ground level, Floors 1 to 3', 'SHRINEVA brochure, page 4: floor plans of the ground level and of Floors 1, 2 and 3 with areas and heights'),
+  page(5, 'fourth-floor-upper-deck', 'Fourth floor and upper deck', 'Planned, as structure', 'SHRINEVA brochure, page 5: plans of the fourth floor and the upper deck as structure'),
+  page(6, 'site-photographs', 'Site photographs', 'Where the building stands', 'SHRINEVA brochure, page 6: project progress and photographs of the building under construction in Bada Lalpur'),
+  page(7, 'gate-to-floor', 'From the gate to your floor', 'Lobby, stairs, parking, uses', 'SHRINEVA brochure, page 7: lift lobby, east walk, stairs, covered parking and what the building gives each kind of business'),
+  page(8, 'map-specification', 'Map and specification', 'Location, figures, contact', 'SHRINEVA brochure, page 8: location map of Bada Lalpur with the upcoming Apollo Hospital and NIFT, full specification and contact'),
+];
+
+/**
+ * Real photographs, taken on site (November 2026) and shown as they are: only light, colour and crop were adjusted (tools/pictures/photos.py). They show
+ * construction progress, not the finished building.
+ */
+const photo = (id: string, title: string, caption: string, alt: string, height = 1000): MediaItem => ({
+  id, group: 'On site', title, caption, alt, src: `${F}shrineva-site-${id}.webp`, thumb: `${F}shrineva-site-${id}-sm.webp`, width: 1500, height,
 });
 
 export const SITE_PHOTOS: MediaItem[] = [
-  photo('front-day', 'The building today', 'The concrete frame of the upper floors, seen from the road.',
-    'The SHRINEVA building under construction, seen from the road: the concrete frame of three upper floors', 1088, 1500),
-  photo('ground-level', 'Ground level', 'The open ground level as built so far.',
-    'The open ground level of the SHRINEVA building under construction', 1600, 1200),
-  photo('upper-floor-south', 'Upper floor, looking south', 'An upper floor as built so far, looking south.',
-    'An upper floor of the SHRINEVA building under construction, looking south', 1600, 1200),
-  photo('upper-floor-north', 'Upper floor, looking north', 'The same floor, looking north.',
-    'An upper floor of the SHRINEVA building under construction, looking north', 1200, 750),
-  photo('apollo-side', 'View towards the upcoming Apollo Hospital site', 'The upcoming Apollo Hospital is under construction opposite the plot.',
-    'View from the SHRINEVA building towards the road and the construction site of the upcoming Apollo Hospital', 1200, 750),
-  photo('nift-side', 'View towards NIFT', 'NIFT Varanasi is about 100 m away.',
-    'View from the SHRINEVA building towards NIFT Varanasi, with a construction crane in view', 1331, 695),
-  photo('frame-lights', 'The frame with lights', 'The frame of the building, seen from the road, with string lights on it.',
-    'The SHRINEVA building frame seen from the road, with string lights on each floor', 900, 1200),
+  photo('front', 'The building today', 'The concrete frame, seen from the main road.',
+    'The SHRINEVA building under construction in Bada Lalpur, Varanasi, seen from the main road: the concrete frame of the upper floors behind a temporary wall', 1125),
+  photo('floor-to-road', 'Upper floor, towards the road', 'One open floor: the columns on the west side, the lift and stairs behind the brick.',
+    'An upper floor of the SHRINEVA building under construction, looking north towards the main road: open floor with columns along the side'),
+  photo('floor-to-back', 'Upper floor, towards the back', 'Daylight from the open sides.',
+    'An upper floor of the SHRINEVA building under construction, looking towards the open land at the back'),
+  photo('main-road', 'The main road', 'In front of the plot. The crane stands on the site of the upcoming Apollo Hospital.',
+    'The 24 m wide main road in front of the SHRINEVA plot in Bada Lalpur, with the crane of the upcoming Apollo Hospital under construction'),
+  photo('towards-apollo', 'Towards the upcoming Apollo Hospital', 'From the roof. The hospital is under construction opposite.',
+    'View from the roof of the SHRINEVA building over the main road to the construction site of the upcoming Apollo Hospital'),
+  photo('towards-nift', 'Towards NIFT Varanasi', 'From the roof. The campus is about 100 m away.',
+    'View from the roof of the SHRINEVA building along the main road to the NIFT Varanasi campus, with a construction crane'),
 ];
-

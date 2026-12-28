@@ -5,7 +5,6 @@ import { Component, Input } from '@angular/core';
  *  - lockup: the SG monogram beside the SHRINEVA wordmark, optional "Commercial space · Varanasi" line (navbar, footer)
  *  - wordmark: the lettering alone, large (home headline)
  * The lettering is an image, so it carries the accessible name "SHRINEVA".
- * The small one states the same `sizes` as the opening animation (index.html), so both use one file and the browser loads it once.
  */
 @Component({
   selector: 'app-brand-logo',
@@ -20,20 +19,23 @@ import { Component, Input } from '@angular/core';
     </ng-container>
     <ng-template #lockup>
       <span class="flex items-center gap-3">
-        <img src="assets/images/logo-mark.webp" alt="" width="120" height="116" loading="eager" decoding="async" class="h-11 w-auto select-none">
+        <img [src]="light ? 'assets/images/logo-mark-light.webp' : 'assets/images/logo-mark.webp'" alt="" width="120" height="116" loading="eager" decoding="async" class="lk-mark w-auto select-none">
         <span class="flex flex-col">
-          <img src="assets/images/logo-wordmark-sm.webp" srcset="assets/images/logo-wordmark-sm.webp 320w, assets/images/logo-wordmark-448.webp 448w, assets/images/logo-wordmark-md.webp 640w" sizes="(min-width: 800px) 27rem, 15rem" alt="SHRINEVA" width="320" height="82" loading="eager" decoding="async" class="h-10 w-auto select-none self-start">
-          <span *ngIf="tagline" class="brand-tagline mt-1 whitespace-nowrap font-mono text-[0.5rem] uppercase leading-none tracking-[0.115em] text-brass-soft">Commercial space · Varanasi</span>
+          <img *ngIf="light; else gold" src="assets/images/logo-wordmark-light.webp" alt="SHRINEVA" width="448" height="114" loading="eager" decoding="async" class="lk-word w-auto select-none self-start">
+          <ng-template #gold><img src="assets/images/logo-wordmark-sm.webp" srcset="assets/images/logo-wordmark-sm.webp 320w, assets/images/logo-wordmark-448.webp 448w, assets/images/logo-wordmark-md.webp 640w" sizes="(min-width: 800px) 27rem, 15rem" alt="SHRINEVA" width="320" height="82" loading="eager" decoding="async" class="lk-word w-auto select-none self-start"></ng-template>
+          <span *ngIf="tagline" class="brand-tagline mt-1 whitespace-nowrap font-mono text-[0.5rem] uppercase leading-none tracking-[0.115em]" [ngClass]="light ? 'text-[#fff7e8]/85' : 'text-brass-soft'">Commercial space · Varanasi</span>
         </span>
       </span>
     </ng-template>
   `,
-  // On a 320 px phone the tagline would push the menu button over the wordmark, so it steps out below 360 px.
-  styles: [':host { display: inline-block; } @media (max-width: 359.98px) { .brand-tagline { display: none; } }'],
+  // On phones the location button stands beside the logo in the header, so there the logo is a little smaller and the tagline steps out.
+  styles: [':host { display: inline-block; } .lk-mark { height: 2.75rem; } .lk-word { height: 2.5rem; } @media (max-width: 479.98px) { :host-context(header) .brand-tagline { display: none; } :host-context(header) .lk-mark { height: 2.4rem; } :host-context(header) .lk-word { height: 2.15rem; } } @media (max-width: 359.98px) { .brand-tagline { display: none; } :host-context(header) .lk-word { height: 1.8rem; } }'],
 })
 export class BrandLogoComponent {
   @Input() variant: 'lockup' | 'wordmark' = 'lockup';
   @Input() tagline = false;
+  /** Light lettering, for a dark ground (the first screen of the home page). */
+  @Input() light = false;
   /** Set when the brand name is already announced by neighbouring text (e.g. inside the page H1). */
   @Input() decorative = false;
 }

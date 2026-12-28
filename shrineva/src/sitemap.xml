@@ -2,30 +2,42 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1" xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
     <loc>https://shrineva.in/</loc>
-    <lastmod>2026-12-27</lastmod>
+    <lastmod>2026-12-28</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
     <xhtml:link rel="alternate" hreflang="en-IN" href="https://shrineva.in/"/>
     <xhtml:link rel="alternate" hreflang="hi-IN" href="https://shrineva.in/hi"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://shrineva.in/"/>
-    <image:image><image:loc>https://shrineva.in/assets/images/hero/shrineva-front-1760.webp</image:loc><image:title>SHRINEVA building from the road, indicative 3D render</image:title></image:image>
-    <image:image><image:loc>https://shrineva.in/assets/images/renders/front-evening.webp</image:loc><image:title>SHRINEVA front in the evening, indicative 3D render</image:title></image:image>
-    <image:image><image:loc>https://shrineva.in/assets/images/levels/level-all-1200.webp</image:loc><image:title>The whole SHRINEVA building from above, indicative 3D view</image:title></image:image>
-    <image:image><image:loc>https://shrineva.in/assets/images/photos/front-day.webp</image:loc><image:title>The building today: SHRINEVA site photograph, November 2026</image:title></image:image>
-    <image:image><image:loc>https://shrineva.in/assets/images/photos/ground-level.webp</image:loc><image:title>Ground level: SHRINEVA site photograph, November 2026</image:title></image:image>
+    <image:image><image:loc>https://shrineva.in/assets/images/hero/shrineva-evening-wide-1920.webp</image:loc><image:title>SHRINEVA commercial building, Bada Lalpur, Varanasi, indicative 3D render</image:title></image:image>
+    <image:image><image:loc>https://shrineva.in/assets/images/renders/front-day.webp</image:loc><image:title>SHRINEVA front from the main road, indicative 3D render</image:title></image:image>
+    <image:image><image:loc>https://shrineva.in/assets/images/floors/shrineva-ground-level-open-1200.webp</image:loc><image:title>Ground level of the SHRINEVA building in Varanasi with the floors above taken away: gate, walking entrance, open parking floor, lift lobby and stairs</image:title></image:image>
+    <image:image><image:loc>https://shrineva.in/assets/images/floors/shrineva-first-floor-open-1200.webp</image:loc><image:title>First floor of the SHRINEVA building in Varanasi with the floors above taken away: open floor of about 3,500 sq ft, glass front, lift and stairs</image:title></image:image>
+    <image:image><image:loc>https://shrineva.in/assets/images/floors/shrineva-second-floor-open-1200.webp</image:loc><image:title>Second floor of the SHRINEVA building in Varanasi with the floors above taken away: open floor of about 3,500 sq ft, glass front, lift and stairs</image:title></image:image>
+    <image:image><image:loc>https://shrineva.in/assets/images/floors/shrineva-third-floor-open-1200.webp</image:loc><image:title>Third floor of the SHRINEVA building in Varanasi with the floors above taken away: open floor of about 3,500 sq ft, glass front, lift and stairs</image:title></image:image>
+    <image:image><image:loc>https://shrineva.in/assets/images/floors/shrineva-fourth-floor-open-1200.webp</image:loc><image:title>Fourth floor of the SHRINEVA building as plain structure: open to the sky on the road side, covered part behind, lift and stairs</image:title></image:image>
+    <image:image><image:loc>https://shrineva.in/assets/images/floors/shrineva-terrace-open-1200.webp</image:loc><image:title>The whole SHRINEVA building in Bada Lalpur, Varanasi, from above: ground level, three glass floors, the fourth floor and the terrace</image:title></image:image>
+    <image:image><image:loc>https://shrineva.in/assets/images/photos/shrineva-site-front.webp</image:loc><image:title>The building today: SHRINEVA site photograph, November 2026</image:title></image:image>
+    <image:image><image:loc>https://shrineva.in/assets/images/photos/shrineva-site-floor-to-road.webp</image:loc><image:title>Upper floor, towards the road: SHRINEVA site photograph, November 2026</image:title></image:image>
   </url>
   <url>
     <loc>https://shrineva.in/floor-plans</loc>
-    <lastmod>2026-12-27</lastmod>
+    <lastmod>2026-12-28</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
-    <image:image><image:loc>https://shrineva.in/assets/images/plans/plan-typical.webp</image:loc><image:title>SHRINEVA typical floor plan, Floors 1 to 3</image:title></image:image>
-    <image:image><image:loc>https://shrineva.in/assets/images/plans/plan-ground.webp</image:loc><image:title>SHRINEVA ground level plan</image:title></image:image>
-    <image:image><image:loc>https://shrineva.in/assets/images/levels/level-f1-1200.webp</image:loc><image:title>SHRINEVA first floor, opened, indicative 3D view</image:title></image:image>
+    <image:image><image:loc>https://shrineva.in/assets/images/plans/plan-ground.webp</image:loc><image:title>Floor plan of the SHRINEVA ground level in Varanasi with dimensions: about 5,600 sq ft, column grid, lift and stairs, west and east entries and fire exit</image:title></image:image>
+    <image:image><image:loc>https://shrineva.in/assets/images/plans/plan-typical.webp</image:loc><image:title>Floor plan of SHRINEVA Floors 1, 2 and 3 in Varanasi with dimensions: open floor of about 3,500 sq ft, glass front, lift, stairs and fire exit</image:title></image:image>
+    <image:image><image:loc>https://shrineva.in/assets/images/plans/plan-structure.webp</image:loc><image:title>Plan of the SHRINEVA fourth floor as structure: open to the sky on the road side, covered part behind, lift, stairs and fire exit</image:title></image:image>
+    <image:image><image:loc>https://shrineva.in/assets/images/plans/plan-deck.webp</image:loc><image:title>Plan of the SHRINEVA terrace (upper deck) as structure: about 2,350 sq ft above the covered part of the fourth floor, with the stair head</image:title></image:image>
+    <image:image><image:loc>https://shrineva.in/assets/images/floors/shrineva-ground-level-open-1200.webp</image:loc><image:title>Ground level of the SHRINEVA building in Varanasi with the floors above taken away: gate, walking entrance, open parking floor, lift lobby and stairs</image:title></image:image>
+    <image:image><image:loc>https://shrineva.in/assets/images/floors/shrineva-first-floor-open-1200.webp</image:loc><image:title>First floor of the SHRINEVA building in Varanasi with the floors above taken away: open floor of about 3,500 sq ft, glass front, lift and stairs</image:title></image:image>
+    <image:image><image:loc>https://shrineva.in/assets/images/floors/shrineva-second-floor-open-1200.webp</image:loc><image:title>Second floor of the SHRINEVA building in Varanasi with the floors above taken away: open floor of about 3,500 sq ft, glass front, lift and stairs</image:title></image:image>
+    <image:image><image:loc>https://shrineva.in/assets/images/floors/shrineva-third-floor-open-1200.webp</image:loc><image:title>Third floor of the SHRINEVA building in Varanasi with the floors above taken away: open floor of about 3,500 sq ft, glass front, lift and stairs</image:title></image:image>
+    <image:image><image:loc>https://shrineva.in/assets/images/floors/shrineva-fourth-floor-open-1200.webp</image:loc><image:title>Fourth floor of the SHRINEVA building as plain structure: open to the sky on the road side, covered part behind, lift and stairs</image:title></image:image>
+    <image:image><image:loc>https://shrineva.in/assets/images/floors/shrineva-terrace-open-1200.webp</image:loc><image:title>The whole SHRINEVA building in Bada Lalpur, Varanasi, from above: ground level, three glass floors, the fourth floor and the terrace</image:title></image:image>
   </url>
   <url>
     <loc>https://shrineva.in/healthcare-diagnostic-space</loc>
-    <lastmod>2026-12-27</lastmod>
+    <lastmod>2026-12-28</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
     <image:image><image:loc>https://shrineva.in/assets/images/renders/lift-lobby.webp</image:loc><image:title>SHRINEVA lift lobby, indicative 3D render</image:title></image:image>
@@ -33,7 +45,7 @@
   </url>
   <url>
     <loc>https://shrineva.in/office-bank-coaching-space</loc>
-    <lastmod>2026-12-27</lastmod>
+    <lastmod>2026-12-28</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
     <image:image><image:loc>https://shrineva.in/assets/images/renders/open-floor.webp</image:loc><image:title>SHRINEVA open floor plate, indicative 3D render</image:title></image:image>
@@ -41,56 +53,74 @@
   </url>
   <url>
     <loc>https://shrineva.in/retail-showroom-cafe-space</loc>
-    <lastmod>2026-12-27</lastmod>
+    <lastmod>2026-12-28</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
-    <image:image><image:loc>https://shrineva.in/assets/images/renders/front-evening.webp</image:loc><image:title>SHRINEVA front in the evening, indicative 3D render</image:title></image:image>
+    <image:image><image:loc>https://shrineva.in/assets/images/renders/front-lights.webp</image:loc><image:title>SHRINEVA front in the evening, indicative 3D render</image:title></image:image>
     <image:image><image:loc>https://shrineva.in/assets/images/renders/street-wall.webp</image:loc><image:title>SHRINEVA street wall and gate, indicative 3D render</image:title></image:image>
   </url>
   <url>
     <loc>https://shrineva.in/location-contact</loc>
-    <lastmod>2026-12-27</lastmod>
+    <lastmod>2026-12-28</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
     <loc>https://shrineva.in/leasing</loc>
-    <lastmod>2026-12-27</lastmod>
+    <lastmod>2026-12-28</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
+    <loc>https://shrineva.in/brochure</loc>
+    <lastmod>2026-12-28</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
+    <image:image><image:loc>https://shrineva.in/assets/images/brochure/shrineva-brochure-1-cover.webp</image:loc><image:title>SHRINEVA brochure, cover: the building in the evening, commercial space for lease in Bada Lalpur, Varanasi</image:title></image:image>
+    <image:image><image:loc>https://shrineva.in/assets/images/brochure/shrineva-brochure-2-at-a-glance.webp</image:loc><image:title>SHRINEVA brochure, page 2: 50 ft frontage, 24 m wide main road, 12+ car parking, 10-passenger lift, 3,500 sq ft per floor, fire safety and distances</image:title></image:image>
+    <image:image><image:loc>https://shrineva.in/assets/images/brochure/shrineva-brochure-3-floor-by-floor.webp</image:loc><image:title>SHRINEVA brochure, page 3: the building floor by floor and one floor opened</image:title></image:image>
+    <image:image><image:loc>https://shrineva.in/assets/images/brochure/shrineva-brochure-4-floor-plans.webp</image:loc><image:title>SHRINEVA brochure, page 4: floor plans of the ground level and of Floors 1, 2 and 3 with areas and heights</image:title></image:image>
+    <image:image><image:loc>https://shrineva.in/assets/images/brochure/shrineva-brochure-5-fourth-floor-upper-deck.webp</image:loc><image:title>SHRINEVA brochure, page 5: plans of the fourth floor and the upper deck as structure</image:title></image:image>
+    <image:image><image:loc>https://shrineva.in/assets/images/brochure/shrineva-brochure-6-site-photographs.webp</image:loc><image:title>SHRINEVA brochure, page 6: project progress and photographs of the building under construction in Bada Lalpur</image:title></image:image>
+    <image:image><image:loc>https://shrineva.in/assets/images/brochure/shrineva-brochure-7-gate-to-floor.webp</image:loc><image:title>SHRINEVA brochure, page 7: lift lobby, east walk, stairs, covered parking and what the building gives each kind of business</image:title></image:image>
+    <image:image><image:loc>https://shrineva.in/assets/images/brochure/shrineva-brochure-8-map-specification.webp</image:loc><image:title>SHRINEVA brochure, page 8: location map of Bada Lalpur with the upcoming Apollo Hospital and NIFT, full specification and contact</image:title></image:image>
+    <image:image><image:loc>https://shrineva.in/assets/images/plans/plan-ground.webp</image:loc><image:title>Floor plan of the SHRINEVA ground level in Varanasi with dimensions: about 5,600 sq ft, column grid, lift and stairs, west and east entries and fire exit</image:title></image:image>
+    <image:image><image:loc>https://shrineva.in/assets/images/plans/plan-typical.webp</image:loc><image:title>Floor plan of SHRINEVA Floors 1, 2 and 3 in Varanasi with dimensions: open floor of about 3,500 sq ft, glass front, lift, stairs and fire exit</image:title></image:image>
+    <image:image><image:loc>https://shrineva.in/assets/images/plans/plan-structure.webp</image:loc><image:title>Plan of the SHRINEVA fourth floor as structure: open to the sky on the road side, covered part behind, lift, stairs and fire exit</image:title></image:image>
+    <image:image><image:loc>https://shrineva.in/assets/images/plans/plan-deck.webp</image:loc><image:title>Plan of the SHRINEVA terrace (upper deck) as structure: about 2,350 sq ft above the covered part of the fourth floor, with the stair head</image:title></image:image>
+  </url>
+  <url>
     <loc>https://shrineva.in/about</loc>
-    <lastmod>2026-12-27</lastmod>
+    <lastmod>2026-12-28</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://shrineva.in/walkthrough</loc>
-    <lastmod>2026-12-27</lastmod>
+    <lastmod>2026-12-28</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image><image:loc>https://shrineva.in/assets/images/renders/front-day.webp</image:loc><image:title>SHRINEVA, the front, indicative 3D render</image:title></image:image>
-    <image:image><image:loc>https://shrineva.in/assets/images/renders/front-evening.webp</image:loc><image:title>SHRINEVA, the front in the evening, indicative 3D render</image:title></image:image>
+    <image:image><image:loc>https://shrineva.in/assets/images/renders/front-lights.webp</image:loc><image:title>SHRINEVA, the front in the evening, indicative 3D render</image:title></image:image>
     <image:image><image:loc>https://shrineva.in/assets/images/renders/street-wall.webp</image:loc><image:title>SHRINEVA, the street wall and the gate, indicative 3D render</image:title></image:image>
     <image:image><image:loc>https://shrineva.in/assets/images/renders/walking-entrance.webp</image:loc><image:title>SHRINEVA, the walking entrance, indicative 3D render</image:title></image:image>
+    <image:image><image:loc>https://shrineva.in/assets/images/renders/entrance-lights.webp</image:loc><image:title>SHRINEVA, the entrance in the evening, indicative 3D render</image:title></image:image>
     <image:image><image:loc>https://shrineva.in/assets/images/renders/east-walk.webp</image:loc><image:title>SHRINEVA, the east walk, indicative 3D render</image:title></image:image>
     <image:image><image:loc>https://shrineva.in/assets/images/renders/lift-lobby.webp</image:loc><image:title>SHRINEVA, the lift lobby, indicative 3D render</image:title></image:image>
     <image:image><image:loc>https://shrineva.in/assets/images/renders/stairs.webp</image:loc><image:title>SHRINEVA, the stairs, indicative 3D render</image:title></image:image>
     <image:image><image:loc>https://shrineva.in/assets/images/renders/parking.webp</image:loc><image:title>SHRINEVA, the ground level, indicative 3D render</image:title></image:image>
     <image:image><image:loc>https://shrineva.in/assets/images/renders/open-floor.webp</image:loc><image:title>SHRINEVA, floors 1 to 3, indicative 3D render</image:title></image:image>
     <image:image><image:loc>https://shrineva.in/assets/images/renders/west-side.webp</image:loc><image:title>SHRINEVA, the west side, indicative 3D render</image:title></image:image>
-    <image:image><image:loc>https://shrineva.in/assets/images/photos/front-day.webp</image:loc><image:title>The building today: SHRINEVA site photograph, November 2026</image:title></image:image>
-    <image:image><image:loc>https://shrineva.in/assets/images/photos/ground-level.webp</image:loc><image:title>Ground level: SHRINEVA site photograph, November 2026</image:title></image:image>
-    <image:image><image:loc>https://shrineva.in/assets/images/photos/upper-floor-south.webp</image:loc><image:title>Upper floor, looking south: SHRINEVA site photograph, November 2026</image:title></image:image>
-    <image:image><image:loc>https://shrineva.in/assets/images/photos/upper-floor-north.webp</image:loc><image:title>Upper floor, looking north: SHRINEVA site photograph, November 2026</image:title></image:image>
-    <image:image><image:loc>https://shrineva.in/assets/images/photos/apollo-side.webp</image:loc><image:title>View towards the upcoming Apollo Hospital site: SHRINEVA site photograph, November 2026</image:title></image:image>
-    <image:image><image:loc>https://shrineva.in/assets/images/photos/nift-side.webp</image:loc><image:title>View towards NIFT: SHRINEVA site photograph, November 2026</image:title></image:image>
-    <image:image><image:loc>https://shrineva.in/assets/images/photos/frame-lights.webp</image:loc><image:title>The frame with lights: SHRINEVA site photograph, November 2026</image:title></image:image>
+    <image:image><image:loc>https://shrineva.in/assets/images/photos/shrineva-site-front.webp</image:loc><image:title>The building today: SHRINEVA site photograph, November 2026</image:title></image:image>
+    <image:image><image:loc>https://shrineva.in/assets/images/photos/shrineva-site-floor-to-road.webp</image:loc><image:title>Upper floor, towards the road: SHRINEVA site photograph, November 2026</image:title></image:image>
+    <image:image><image:loc>https://shrineva.in/assets/images/photos/shrineva-site-floor-to-back.webp</image:loc><image:title>Upper floor, towards the back: SHRINEVA site photograph, November 2026</image:title></image:image>
+    <image:image><image:loc>https://shrineva.in/assets/images/photos/shrineva-site-main-road.webp</image:loc><image:title>The main road: SHRINEVA site photograph, November 2026</image:title></image:image>
+    <image:image><image:loc>https://shrineva.in/assets/images/photos/shrineva-site-towards-apollo.webp</image:loc><image:title>Towards the upcoming Apollo Hospital: SHRINEVA site photograph, November 2026</image:title></image:image>
+    <image:image><image:loc>https://shrineva.in/assets/images/photos/shrineva-site-towards-nift.webp</image:loc><image:title>Towards NIFT Varanasi: SHRINEVA site photograph, November 2026</image:title></image:image>
   </url>
   <url>
     <loc>https://shrineva.in/hi</loc>
-    <lastmod>2026-12-27</lastmod>
+    <lastmod>2026-12-28</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="en-IN" href="https://shrineva.in/"/>
@@ -99,15 +129,26 @@
   </url>
   <url>
     <loc>https://shrineva.in/privacy-disclaimer</loc>
-    <lastmod>2026-12-27</lastmod>
+    <lastmod>2026-12-28</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.3</priority>
   </url>
   <url>
     <loc>https://shrineva.in/terms</loc>
-    <lastmod>2026-12-27</lastmod>
+    <lastmod>2026-12-28</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.2</priority>
   </url>
-
+  <url>
+    <loc>https://shrineva.in/assets/shrineva-brochure.pdf</loc>
+    <lastmod>2026-12-28</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://shrineva.in/assets/shrineva-floor-plans.pdf</loc>
+    <lastmod>2026-12-28</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
 </urlset>

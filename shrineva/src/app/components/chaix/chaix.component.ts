@@ -1,17 +1,18 @@
 import { Component, ElementRef, HostListener, Inject, NgZone, OnDestroy, OnInit, PLATFORM_ID, ViewChild } from '@angular/core';
 import { layOutAllSections } from '../../shared/util/cv';
+import { normalisePhone, phoneValid } from '../../shared/util/phone';
 import { DOCUMENT, isPlatformBrowser } from '@angular/common';
 import { AbstractControl, FormBuilder, FormControl, FormGroup, ValidationErrors, Validators } from '@angular/forms';
 import { NavigationEnd, Router } from '@angular/router';
 import { Subscription, filter } from 'rxjs';
-import type { ChaixChip, ChaixReply, ResolvedAction } from '../../core/chaix/chaix-engine';
+import type { ChaixChip, ChaixReply, ResolvedAction, ResolvedPic } from '../../core/chaix/chaix-engine';
 import type { Lang } from '../../config/chaix.knowledge';
 import { PROPERTY, waLink } from '../../config/property.config';
 import { AnalyticsService } from '../../core/services/analytics.service';
 import { AttributionService } from '../../core/services/attribution.service';
 import { LeadService } from '../../core/services/lead.service';
 import { PageLangService } from '../../core/services/page-lang.service';
-import { ChaixRequest, OPEN_CHAIX_EVENT, downloadBrochure, openLeadPath } from '../../core/ui-events';
+import { ChaixRequest, OPEN_CHAIX_EVENT, downloadBrochure, openFloor, openLeadPath } from '../../core/ui-events';
 import { LEAD_EN, LEAD_HI, LeadText } from '../lead-form/lead-text';
 import { Block, KnownContacts, formatAnswer } from './chaix.format';
 import { CHAIX_EN, CHAIX_HI, ChaixText } from './chaix.text';
@@ -25,6 +26,7 @@ interface Msg {
   text: string;
   /** Bot messages only: the text split into labels, lists and sentences (chaix.format.ts), which is what the window draws. */
   blocks: Block[];
+  pics: ResolvedPic[];
   actions: ResolvedAction[];
   chips: ChaixChip[];
   /** Bot messages only: which entries answered, for the summary sent with a question and for the floor in view. */
@@ -38,37 +40,25 @@ const KNOWN_CONTACTS: KnownContacts = { phones: [PROPERTY.contact.phoneDisplay],
 
 const FLOOR_LABEL: Record<string, string> = { 'floor-1': 'First floor', 'floor-2': 'Second floor', 'floor-3': 'Third floor', ground: 'Ground level' };
 
-// ── The speech bubble beside the launcher (the Air India way) ─────────────────────────────────────────────────────────
-// As a page loads: "How can I help you?" for a few seconds, a short pause, then "My name is ChaiX · Online" for a few more, then
-// only the avatar stays. Later pages of the same visit get "How can I help you?" again, up to BUBBLE_MAX_VIEWS pages in all.
-// Once the visitor opens ChaiX or hides the bubble with the cross, it stays quiet for the rest of the visit.
-const BUBBLE_FIRST_MS = 500;    // after the page has loaded
-const BUBBLE_NAV_MS = 900;      // after moving to another page
-const BUBBLE_HELP_MS = 6500;    // "How can I help you?" stays this long
-const BUBBLE_GAP_MS = 1100;     // blank between the two messages
-const BUBBLE_NAME_MS = 6000;    // "My name is ChaiX · Online" stays this long
-const BUBBLE_MAX_VIEWS = 3;
-// On a phone the bubble lies over the page, so it comes once a visit, after the visitor has had time to read, and only with the question.
-const BUBBLE_PHONE_MS = 14000;
-const BUBBLE_PHONE_HELP_MS = 4500;
+// ── The launcher ──────────────────────────────────────────────────────────────────────────────────────────────────────
+// A pill with the avatar and two short lines. On the first page of a visit it says "How can I help you?", a few seconds later "My name is ChaiX ·
+// Online", then it rests as "Ask ChaiX" and shows, one after the other, questions of one word ("3rd floor", "Rent"): one word is enough.
+// While the page is scrolled down only the avatar stays; scrolling up opens the pill again.
+const SAY_FIRST_MS = 600;
+const SAY_HELP_MS = 6000;
+const SAY_NAME_MS = 5000;
+const EXAMPLE_MS = 2400;
+const EXAMPLE_STEPS = 11;       // then it stands still on the first example
+/** The free corner at the bottom of a phone: 8 px to the edge, the avatar with its rim (59 px) and a little air. */
+const LOW_PX = 8 + 59 + 2;
 const INTRO_KEY = 'shrineva.chaix.intro';
 const FIELD = /^(INPUT|TEXTAREA|SELECT)$/;
 
-interface IntroState { n: number; off: boolean }
-const readIntro = (): IntroState => {
-  try { const v = JSON.parse(sessionStorage.getItem(INTRO_KEY) || '{}'); return { n: Number(v.n) || 0, off: v.off === true }; } catch { return { n: 0, off: false }; }
-};
-const writeIntro = (s: IntroState): void => { try { sessionStorage.setItem(INTRO_KEY, JSON.stringify(s)); } catch { /* storage blocked: the state then lives only until the page is reloaded */ } };
+const introDone = (): boolean => { try { return sessionStorage.getItem(INTRO_KEY) === '1'; } catch { return false; } };
+const setIntroDone = (): void => { try { sessionStorage.setItem(INTRO_KEY, '1'); } catch { /* storage blocked: the greeting then plays on every page */ } };
+const FLOOR_LINK = /^(plan-)?(ground|first|second|third|fourth|terrace)$/;
 
-/** "98765 43210", "+91 98765 43210" and "098765 43210" are all the same number. */
-const normalisePhone = (v: string): string => {
-  let d = (v || '').replace(/\D/g, '');
-  if (d.length === 12 && d.startsWith('91')) d = d.slice(2);
-  else if (d.length === 11 && d.startsWith('0')) d = d.slice(1);
-  return d;
-};
 const nameValid = (c: AbstractControl): ValidationErrors | null => (String(c.value ?? '').trim().length >= 2 ? null : { name: true });
-const phoneValid = (c: AbstractControl): ValidationErrors | null => (/^[6-9]\d{9}$/.test(normalisePhone(String(c.value ?? ''))) ? null : { phone: true });
 
 /**
  * ChaiX, the SHRINEVA leasing assistant: a small chat window that answers from the project's own facts (the brain is
@@ -103,16 +93,28 @@ export class ChaixComponent implements OnInit, OnDestroy {
   kbOffset = 0;
   vvh = 0;
   property = PROPERTY;
-  /** What the speech bubble beside the launcher says now: nothing, "How can I help you?", or "My name is ChaiX" with "Online". */
-  bubble: 'none' | 'help' | 'name' = 'none';
+  /** What the launcher says now. */
+  say: 'help' | 'name' | 'ask' = 'ask';
+  /** Which one-word example is showing. */
+  example = 0;
+  /** Only the avatar: the page is being scrolled down. */
+  small = false;
+  /** In the pre-rendered page on a phone the launcher waits until the app knows whether it would cover a button of the first screen. */
+  readonly early: boolean;
   /**
    * The launcher steps aside (fades out) while the keyboard is coming up for a form field on a phone, and while the page's scroll is
-   * locked by something else (the mobile menu, the visit dialog, the picture viewer), so it never covers them. On phones it also
-   * steps aside while "Schedule a visit" or "Download brochure" of the first screen lies under it, and comes back right after.
+   * locked by something else (the mobile menu, the visit dialog, the picture viewer), so it never covers them.
    */
-  get away(): boolean { return this.fieldAway || this.locked || this.overButton; }
+  get away(): boolean { return this.fieldAway || this.locked || (this.overButton && !this.low); }
+  /**
+   * Phones: while a button of the first screen lies under the usual place, only the avatar stands, in the bottom corner. That corner is free
+   * there, because the action bar is aside. If something lies in the corner too, the launcher steps aside.
+   */
+  get low(): boolean { return this.overButton && !this.overCorner && this.barAside; }
   private overButton = false;
-  private buttonIo?: IntersectionObserver;
+  private overCorner = true;
+  private barAside = false;
+  private buttonIo: IntersectionObserver[] = [];
   private readonly watchButtons = (): void => this.watchMainButtons();
   private fieldAway = false;
   private locked = false;
@@ -138,9 +140,9 @@ export class ChaixComponent implements OnInit, OnDestroy {
   reduced = false;
   private mq?: MediaQueryList;
   private listener!: EventListener;
-  private intro: IntroState = { n: 0, off: false };
-  private bubbleTimer?: ReturnType<typeof setTimeout>;
-  private bubbleHeld = false;
+  private sayTimer?: ReturnType<typeof setTimeout>;
+  private lastY = 0;
+  private readonly onScroll = (): void => this.scrolled();
   private routeSub?: Subscription;
   private readonly browser: boolean;
   private readonly vvHandler = (): void => {
@@ -162,6 +164,7 @@ export class ChaixComponent implements OnInit, OnDestroy {
     @Inject(DOCUMENT) private doc: Document,
   ) {
     this.browser = isPlatformBrowser(platformId);
+    this.early = !this.browser;
     this.lang = this.pageLang.hindi ? 'hi' : 'en';
     this.form = this.fb.group({
       name: ['', [Validators.required, nameValid, Validators.maxLength(100)]],
@@ -173,7 +176,7 @@ export class ChaixComponent implements OnInit, OnDestroy {
   }
 
   get t(): ChaixText { return this.lang === 'hi' ? CHAIX_HI : CHAIX_EN; }
-  /** The launcher and its bubble follow the language of the page (the window follows the chat's own language). */
+  /** The launcher follows the language of the page (the window follows the chat's own language). */
   get hindiUi(): boolean { return this.pageLang.hindi; }
   get ui(): ChaixText { return this.hindiUi ? CHAIX_HI : CHAIX_EN; }
   get lt(): LeadText { return this.lang === 'hi' ? LEAD_HI : LEAD_EN; }
@@ -190,22 +193,22 @@ export class ChaixComponent implements OnInit, OnDestroy {
     this.listener = (e: Event) => this.zone.run(() => void this.openFrom((e as CustomEvent<ChaixRequest>).detail || {}));
     window.addEventListener(OPEN_CHAIX_EVENT, this.listener);
     this.mq = window.matchMedia('(max-width: 767.98px)');
-    // The bubble starts as the page loads, and again on each page the visitor moves to (browser only: no timers on the server).
-    this.intro = readIntro();
-    this.startBubbles(BUBBLE_FIRST_MS);
+    // Until the first screen has been measured the launcher waits, so it never flashes over a button
+    if (this.phone() && this.doc.getElementById('hero-visit-btn')) this.overButton = true;
+    this.greetFromLauncher();
     this.routeSub = this.router.events.pipe(filter((e): e is NavigationEnd => e instanceof NavigationEnd)).subscribe(() => {
       this.fieldAway = false;
-      this.startBubbles(BUBBLE_NAV_MS);
+      this.small = false;
       setTimeout(this.watchButtons, 60); // after the new page has been drawn
     });
+    this.zone.runOutsideAngular(() => window.addEventListener('scroll', this.onScroll, { passive: true }));
     setTimeout(this.watchButtons, 60);
     this.zone.runOutsideAngular(() => window.addEventListener('resize', this.watchButtons, { passive: true }));
-    // Something else locking the page's scroll (menu, dialog, viewer) means it is on top: the launcher and bubble step aside.
+    // Something else locking the page's scroll (menu, dialog, viewer) means it is on top: the launcher steps aside.
     const sync = (): void => {
       const locked = this.doc.body.style.overflow === 'hidden';
       if (locked === this.locked) return;
       this.locked = locked;
-      if (locked) this.stopBubbles();
     };
     this.lockWatch = new MutationObserver(sync);
     this.lockWatch.observe(this.doc.body, { attributes: true, attributeFilter: ['style'] });
@@ -217,101 +220,77 @@ export class ChaixComponent implements OnInit, OnDestroy {
     window.removeEventListener(OPEN_CHAIX_EVENT, this.listener);
     this.routeSub?.unsubscribe();
     this.lockWatch?.disconnect();
-    this.buttonIo?.disconnect();
+    this.buttonIo.forEach((io) => io.disconnect());
     window.removeEventListener('resize', this.watchButtons);
-    this.stopBubbles();
+    window.removeEventListener('scroll', this.onScroll);
+    if (this.sayTimer) clearTimeout(this.sayTimer);
     this.lockScroll(false);
     this.watchKeyboard(false);
   }
 
-  /** Watches the band of the screen the launcher stands in (54 px high, 94 px above the bottom edge on phones). */
+  /** Watches what lies under the launcher's usual place (54 px high, 94 px above the bottom edge on phones) and in the bottom corner. */
   private watchMainButtons(): void {
-    this.buttonIo?.disconnect();
-    this.overButton = false;
-    if (typeof IntersectionObserver === 'undefined' || !this.phone()) return;
-    const buttons = ['hero-visit-btn', 'hero-brochure-btn'].map((id) => this.doc.getElementById(id)).filter((b): b is HTMLElement => !!b);
-    if (!buttons.length) return;
-    const under = new Set<Element>();
-    this.zone.runOutsideAngular(() => {
-      this.buttonIo = new IntersectionObserver((list) => {
+    this.buttonIo.forEach((io) => io.disconnect());
+    this.buttonIo = [];
+    const byId = (id: string): HTMLElement | null => this.doc.getElementById(id);
+    const main = byId('hero-visit-btn');
+    const buttons = [main, byId('hero-brochure-btn'), byId('hero-map-btn'), byId('hero-contact'), byId('ask-box')].filter((b): b is HTMLElement => !!b);
+    if (typeof IntersectionObserver === 'undefined' || !this.phone() || !buttons.length) { this.overButton = false; return; }
+    const w = window.innerWidth, h = window.innerHeight;
+    const watch = (els: Element[], rootMargin: string, set: (on: boolean) => void): void => {
+      const under = new Set<Element>();
+      let last: boolean | undefined;
+      const io = new IntersectionObserver((list) => {
         for (const e of list) { if (e.isIntersecting) under.add(e.target); else under.delete(e.target); }
         const now = under.size > 0;
-        if (now !== this.overButton) this.zone.run(() => { this.overButton = now; });
-      }, { rootMargin: `-${Math.max(0, window.innerHeight - 94 - 54 - 6)}px 0px -88px 0px` });
-      buttons.forEach((b) => this.buttonIo?.observe(b));
+        if (now !== last) { last = now; this.zone.run(() => set(now)); }
+      }, { rootMargin });
+      els.forEach((el) => io.observe(el));
+      this.buttonIo.push(io);
+    };
+    this.zone.runOutsideAngular(() => {
+      // The corner first: when the usual place is taken, the answer is already there
+      const inCorner = buttons.flatMap((b): Element[] => (b.id === 'hero-contact' ? Array.from(b.querySelectorAll('a')) : [b]));
+      watch(inCorner, `-${Math.max(0, h - LOW_PX)}px 0px 0px -${Math.max(0, w - LOW_PX)}px`, (on) => { this.overCorner = on; });
+      if (main) {
+        const io = new IntersectionObserver(([e]) => { const on = e.intersectionRatio > 0.6; if (on !== this.barAside) this.zone.run(() => { this.barAside = on; }); }, { threshold: [0, 0.6, 1] });
+        io.observe(main);
+        this.buttonIo.push(io);
+      }
+      watch(buttons, `-${Math.max(0, h - 94 - 54 - 6)}px 0px -88px 0px`, (on) => { this.overButton = on; });
     });
   }
 
-  // ── The speech bubble ─────────────────────────────────────────────────────────────────────────────────────────────
-
-  private saveIntro(): void { writeIntro(this.intro); }
-  private page(): string { return this.router.url.split(/[?#]/)[0].slice(0, 60) || '/'; }
-
-  /** Plays the bubble for the page in view: "How can I help you?", and on the first page of a visit also "My name is ChaiX". */
-  private startBubbles(delay: number): void {
-    this.stopBubbles();
-    if (!this.browser || this.intro.off || this.intro.n >= BUBBLE_MAX_VIEWS) return;
-    const phone = this.phone();
-    if (phone && this.intro.n >= 1) return;
-    const withName = this.intro.n === 0 && !phone;
-    this.bubbleTimer = setTimeout(() => this.showHelp(withName, 0), phone ? BUBBLE_PHONE_MS : delay);
-  }
+  // ── What the launcher says ───────────────────────────────────────────────────────────────────────────────────────
 
   private phone(): boolean { return typeof matchMedia === 'function' && matchMedia('(max-width: 767px)').matches; }
 
-  private stopBubbles(): void {
-    if (this.bubbleTimer) clearTimeout(this.bubbleTimer);
-    this.bubbleTimer = undefined;
-    this.bubbleHeld = false;
-    this.bubble = 'none';
+  /** First page of a visit: the greeting, the name, then the examples. Later pages: the examples. */
+  private greetFromLauncher(): void {
+    const then = (ms: number, what: () => void): void => { this.sayTimer = setTimeout(what, ms); };
+    if (introDone()) { then(EXAMPLE_MS, () => this.nextExample(1)); return; }
+    const hello = (): void => {
+      if (this.low || this.away) { then(700, hello); return; } // the greeting waits until the whole pill can be read
+      this.say = 'help';
+      setIntroDone();
+      then(SAY_HELP_MS, () => { this.say = 'name'; then(SAY_NAME_MS, () => { this.say = 'ask'; then(EXAMPLE_MS, () => this.nextExample(1)); }); });
+    };
+    then(SAY_FIRST_MS, hello);
+  }
+  private nextExample(step: number): void {
+    // On a phone the pill lies over the page: after the first examples only the avatar stays, until the page is scrolled up
+    if (step >= (this.phone() ? 3 : EXAMPLE_STEPS)) { this.example = 0; if (this.phone()) this.small = true; return; }
+    if (this.doc.visibilityState === 'visible' && !this.open && !this.small) this.example = step % this.ui.examples.length; else step--;
+    this.sayTimer = setTimeout(() => this.nextExample(step + 1), EXAMPLE_MS);
   }
 
-  /** Not while a window, menu or form is in the way, or the tab is in the background; tries again a few times. */
-  private bubbleAllowed(): boolean {
-    return !this.open && !this.away && this.doc.visibilityState === 'visible';
-  }
-
-  private showHelp(withName: boolean, tries: number): void {
-    if (!this.bubbleAllowed()) {
-      if (tries < 4) this.bubbleTimer = setTimeout(() => this.showHelp(withName, tries + 1), 2500);
-      return;
-    }
-    this.bubble = 'help';
-    this.intro.n++;
-    this.saveIntro();
-    this.analytics.event('chaix_prompt_show', { step: 'help', lang: this.hindiUi ? 'hi' : 'en', page: this.page() });
-    this.bubbleTimer = setTimeout(() => this.hideBubble(() => { if (withName) this.bubbleTimer = setTimeout(() => this.showName(), BUBBLE_GAP_MS); }), this.phone() ? BUBBLE_PHONE_HELP_MS : BUBBLE_HELP_MS);
-  }
-
-  private showName(): void {
-    if (!this.bubbleAllowed()) return;
-    this.bubble = 'name';
-    this.analytics.event('chaix_prompt_show', { step: 'name', lang: this.hindiUi ? 'hi' : 'en', page: this.page() });
-    this.bubbleTimer = setTimeout(() => this.hideBubble(), BUBBLE_NAME_MS);
-  }
-
-  /** Hides the bubble, unless the visitor is pointing at it or has it in focus: then it waits a moment and asks again. */
-  private hideBubble(next?: () => void): void {
-    if (this.bubbleHeld) { this.bubbleTimer = setTimeout(() => this.hideBubble(next), 1500); return; }
-    this.bubble = 'none';
-    next?.();
-  }
-
-  holdBubble(): void { this.bubbleHeld = true; }
-  releaseBubble(): void { this.bubbleHeld = false; }
-
-  /** The cross: hides the bubble and keeps it away for the rest of the visit. */
-  dismissBubble(): void {
-    const step = this.bubble;
-    this.stopBubbles();
-    this.intro.off = true;
-    this.saveIntro();
-    this.analytics.event('chaix_prompt_dismiss', { step, page: this.page() });
-  }
-
-  openFromBubble(): void {
-    this.analytics.event('chaix_prompt_click', { step: this.bubble, page: this.page() });
-    void this.openFrom({ source: 'bubble' });
+  /** Down: only the avatar. Up, or back at the top: the whole pill. */
+  private scrolled(): void {
+    const y = window.scrollY, d = y - this.lastY;
+    if (Math.abs(d) < 8) return;
+    this.lastY = y;
+    const small = d > 0 && y > 160;
+    if (small !== this.small) this.zone.run(() => { this.small = small; });
   }
 
   /** On a phone, a focused form field means the keyboard is coming up: the launcher steps aside until the field is left. */
@@ -319,7 +298,7 @@ export class ChaixComponent implements OnInit, OnDestroy {
   onFocusIn(e: FocusEvent): void {
     if (!this.browser || this.open || !this.mq?.matches) return;
     const el = e.target as HTMLElement | null;
-    if (el && FIELD.test(el.tagName)) { this.fieldAway = true; this.stopBubbles(); }
+    if (el && FIELD.test(el.tagName)) this.fieldAway = true;
   }
 
   @HostListener('document:focusout')
@@ -339,9 +318,9 @@ export class ChaixComponent implements OnInit, OnDestroy {
   async openFrom(req: ChaixRequest = {}): Promise<void> {
     if (!this.browser) return;
     this.source = req.source || 'launcher';
-    // The visitor has found ChaiX: the bubble stays quiet for the rest of the visit.
-    this.stopBubbles();
-    if (!this.intro.off) { this.intro.off = true; this.saveIntro(); }
+    // The visitor has found ChaiX: no greeting on the next pages.
+    if (this.say !== 'ask') { this.say = 'ask'; if (this.sayTimer) clearTimeout(this.sayTimer); }
+    setIntroDone();
     if (!this.open) {
       if (!this.msgs.length) this.lang = this.pageLang.hindi ? 'hi' : 'en';
       this.sheet = this.mq?.matches ?? false;
@@ -360,7 +339,7 @@ export class ChaixComponent implements OnInit, OnDestroy {
   }
 
   @HostListener('document:keydown.escape')
-  onEscape(): void { if (this.open) this.close(); else if (this.bubble !== 'none') this.stopBubbles(); }
+  onEscape(): void { if (this.open) this.close(); }
 
   close(restoreFocus = true): void {
     if (!this.open) return;
@@ -424,7 +403,7 @@ export class ChaixComponent implements OnInit, OnDestroy {
 
   private push(m: Partial<Msg> & Pick<Msg, 'from' | 'text'>): void {
     const blocks = m.from === 'bot' ? formatAnswer(m.text, KNOWN_CONTACTS) : [];
-    this.msgs = [...this.msgs, { id: ++this.seq, blocks, actions: [], chips: [], ids: [], titles: [], matched: true, ...m }];
+    this.msgs = [...this.msgs, { id: ++this.seq, blocks, pics: [], actions: [], chips: [], ids: [], titles: [], matched: true, ...m }];
     this.scrollSoon();
   }
 
@@ -436,7 +415,7 @@ export class ChaixComponent implements OnInit, OnDestroy {
   }
 
   private pushReply(r: ChaixReply): void {
-    this.push({ from: 'bot', text: r.text, actions: r.actions, chips: r.chips.filter((c) => !this.pinnedIds.has(c.id)), ids: r.ids, titles: r.titles, matched: r.matched });
+    this.push({ from: 'bot', text: r.text, pics: r.pics, actions: r.actions, chips: r.chips.filter((c) => !this.pinnedIds.has(c.id)), ids: r.ids, titles: r.titles, matched: r.matched });
   }
 
   private wait(ms: number): Promise<void> { return new Promise((resolve) => setTimeout(resolve, ms)); }
@@ -541,6 +520,13 @@ export class ChaixComponent implements OnInit, OnDestroy {
     this.analytics.event('chaix_action', { kind: 'route', target: (a.href || '').slice(0, 40), source: this.source });
     if (ev.button !== 0 || ev.ctrlKey || ev.metaKey || ev.shiftKey || ev.altKey) return;
     ev.preventDefault();
+    // A floor or its plan: opened in the floors section of the page in view, if it has one
+    const floor = this.routeFragment(a);
+    if (floor && FLOOR_LINK.test(floor) && this.doc.getElementById('floors')) {
+      if (this.sheet) this.close(false);
+      setTimeout(() => { layOutAllSections(); openFloor(floor); }, this.sheet ? 140 : 0);
+      return;
+    }
     const norm = (p: string) => p.replace(/\/$/, '') || '/';
     const path = this.routePath(a);
     const frag = this.routeFragment(a);
@@ -555,6 +541,9 @@ export class ChaixComponent implements OnInit, OnDestroy {
       else window.scrollTo({ top: 0, behavior: smooth ? 'smooth' : 'auto' });
     }, this.sheet ? 140 : 0);
   }
+
+  /** A picture under an answer: the same handling as a link to its place. */
+  goPic(p: ResolvedPic, ev: MouseEvent): void { this.go({ kind: 'route', label: p.label, href: p.href }, ev); }
 
   /** The "Privacy policy" link inside the form: the same handling as any other link to a page. */
   goPrivacyLink(ev: MouseEvent): void { this.go({ kind: 'route', label: '', href: '/privacy-disclaimer' }, ev); }

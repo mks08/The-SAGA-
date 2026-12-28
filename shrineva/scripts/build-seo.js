@@ -3,7 +3,7 @@
  *
  * The pages themselves are rendered by Angular (scripts/prerender.js): real, visible HTML with title, description,
  * canonical, Open Graph and JSON-LD already in place. This script does not touch them. It:
- *  1. Regenerates sitemap.xml (honest lastmod, site photographs; the PDFs download straight away but are not listed), robots.txt (every named search, AI-search, AI-assistant and AI-model
+ *  1. Regenerates sitemap.xml (honest lastmod, every picture that should be findable, both PDFs), robots.txt (every named search, AI-search, AI-assistant and AI-model
  *     crawler allowed), llms.txt, llms-full.txt and the IndexNow key file from the same config.
  *  2. Checks that every route is covered by the route whitelist in src/.htaccess.
  *  3. Gates the build on the RENDERED pages: title 50-60 and description 145-155 characters (and equal to the config), 40-60 word
@@ -26,8 +26,8 @@ const { CORE_FAQ, STATUS_FAQ, HOME_ANSWER, faqForPath } = load(path.join(cfgDir,
 const { LANDING_PAGES, landingByPath } = load(path.join(cfgDir, 'landing.config.ts'));
 const { NEARBY_DISTANCES } = load(path.join(cfgDir, 'location.config.ts'));
 const { PROJECT_STATUS, LEVEL_INFO, LEASE_OPTIONS, LEASING_POINTS, LEASING_STEPS, SPEC_GROUPS, ASK_ITEMS } = load(path.join(cfgDir, 'content.config.ts'));
-const { EXPLORER_LEVELS } = load(path.join(cfgDir, 'explorer.config.ts'));
-const { TOUR_STOPS, SITE_PHOTOS, BROCHURE } = load(path.join(cfgDir, 'media.config.ts'));
+const { FLOORS } = load(path.join(cfgDir, 'floors.config.ts'));
+const { TOUR_STOPS, SITE_PHOTOS, BROCHURE, BROCHURE_PAGES, PLANS } = load(path.join(cfgDir, 'media.config.ts'));
 const { HI } = load(path.join(cfgDir, 'hindi.config.ts'));
 
 if (!fs.existsSync(path.join(distDir, 'index.html'))) {
@@ -41,7 +41,7 @@ const fileFor = (r) => (r.path ? path.join(distDir, r.path, 'index.html') : path
 const vda = PROPERTY.approvals && PROPERTY.approvals.vda;
 
 const nav = [
-  ['', 'Home'], ['walkthrough', '3D Walkthrough'], ['floor-plans', 'Floor Plans'],
+  ['', 'Home'], ['floor-plans', 'Floor Plans'], ['brochure', 'Brochure and Floor Plans (PDF)'], ['walkthrough', 'Walkthrough'],
   ['location-contact', 'Location & Site Visit'], ['leasing', 'Leasing'], ['about', 'About SHRINEVA'],
   ...LANDING_PAGES.map((l) => [l.path, l.navLabel]),
   ['hi', 'हिंदी (Hindi): वाराणसी में किराये पर कमर्शियल स्पेस'],
@@ -69,17 +69,18 @@ function facts() {
 // lastmod is the date the content really changed (SITE_UPDATED), not the build date: engines stop trusting a lastmod that
 // moves on every build. Real site photographs and the two PDFs are listed too, so crawlers and AI tools find them directly.
 const photoImg = (p) => [p.src.replace(/^assets\/images\//, ''), `${p.title}: SHRINEVA site photograph, ${PROJECT_STATUS.photosTaken}`];
+const img = (m) => [m.src.replace(/^assets\/images\//, '').replace(/\.svg$/, '.webp'), m.alt];
 const SITEMAP_IMAGES = {
-  '': [['hero/shrineva-front-1760.webp', 'SHRINEVA building from the road, indicative 3D render'], ['renders/front-evening.webp', 'SHRINEVA front in the evening, indicative 3D render'], ['levels/level-all-1200.webp', 'The whole SHRINEVA building from above, indicative 3D view'], ...SITE_PHOTOS.slice(0, 2).map(photoImg)],
+  '': [['hero/shrineva-evening-wide-1920.webp', 'SHRINEVA commercial building, Bada Lalpur, Varanasi, indicative 3D render'], ['renders/front-day.webp', 'SHRINEVA front from the main road, indicative 3D render'], ...FLOORS.map((f) => img(f.open)), ...SITE_PHOTOS.slice(0, 2).map(photoImg)],
   walkthrough: [...TOUR_STOPS.map((r) => [r.src.replace(/^assets\/images\//, ''), `SHRINEVA, ${r.title.toLowerCase()}, indicative 3D render`]), ...SITE_PHOTOS.map(photoImg)],
-  'floor-plans': [['plans/plan-typical.webp', 'SHRINEVA typical floor plan, Floors 1 to 3'], ['plans/plan-ground.webp', 'SHRINEVA ground level plan'], ['levels/level-f1-1200.webp', 'SHRINEVA first floor, opened, indicative 3D view']],
+  'floor-plans': [...Object.values(PLANS).map(img), ...FLOORS.map((f) => img(f.open))],
+  brochure: [...BROCHURE_PAGES.map(img), ...Object.values(PLANS).map(img)],
   'healthcare-diagnostic-space': [['renders/lift-lobby.webp', 'SHRINEVA lift lobby, indicative 3D render'], ['renders/open-floor.webp', 'SHRINEVA open floor plate, indicative 3D render']],
   'office-bank-coaching-space': [['renders/open-floor.webp', 'SHRINEVA open floor plate, indicative 3D render'], ['renders/parking.webp', 'SHRINEVA covered parking, indicative 3D render']],
-  'retail-showroom-cafe-space': [['renders/front-evening.webp', 'SHRINEVA front in the evening, indicative 3D render'], ['renders/street-wall.webp', 'SHRINEVA street wall and gate, indicative 3D render']],
+  'retail-showroom-cafe-space': [['renders/front-lights.webp', 'SHRINEVA front in the evening, indicative 3D render'], ['renders/street-wall.webp', 'SHRINEVA street wall and gate, indicative 3D render']],
 };
-// The brochure and the plan set download straight away from the site (no form). They are still not listed here, in llms.txt or
-// in structured data, and src/.htaccess asks search engines not to index the PDFs (the pages carry the same facts).
-const DOCS = [];
+// Both PDFs are listed, so that a search for the brochure or the floor plans finds them here (owner, 28 Dec 2026).
+const DOCS = [[BROCHURE.href], [BROCHURE.plansHref]];
 const urlsInSitemap = [];
 const sitemap =
   `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n` +
@@ -178,7 +179,9 @@ const llms = [
   ...pageLines,
   '',
   '## Documents',
-  `- Brochure (PDF, ${BROCHURE.pages} pages): the building and the places around it, floor plans with areas, the project timeline with site photographs, and the location map with the building specification and the leasing contacts. It downloads straight away, with no form: ${url('')}#brochure . The same facts are on the pages of this site.`,
+  `- [Brochure (PDF, ${BROCHURE.pages} pages, ${BROCHURE.size})](${url(BROCHURE.href)}): key facts, distances, every floor, floor plans, site photographs, location map, specification and contact.`,
+  `- [Floor plans (PDF, ${BROCHURE.plansPages} pages, ${BROCHURE.plansSize})](${url(BROCHURE.plansHref)}): ground level, Floors 1 to 3, fourth floor and terrace, each with area and height.`,
+  `- [Brochure page](${url('brochure')}): both files, with every page as a picture.`,
   '',
   '## Optional',
   `- [Full site content in one file](${url('llms-full.txt')}): every page, FAQ, fact, distance and the project timeline, in Markdown.`,
@@ -206,8 +209,8 @@ const llmsFull = [
   '',
   '## The building and the floors',
   ...['ground', 'typical'].flatMap((id) => [`### ${level(id).title}`, `${level(id).value} (${level(id).label}; ${level(id).sub}).`, ...level(id).facts.map((f) => `- ${f.label}: ${f.value}`), '']),
-  '### Floor by floor (the building explorer on the home page)',
-  ...EXPLORER_LEVELS.map((l) => `- ${l.text}`),
+  '### Floor by floor',
+  ...FLOORS.flatMap((f) => [`- ${f.text}`, ...f.facts.map((x) => `  - ${x.label}: ${x.value}`)]),
   '',
   '### What can be leased',
   ...LEASE_OPTIONS.map((o) => `- ${o}`),
@@ -223,7 +226,7 @@ const llmsFull = [
   '## Location and approximate distances',
   ...NEARBY_DISTANCES.map((d) => `- ${d.name}: ${d.value}${d.note ? ` (${d.note})` : ''}`),
   '',
-  '## 3D walkthrough (indicative renders; the design may change)',
+  '## Walkthrough (indicative renders; the design may change)',
   ...TOUR_STOPS.map((t) => `- ${t.title}: ${t.caption}`),
   '',
   '## Who can rent or lease here, by business type',
@@ -254,7 +257,7 @@ const llmsFull = [
   `- Email: ${PROPERTY.contact.publicEmail}`,
   `- Phone: ${PROPERTY.contact.phoneDisplay} (also WhatsApp, https://wa.me/${PROPERTY.contact.whatsappE164})`,
   `- Address: ${PROPERTY.address.full}`,
-  `- Brochure (PDF, ${BROCHURE.pages} pages, with the floor plans and the specification): downloads straight away, with no form, at ${url('')}#brochure`,
+  `- Brochure (PDF): ${url(BROCHURE.href)} . Floor plans (PDF): ${url(BROCHURE.plansHref)} . Both download straight away, with no form; all pages as pictures: ${url('brochure')}`,
   `- Ways to get in touch on the site: the brochure downloads straight away with no form; to schedule a visit or ask a question, use the one enquiry form (name, mobile number and email); or call, WhatsApp or write to the leasing desk above.`,
   '',
   '## Notes',
@@ -281,15 +284,13 @@ console.log('.htaccess route whitelist covers all routes');
 // --- quality gates: fail the build rather than ship a page that breaks the brief ---------------------------------------
 const problems = [];
 const words = (t) => String(t).trim().split(/\s+/).length;
-// The brochure card and ChaiX quote the PDF's size; it must match the file that is actually shipped.
-{
-  const pdf = path.join(distDir, BROCHURE.href);
-  if (!fs.existsSync(pdf)) problems.push(`brochure PDF missing from the build: ${BROCHURE.href}`);
-  else {
-    const actual = `${(fs.statSync(pdf).size / 1e6).toFixed(1)} MB`;
-    if (BROCHURE.size !== actual) problems.push(`BROCHURE.size in media.config.ts says "${BROCHURE.size}" but ${BROCHURE.href} is ${actual}`);
-  }
-  if (!fs.existsSync(path.join(distDir, BROCHURE.plansHref))) problems.push(`floor-plan PDF missing from the build: ${BROCHURE.plansHref}`);
+// The brochure page and ChaiX quote the size and the number of pages of both PDFs; they must match the files that are shipped.
+for (const [href, size, pages, name] of [[BROCHURE.href, BROCHURE.size, BROCHURE.pages, 'brochure'], [BROCHURE.plansHref, BROCHURE.plansSize, BROCHURE.plansPages, 'floor plan']]) {
+  const pdf = path.join(distDir, href);
+  if (!fs.existsSync(pdf)) { problems.push(`${name} PDF missing from the build: ${href}`); continue; }
+  const actual = `${(fs.statSync(pdf).size / 1e6).toFixed(1)} MB`;
+  if (size !== actual) problems.push(`media.config.ts says the ${name} PDF has ${size} but ${href} is ${actual}`);
+  if (name === 'brochure' && BROCHURE_PAGES.length !== pages) problems.push(`media.config.ts lists ${BROCHURE_PAGES.length} pictures for a brochure of ${pages} pages`);
 }
 const decode = (s) => s.replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&#39;/g, "'");
 for (const r of SEO_ROUTES) {
@@ -354,7 +355,9 @@ for (const r of SEO_ROUTES) {
     if (!/\balt=/.test(tag)) problems.push(`${label}: <img> without alt: ${tag.slice(0, 80)}`);
     if (!/\bwidth="/.test(tag) || !/\bheight="/.test(tag)) problems.push(`${label}: <img> without width/height: ${tag.slice(0, 80)}`);
   }
-  if ((html.match(/fetchpriority="high"/g) || []).length > 2) problems.push(`${label}: more than two fetchpriority="high" elements`);
+  // the home page has three: the hero picture and its two preloads (one per screen shape, a browser takes only one of them)
+  const high = (html.match(/fetchpriority="high"/g) || []).length;
+  if (high > (label === '/' ? 3 : 2)) problems.push(`${label}: too many fetchpriority="high" elements (${high})`);
 
   // links and assets resolve
   for (const m of html.matchAll(/\s(?:href|src)="([^"#?][^"]*)"/g)) {
@@ -413,8 +416,11 @@ for (const r of SEO_ROUTES) {
 // the home page must preload the same image its hero shows
 {
   const home = fs.readFileSync(fileFor(SEO_ROUTES[0]), 'utf8');
-  if (!/<link rel="preload" as="image"[^>]*shrineva-front-880\.webp/.test(home)) problems.push('/: hero preload is not the hero image');
-  if (!/<img[^>]*shrineva-front-880\.webp[^>]*fetchpriority="high"|<img[^>]*fetchpriority="high"[^>]*shrineva-front/.test(home)) problems.push('/: the hero image is not the high-priority image');
+  for (const k of ['tall', 'wide']) if (!new RegExp(`<link rel="preload" as="image" media="[^"]+" href="assets/images/hero/shrineva-evening-${k}-`).test(home)) problems.push(`/: the ${k} hero picture is not preloaded`);
+  if (!/<img[^>]*class="hero-lit"[^>]*fetchpriority="high"|<img[^>]*fetchpriority="high"[^>]*class="hero-lit"/.test(home)) problems.push('/: the hero picture is not the high-priority image');
+  // no parked cars in the floors section (owner, 28 Dec 2026): it uses its own pictures, never the parking render
+  const fl = home.slice(home.indexOf('id="floors"'), home.indexOf('id="uses"'));
+  if (/renders\/parking/.test(fl) || !/images\/floors\/shrineva-/.test(fl)) problems.push('/: the floors section must use the opened-floor pictures without parked cars');
 }
 scanned.push(['llms.txt', llms]);
 scanned.push(['llms-full.txt', llmsFull]);

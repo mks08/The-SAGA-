@@ -7,11 +7,11 @@
     </div>
     <h2 *ngIf="!showIntro" id="gal-title" class="sr-only">Photographs of the building today</h2>
 
-    <ul class="columns-2 gap-2.5 md:columns-3 md:gap-3">
-      <li *ngFor="let p of items; let i = index" appReveal="scale" class="mb-2.5 break-inside-avoid md:mb-3">
-        <button type="button" class="group relative block w-full overflow-hidden rounded-2xl bg-paper-3 text-left" (click)="open(i)" [attr.aria-label]="p.title + '. Enlarge'">
+    <ul class="grid grid-cols-2 gap-2.5 md:grid-cols-3 md:gap-3">
+      <li *ngFor="let p of items; let i = index" appReveal="scale">
+        <button type="button" class="group relative block h-full w-full overflow-hidden rounded-2xl bg-paper-3 text-left" (click)="open(i)" [attr.aria-label]="p.title + '. Enlarge'">
           <img [src]="p.thumb" [alt]="p.alt" width="640" [attr.height]="thumbHeight(p)" loading="lazy" decoding="async"
-               class="block h-auto w-full transition-transform duration-[1200ms] ease-out group-hover:scale-[1.04]">
+               class="block aspect-[3/2] w-full object-cover object-top transition-transform duration-[1200ms] ease-out group-hover:scale-[1.04]">
           <!-- Phones: the caption sits under the picture (a long title never covers or runs off a small thumbnail). From md up it overlays the picture. -->
           <span class="block bg-[#1b1714] px-3 py-2.5 text-[#f6f1e8] md:absolute md:inset-x-0 md:bottom-0 md:bg-transparent md:bg-gradient-to-t md:from-[#1b1714]/85 md:via-[#1b1714]/30 md:to-transparent md:p-3 md:pt-10">
             <strong class="block text-[0.82rem] font-bold leading-snug md:text-[0.86rem]">{{ p.title }}</strong>

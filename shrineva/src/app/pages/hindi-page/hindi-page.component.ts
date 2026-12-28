@@ -2,7 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { SeoService } from '../../core/services/seo.service';
 import { AnalyticsService } from '../../core/services/analytics.service';
 import { HI, HI_DISTANCES } from '../../config/hindi.config';
-import { HERO, HERO_H, HERO_W, MediaItem } from '../../config/media.config';
+import { HERO, MediaItem } from '../../config/media.config';
 import { PROPERTY, waLink } from '../../config/property.config';
 import { openLeadPath, openLightbox } from '../../core/ui-events';
 import { layOutAllSections } from '../../shared/util/cv';
@@ -22,7 +22,7 @@ export class HindiPageComponent implements OnInit {
   /** The hero picture as the image viewer shows it (the viewer takes its Hindi button labels from the page language). */
   private heroItem: MediaItem = {
     id: 'hero', group: 'Home', title: HI.imageTitle, caption: HI.imageCaption,
-    alt: HI.imageAlt, src: HERO.large, thumb: HERO.small, width: HERO_W, height: HERO_H,
+    alt: HI.imageAlt, src: HERO.wide, thumb: HERO.wide, width: 1920, height: 1080,
   };
 
   constructor(private seo: SeoService, private analytics: AnalyticsService) {}

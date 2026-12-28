@@ -21,15 +21,19 @@
 import { MARKETING_AREA, PLAN, PROPERTY, mapLinks } from './property.config';
 import { ASK_ITEMS, LEVEL_INFO, PROJECT_STATUS, SPEC_GROUPS } from './content.config';
 import { NEARBY_DISTANCES } from './location.config';
-import { BROCHURE } from './media.config';
+import { BROCHURE, MediaItem, PLANS, SITE_PHOTOS } from './media.config';
+import { FLOORS, FloorId } from './floors.config';
 import { HI_DISTANCES } from './hindi.config';
 
 export type Lang = 'en' | 'hi';
 /** English text with an optional Hindi version (the Hindi page's wording, reviewed by a Hindi reader before heavy use). */
 export interface Bi { en: string; hi?: string }
 
-export type ActionKind = 'visit' | 'brochure' | 'callback' | 'route' | 'url' | 'tel' | 'whatsapp';
+export type ActionKind = 'visit' | 'brochure' | 'file' | 'callback' | 'route' | 'url' | 'tel' | 'whatsapp';
 export interface ChaixAction { kind: ActionKind; label: Bi; href?: string; text?: string }
+
+/** A small picture shown with an answer (the opened floor, a plan, the map). One tap leads to its place on the site. `tall` = an upright drawing. */
+export interface ChaixPic { src: string; alt: string; width: number; height: number; label: Bi; href: string; tall?: boolean }
 
 export interface KbEntry {
   id: string;
@@ -40,6 +44,8 @@ export interface KbEntry {
   /** 1 by default. Below 1 for entries that should only win when nothing else matches (greetings). */
   weight?: number;
   a: Bi;
+  /** Up to three pictures under the answer. */
+  pics?: ChaixPic[];
   actions?: ChaixAction[];
   /** Entry ids offered as follow-up chips after this answer. */
   next?: string[];
@@ -80,6 +86,7 @@ const FTF_GROUND = floorToFloor[1];                                             
 const FTF_UPPER = floorToFloor[2];                                                         // 11′-6″
 const STAIR_W = PLAN.stilt.staircase.split(' · ')[0].replace(' flights', '');              // 5′-3″
 const GLASS_W = PLAN.typical.frontage.split(' ')[0];                                       // 40′-6″
+const PLATE_L = '94′-6″';                                                                     // the length of a floor (architect's sheet; also in floors.config.ts)
 const PLOT_SHEET = `${PLAN.plot.frontageSheet} × ${PLAN.plot.depth}`;                      // 49′-5½″ × 115′-6½″ (the floor plans page schedule)
 
 const anchor = (start: string) => PROPERTY.locationAnchors.find((a) => a.name.startsWith(start));
@@ -109,7 +116,9 @@ const A = {
   callback: { kind: 'callback', label: { en: 'Send my question to the team', hi: 'मेरा सवाल टीम को भेजें' } } as ChaixAction,
   plans: { kind: 'route', label: { en: 'Floor plans', hi: 'फ़्लोर प्लान' }, href: '/floor-plans' } as ChaixAction,
   walk: { kind: 'route', label: { en: 'Open the 3D walkthrough', hi: '3D वॉकथ्रू देखें' }, href: '/walkthrough' } as ChaixAction,
-  explore: { kind: 'route', label: { en: '3D explorer', hi: '3D एक्सप्लोरर' }, href: '/#explorer' } as ChaixAction,
+  explore: { kind: 'route', label: { en: 'See the floors opened', hi: 'मंज़िलें खुली देखें' }, href: '/#floors' } as ChaixAction,
+  plansPdf: { kind: 'file', label: { en: 'Floor plans (PDF)', hi: 'फ़्लोर प्लान (PDF)' }, href: '/' + BROCHURE.plansHref } as ChaixAction,
+  brochurePage: { kind: 'route', label: { en: 'Look inside', hi: 'पेज देखें' }, href: '/brochure' } as ChaixAction,
   location: { kind: 'route', label: { en: 'See the location page', hi: 'लोकेशन पेज देखें' }, href: '/location-contact' } as ChaixAction,
   map: { kind: 'url', label: { en: 'Open in Google Maps', hi: 'Google Maps में खोलें' }, href: maps.open } as ChaixAction,
   directions: { kind: 'url', label: { en: 'Get directions', hi: 'रास्ता देखें' }, href: maps.directions } as ChaixAction,
@@ -122,6 +131,24 @@ const A = {
 
 export const ACTIONS = A;
 
+// ── Pictures in the answers ──────────────────────────────────────────────────────────────────────────────────────────
+const FLOOR_HI: Record<FloorId, string> = { ground: 'ग्राउंड लेवल', first: 'पहली मंज़िल', second: 'दूसरी मंज़िल', third: 'तीसरी मंज़िल', fourth: 'चौथी मंज़िल', terrace: 'टेरेस' };
+/** The building opened at a floor; a tap opens that floor in the floors section. */
+const openPic = (id: FloorId): ChaixPic => {
+  const f = FLOORS.find((x) => x.id === id);
+  if (!f) throw new Error(`ChaiX: no floor "${id}" in config/floors.config.ts`);
+  return { src: '/' + f.open.src.replace(/-1200\.webp$/, '-card.webp'), alt: f.open.alt, width: 560, height: 350, label: { en: `${f.title}, opened`, hi: `${FLOOR_HI[id]}, खुली हुई` }, href: '/#' + id };
+};
+/** A floor plan; a tap opens the plan of that floor. */
+const planPic = (m: MediaItem, id: FloorId, en: string, hi: string): ChaixPic => ({ src: '/' + m.thumb, alt: m.alt, width: m.width, height: m.height, label: { en, hi }, href: '/#plan-' + id, tall: true });
+const PIC = {
+  ground: openPic('ground'),
+  plans: [planPic(PLANS.ground, 'ground', 'Ground level', 'ग्राउंड लेवल'), planPic(PLANS.typical, 'first', 'Floors 1 to 3', 'मंज़िल 1 से 3'), planPic(PLANS.structure, 'fourth', 'Fourth floor', 'चौथी मंज़िल')],
+  map: { src: '/assets/images/shrineva-location-map-near-640.webp', alt: 'Map: SHRINEVA on the 24 m wide main road in Bada Lalpur, Varanasi, opposite the upcoming Apollo Hospital, near NIFT', width: 640, height: 644, label: { en: 'Open the map', hi: 'नक्शा खोलें' }, href: '/location-contact' } as ChaixPic,
+  brochure: { src: '/' + BROCHURE.cover, alt: 'Cover of the SHRINEVA brochure', width: BROCHURE.coverWidth, height: BROCHURE.coverHeight, label: { en: 'Look inside', hi: 'पेज देखें' }, href: '/brochure', tall: true } as ChaixPic,
+  site: { src: '/' + SITE_PHOTOS[0].thumb, alt: SITE_PHOTOS[0].alt, width: 720, height: 540, label: { en: 'The building today', hi: 'इमारत आज' }, href: '/#status' } as ChaixPic,
+};
+
 /** "Not confirmed yet" answer for the items in ASK_ITEMS (content.config.ts). Never states a figure or a feature. */
 const unconfirmed = (en: string, hi: string): Bi => ({
   en: ans(`${en} is not confirmed yet.`, pts(`I can't give you figures or promise anything`, 'It is on the list being confirmed with the architect', 'Tell me what you need and I can pass it to the leasing team')),
@@ -132,40 +159,67 @@ const ordinal = (n: 1 | 2 | 3) => (['First', 'Second', 'Third'] as const)[n - 1]
 const floorAnswer = (n: 1 | 2 | 3): Bi => ({
   en: ans(`The ${ordinal(n).toLowerCase()} floor is available to lease.`, pts(
     `Area: ${GROSS} gross (${CARPET} carpet), in one open floor plate`,
-    'Glass front on the road',
+    `Height: about ${FTF_UPPER} floor to floor`,
+    'Front: glass, on the main road',
     `Floors 1, 2 and 3 are identical, each served by the ${PLAN.lift.adjective} lift, with a fire exit on every level`,
     'Lease it whole, in part, or together with another floor')),
   hi: ans(`${['पहली', 'दूसरी', 'तीसरी'][n - 1]} मंज़िल लीज़ के लिए उपलब्ध है।`, pts(
     `क्षेत्रफल: लगभग ${MARKETING_AREA.grossNum.toLocaleString('en-IN')} वर्ग फुट ग्रॉस (लगभग ${MARKETING_AREA.carpetNum.toLocaleString('en-IN')} वर्ग फुट कारपेट), एक खुली फ़्लोर प्लेट`,
+    `ऊँचाई: मंज़िल से मंज़िल लगभग ${FTF_UPPER}`,
     'सड़क की ओर काँच का फ्रंट',
     'मंज़िल 1, 2 और 3 एक जैसी हैं; हर एक पर 10 यात्रियों की लिफ्ट चलती है और हर स्तर पर फायर एक्ज़िट है',
     'पूरी मंज़िल, उसका हिस्सा, या एक से ज़्यादा मंज़िलें ले सकते हैं')),
 });
+const others = (n: 1 | 2 | 3): string[] => ['rent', ...([1, 2, 3] as const).filter((x) => x !== n).map((x) => 'floor-' + x)];
+const seePlan = (id: FloorId): ChaixAction => ({ kind: 'route', label: { en: 'Its floor plan', hi: 'इसका फ़्लोर प्लान' }, href: '/#plan-' + id });
 /** The answer for a floor named in the question (the engine picks it when the floor is the whole point of the question). */
 export const FLOOR_ENTRIES: Record<'ground' | 'first' | 'second' | 'third', KbEntry> = {
   ground: {
     id: 'ground', title: 'Ground level', keys: [], chip: { en: 'Ground level', hi: 'ग्राउंड लेवल' },
     a: {
       en: ans('The ground level is the parking level.', pts(
-        'Open to the road, about 3,000 sq ft',
-        `Parking for ${CARS} cars`,
+        'Area: about 5,600 sq ft, the complete ground area',
+        `Parking: covered, for ${CARS} cars`,
+        `Height: about ${FTF_GROUND} floor to floor`,
         'The west and east walkways lead to the lift and stair lobby',
         'Fire exit on every level'), 'The commercial floors are 1, 2 and 3.'),
       hi: ans('ग्राउंड लेवल पार्किंग का स्तर है।', pts(
-        'सड़क की ओर खुला, लगभग 3,000 वर्ग फुट',
-        `${CARS} कारों की पार्किंग`,
+        'क्षेत्रफल: लगभग 5,600 वर्ग फुट, पूरा ग्राउंड एरिया',
+        `पार्किंग: ${CARS} कारों के लिए, कवर्ड`,
+        `ऊँचाई: मंज़िल से मंज़िल लगभग ${FTF_GROUND}`,
         'पश्चिम और पूर्व की पैदल राहें लिफ्ट और सीढ़ी की लॉबी तक जाती हैं',
         'हर स्तर पर फायर एक्ज़िट'), 'कमर्शियल मंज़िलें 1, 2 और 3 हैं।'),
     },
-    actions: [A.plans, A.visit], next: ['availability', 'parking', 'areas'],
+    pics: [PIC.ground], actions: [seePlan('ground'), A.visit], next: ['floor-1', 'parking', 'entrance'],
   },
-  first: { id: 'floor-1', title: 'First floor', keys: [], a: floorAnswer(1), actions: [A.plans, A.visit], next: ['lease-options', 'condition', 'rent'], chip: { en: 'First floor', hi: 'पहली मंज़िल' } },
-  second: { id: 'floor-2', title: 'Second floor', keys: [], a: floorAnswer(2), actions: [A.plans, A.visit], next: ['lease-options', 'condition', 'rent'], chip: { en: 'Second floor', hi: 'दूसरी मंज़िल' } },
-  third: { id: 'floor-3', title: 'Third floor', keys: [], a: floorAnswer(3), actions: [A.plans, A.visit], next: ['lease-options', 'condition', 'rent'], chip: { en: 'Third floor', hi: 'तीसरी मंज़िल' } },
+  first: { id: 'floor-1', title: 'First floor', keys: [], a: floorAnswer(1), pics: [openPic('first')], actions: [seePlan('first'), A.visit], next: others(1), chip: { en: 'First floor', hi: 'पहली मंज़िल' } },
+  second: { id: 'floor-2', title: 'Second floor', keys: [], a: floorAnswer(2), pics: [openPic('second')], actions: [seePlan('second'), A.visit], next: others(2), chip: { en: 'Second floor', hi: 'दूसरी मंज़िल' } },
+  third: { id: 'floor-3', title: 'Third floor', keys: [], a: floorAnswer(3), pics: [openPic('third')], actions: [seePlan('third'), A.visit], next: others(3), chip: { en: 'Third floor', hi: 'तीसरी मंज़िल' } },
+};
+
+/** "3rd floor plan", "plan of the ground floor": the plan of exactly that floor. */
+const planEntry = (n: 1 | 2 | 3, id: FloorId): KbEntry => ({
+  id: 'plan-' + n, title: `${ordinal(n)} floor plan`, keys: [],
+  a: {
+    en: ans(`This is the plan of the ${ordinal(n).toLowerCase()} floor. Tap it to open it large.`, pts('Floors 1, 2 and 3 have the same plan', `Outline: ${GLASS_W} × ${PLATE_L}`, `Area: ${GROSS} gross (${CARPET} carpet)`, 'The columns, the lift, the stairs and the fire exit are marked')),
+    hi: ans(`यह ${['पहली', 'दूसरी', 'तीसरी'][n - 1]} मंज़िल का प्लान है। बड़ा देखने के लिए उस पर टैप कीजिए।`, pts('मंज़िल 1, 2 और 3 का प्लान एक जैसा है', `बाहरी माप: ${GLASS_W} × ${PLATE_L}`, 'क्षेत्रफल: लगभग 3,500 वर्ग फुट ग्रॉस (लगभग 3,100 वर्ग फुट कारपेट)', 'कॉलम, लिफ्ट, सीढ़ी और फायर एक्ज़िट दर्शाए गए हैं')),
+  },
+  pics: [planPic(PLANS.typical, id, `${ordinal(n)} floor: plan`, `${['पहली', 'दूसरी', 'तीसरी'][n - 1]} मंज़िल: प्लान`), openPic(id)], actions: [A.plansPdf, A.visit], next: ['floor-' + n, 'areas', 'rent'],
+});
+export const PLAN_ENTRIES: Record<'ground' | 'first' | 'second' | 'third', KbEntry> = {
+  ground: {
+    id: 'plan-ground', title: 'Ground level plan', keys: [],
+    a: {
+      en: ans('This is the plan of the ground level. Tap it to open it large.', pts('Area: about 5,600 sq ft, the complete ground area', `Parking: covered, for ${CARS} cars`, 'The gate, the walking entrance, the lift lobby and the fire exit are marked')),
+      hi: ans('यह ग्राउंड लेवल का प्लान है। बड़ा देखने के लिए उस पर टैप कीजिए।', pts('क्षेत्रफल: लगभग 5,600 वर्ग फुट, पूरा ग्राउंड एरिया', `पार्किंग: ${CARS} कारों के लिए, कवर्ड`, 'गेट, पैदल प्रवेश, लिफ्ट लॉबी और फायर एक्ज़िट दर्शाए गए हैं')),
+    },
+    pics: [planPic(PLANS.ground, 'ground', 'Ground level: plan', 'ग्राउंड लेवल: प्लान'), openPic('ground')], actions: [A.plansPdf, A.visit], next: ['ground', 'parking', 'entrance'],
+  },
+  first: planEntry(1, 'first'), second: planEntry(2, 'second'), third: planEntry(3, 'third'),
 };
 
 /** Entries that show the floor named in the question instead of themselves (the question is about a floor). */
-export const FLOOR_AWARE = new Set(['areas', 'availability', 'floors', 'lease-options', 'suitable-floor', 'overview']);
+export const FLOOR_AWARE = new Set(['areas', 'availability', 'floors', 'lease-options', 'suitable-floor', 'overview', 'open-floor']);
 /** With the ground level named, these also show the ground-level answer (the ground level is the parking level, not a leasable floor). */
 export const GROUND_AWARE = new Set([...FLOOR_AWARE, 'businesses', 'healthcare', 'banks', 'office', 'retail', 'food', 'coaching', 'wellness', 'other-use', 'visibility']);
 
@@ -177,7 +231,7 @@ export const GROUND_AWARE = new Set([...FLOOR_AWARE, 'businesses', 'healthcare',
  *   Floor                floor-to-floor height, the open floor plate, the glass front.
  *   Parking and access   parking, lift, fire exit.
  *   For <the business>   the business's own points.
- *   Next step            go through the floor plans or the 3D explorer (columns are marked), then reach the team (send the question on,
+ *   Next step            go through the floor plans (columns are marked), then reach the team (send the question on,
  *                        call, email).
  * "Footfall potential" describes the location. It is never a count or a promise: the Apollo Hospital is upcoming and under construction, and
  * no visitor figure is published anywhere (scripts/test-chaix.js checks every answer for both).
@@ -215,11 +269,11 @@ const SUIT_COMMON: Record<'loc' | 'floor' | 'parking' | 'close', { en: string; h
   },
   close: {
     en: ans(lab('Next step'), pts(
-      'Go through the floor plans or the 3D explorer (the columns are marked on them) to decide and plan your layout',
+      'Go through the floor plans to plan your layout: the columns are marked on them',
       'Use of any floor is subject to floor suitability and approvals',
       `For more clarity, send your question to the team, call ${P1} or email ${EMAIL}`)),
     hi: ans(lab('अगला कदम'), pts(
-      'अपना लेआउट तय और प्लान करने के लिए फ़्लोर प्लान या 3D एक्सप्लोरर देखिए (उनमें कॉलम दर्शाए गए हैं)',
+      'अपना लेआउट प्लान करने के लिए फ़्लोर प्लान देखिए: उनमें कॉलम दर्शाए गए हैं',
       'किसी भी मंज़िल का उपयोग मंज़िल की उपयुक्तता और अनुमतियों के अधीन है',
       `ज़्यादा स्पष्टता के लिए अपना सवाल टीम को भेजिए, ${P1} पर कॉल कीजिए या ${EMAIL} पर ईमेल कीजिए`)),
   },
@@ -253,8 +307,8 @@ export const KB: KbEntry[] = [
     id: 'greeting', title: 'Greeting', weight: 0.5,
     keys: ['hi', 'hii', 'hiii', 'hello', 'hey', 'hlo', 'namaste', 'namaskar', 'pranam', 'good morning', 'good afternoon', 'good evening', 'ram ram', 'jai shree ram'],
     a: {
-      en: ans(`Hello, I'm ChaiX, the SHRINEVA leasing assistant.`, 'Tap a most-asked question below, or type your own: floors and areas, location, parking and lift, plans, or the business you have in mind.'),
-      hi: ans('नमस्ते! मैं ChaiX हूँ, SHRINEVA की लीज़िंग असिस्टेंट।', 'नीचे दिए सबसे ज़्यादा पूछे जाने वाले सवालों में से कोई चुनिए, या अपना सवाल खुद लिखिए: मंज़िलें और क्षेत्रफल, लोकेशन, पार्किंग और लिफ्ट, प्लान, या आपका व्यवसाय।'),
+      en: ans(`Hello, I'm ChaiX, the SHRINEVA leasing assistant.`, 'One word is enough: 3rd floor, plan, rent, parking, location. Or tell me your business and the space you need.'),
+      hi: ans('नमस्ते! मैं ChaiX हूँ, SHRINEVA की लीज़िंग असिस्टेंट।', 'एक शब्द काफ़ी है: तीसरी मंज़िल, प्लान, किराया, पार्किंग, लोकेशन। या अपना व्यवसाय और ज़रूरी जगह बताइए।'),
     },
     next: ['availability', 'areas', 'location', 'brochure'],
   },
@@ -298,7 +352,7 @@ export const KB: KbEntry[] = [
   // ── The building ────────────────────────────────────────────────────────────────────────────────────────────────
   {
     id: 'overview', title: 'About SHRINEVA', weight: 0.9, chip: { en: 'About SHRINEVA', hi: 'SHRINEVA के बारे में' },
-    keys: ['overview', 'about shrineva', 'what is shrineva', 'tell me about shrineva', 'tell me about the building', 'tell me about this property', 'about the project', 'about the building', 'about this', 'tell me more', 'more details', 'full details', 'complete details', 'project details', 'property details', 'summary', 'info', 'information', 'jankari', 'project kya hai', 'what is this property', 'what is this building', 'what is this place', 'what is this project', 'what is this', 'about this property', 'about this place', 'tell me about this', 'tell me about this building', 'tell me about this project', 'property overview', 'project overview', 'brief', 'introduction', 'project name', 'name of the project', 'name of the building', 'building name', 'property name', 'name of the property', 'project ka naam', 'building ka naam'],
+    keys: ['overview', 'about shrineva', 'what is shrineva', 'tell me about shrineva', 'tell me about the building', 'tell me about this property', 'about the project', 'about the building', 'about this', 'tell me more', 'more details', 'full details', 'complete details', 'project details', 'property details', 'summary', 'info', 'information', 'jankari', 'project kya hai', 'what is this property', 'what is this building', 'what is this place', 'what is this project', 'what is this', 'about this property', 'about this place', 'tell me about this', 'tell me about this building', 'tell me about this project', 'property overview', 'project overview', 'brief', 'introduction', 'project name', 'name of the project', 'name of the building', 'building name', 'property name', 'name of the property', 'project ka naam', 'building ka naam', '~name', '~details', '~detail', 'shrineva', 'building', 'property', 'project'],
     a: {
       en: ans('SHRINEVA is a commercial building in Bada Lalpur, Varanasi.', pts(
         'Ground level for parking and three commercial floors, on a 24 m wide north-facing road',
@@ -317,50 +371,69 @@ export const KB: KbEntry[] = [
   },
   {
     id: 'areas', title: 'Areas', chip: { en: 'Floors and area', hi: 'मंज़िलें और क्षेत्रफल' },
-    keys: ['area', 'size', 'sqft', 'sqm', 'square', 'carpet', 'built up', 'builtup', 'super built', 'gross', 'how big', 'how large', 'how much space', 'floor area', 'floor plate', 'floorplate', 'dimensions', 'dimension', 'measurement', 'kshetrafal', 'kitna bada', 'kitni jagah', 'square feet', 'how much carpet', 'how much area', 'how much gross', 'how much built up', 'how much sqft'],
+    keys: ['area', 'size', 'sqft', 'sqm', 'square', 'carpet', 'built up', 'builtup', 'super built', 'gross', 'how big', 'how large', 'how much space', 'floor area', 'floor plate', 'floorplate', 'dimensions', 'dimension', 'measurement', 'kshetrafal', 'kitna bada', 'kitni jagah', 'square feet', 'how much carpet', 'how much area', 'how much gross', 'how much built up', 'how much sqft', '~per floor', '~length', '~breadth', '~width', 'size of floor', 'floor size', 'length and width', 'lambai', 'lambai chaudai'],
     a: {
       en: ans('Each of Floors 1, 2 and 3 is one open floor plate.', pts(
         `Gross: ${GROSS} per floor`,
         `Carpet: ${CARPET} per floor`,
-        'Ground level (the parking level): about 3,000 sq ft',
+        `Outline of a floor: ${GLASS_W} × ${PLATE_L}`,
+        'Ground level (parking): about 5,600 sq ft, the complete ground area',
         `Plot: about ${PLAN.plot.areaSqM} sq m (about 5,650 sq ft)`), 'Areas are approximate and subject to final measurement.'),
       hi: ans('मंज़िल 1, 2 और 3 में से हर एक खुली फ़्लोर प्लेट है।', pts(
         'ग्रॉस: लगभग 3,500 वर्ग फुट प्रति मंज़िल',
         'कारपेट: लगभग 3,100 वर्ग फुट प्रति मंज़िल',
-        'ग्राउंड लेवल (पार्किंग): लगभग 3,000 वर्ग फुट',
+        `एक मंज़िल का बाहरी माप: ${GLASS_W} × ${PLATE_L}`,
+        'ग्राउंड लेवल (पार्किंग): लगभग 5,600 वर्ग फुट, पूरा ग्राउंड एरिया',
         `प्लॉट: लगभग ${PLAN.plot.areaSqM} वर्ग मीटर (लगभग 5,650 वर्ग फुट)`), 'क्षेत्रफल अनुमानित है और अंतिम माप के अधीन है।'),
     },
-    actions: [A.plans, A.visit], next: ['availability', 'lease-options', 'floorplans'],
+    actions: [A.plans, A.visit], next: ['floor-1', 'floor-2', 'floor-3'],
   },
   {
     id: 'floors', title: 'Floors', chip: { en: 'The floors', hi: 'मंज़िलें' },
-    keys: ['~floors', 'how many floors', 'number of floors', 'storey', 'storeys', 'story', 'stories', 'configuration', 'ground plus three', 'g+3', 'parking plus three', '~levels', '~manzil', '~manzilen', 'kitni manzil', '~tal', 'about the floors', 'floor details', 'floors details', 'floor info', 'floors info', 'floor wise', 'floorwise', 'floor count', 'how many levels', 'how many storeys'],
+    keys: ['~floors', '~manjil', '~mala', '~flr', 'how many floors', 'number of floors', 'storey', 'storeys', 'story', 'stories', 'configuration', 'ground plus three', 'g+3', 'parking plus three', '~levels', '~manzil', '~manzilen', 'kitni manzil', '~tal', 'about the floors', 'floor details', 'floors details', 'floor info', 'floors info', 'floor wise', 'floorwise', 'floor count', 'how many levels', 'how many storeys'],
     a: {
       en: ans('SHRINEVA has a ground (parking) level and three commercial floors.', pts(
         `Floors 1, 2 and 3 share the same open plan: ${GROSS} gross each`,
         'Glass front on the road',
         `${PLAN.lift.adjective} lift, with a fire exit on every level`,
-        `Floor to floor: about ${FTF_UPPER} on the upper floors, about ${FTF_GROUND} at the ground level`)),
+        `Floor to floor: about ${FTF_UPPER} on the upper floors, about ${FTF_GROUND} at the ground level`), 'Tap a floor to see it open.'),
       hi: ans('SHRINEVA में एक ग्राउंड (पार्किंग) लेवल और तीन कमर्शियल मंज़िलें हैं।', pts(
         'मंज़िल 1, 2 और 3 का प्लान एक जैसा खुला है: हर एक लगभग 3,500 वर्ग फुट ग्रॉस',
         'सड़क की ओर काँच का फ्रंट',
         '10 यात्रियों की लिफ्ट, और हर स्तर पर फायर एक्ज़िट',
-        `मंज़िल से मंज़िल की ऊँचाई: ऊपरी मंज़िलों पर लगभग ${FTF_UPPER}, ग्राउंड लेवल पर लगभग ${FTF_GROUND}`)),
+        `मंज़िल से मंज़िल की ऊँचाई: ऊपरी मंज़िलों पर लगभग ${FTF_UPPER}, ग्राउंड लेवल पर लगभग ${FTF_GROUND}`), 'किसी मंज़िल को खुला देखने के लिए उस पर टैप कीजिए।'),
     },
-    actions: [A.plans], next: ['availability', 'areas', 'floorplans'],
+    pics: [openPic('terrace')], actions: [A.explore, A.plans], next: ['floor-1', 'floor-2', 'floor-3'],
   },
   {
-    id: 'fourth', title: 'Fourth floor and roof',
-    keys: ['~fourth', '4th', 'fourth floor', '4th floor', 'floor 4', 'fifth floor', '5th floor', 'roof', 'rooftop', 'roof top', '~terrace', 'chauthi', 'chauthi manzil', 'chhat', 'floors above'],
+    id: 'fourth', title: 'Fourth floor', chip: { en: 'Fourth floor', hi: 'चौथी मंज़िल' },
+    keys: ['~fourth', '4th', 'fourth floor', '4th floor', 'floor 4', '4 floor', 'fifth floor', '5th floor', 'chauthi', 'chauthi manzil', 'floors above'],
     a: {
-      en: ans('The fourth floor and the roof are planned. The pictures and the plan show their structure.', pts(
-        'The floors on offer are Floors 1, 2 and 3',
-        `Each has ${GROSS} gross and ${CARPET} carpet`)),
-      hi: ans('चौथी मंज़िल और छत की योजना है। तस्वीरों और प्लान में उनकी संरचना दिखाई गई है।', pts(
-        'लीज़ के लिए मंज़िल 1, 2 और 3 हैं',
-        'हर एक लगभग 3,500 वर्ग फुट ग्रॉस और लगभग 3,100 वर्ग फुट कारपेट')),
+      en: ans('The fourth floor is planned and shown as structure.', pts(
+        'About 1,350 sq ft open to the sky on the road side, about 2,350 sq ft covered behind',
+        'Columns, lift and stairs stand as on the floors below',
+        'The floors on offer are Floors 1, 2 and 3')),
+      hi: ans('चौथी मंज़िल योजना में है और संरचना के रूप में दिखाई गई है।', pts(
+        'सड़क की ओर लगभग 1,350 वर्ग फुट खुला, पीछे लगभग 2,350 वर्ग फुट ढका हुआ',
+        'कॉलम, लिफ्ट और सीढ़ी नीचे की मंज़िलों जैसी ही जगह पर',
+        'लीज़ के लिए मंज़िल 1, 2 और 3 हैं')),
     },
-    actions: [A.plans, A.callback], next: ['availability', 'floors', 'areas'],
+    pics: [openPic('fourth'), planPic(PLANS.structure, 'fourth', 'Fourth floor: plan', 'चौथी मंज़िल: प्लान')], actions: [A.plansPdf, A.callback], next: ['floor-3', 'floor-2', 'floor-1'],
+  },
+  {
+    id: 'terrace', title: 'Terrace', chip: { en: 'Terrace', hi: 'टेरेस' },
+    keys: ['terrace', 'roof', 'rooftop', 'roof top', 'chhat', 'top deck', 'upper deck', 'deck', 'open terrace', 'terrace floor'],
+    a: {
+      en: ans('The terrace is planned and shown as structure.', pts(
+        'About 2,350 sq ft, open to the sky, above the covered part of the fourth floor',
+        'Reached by stairs from the fourth floor',
+        'The floors on offer are Floors 1, 2 and 3')),
+      hi: ans('टेरेस योजना में है और संरचना के रूप में दिखाई गई है।', pts(
+        'लगभग 2,350 वर्ग फुट, खुला आसमान, चौथी मंज़िल के ढके हिस्से के ऊपर',
+        'चौथी मंज़िल से सीढ़ी के रास्ते पहुँच',
+        'लीज़ के लिए मंज़िल 1, 2 और 3 हैं')),
+    },
+    pics: [openPic('terrace'), planPic(PLANS.deck, 'terrace', 'Terrace: plan', 'टेरेस: प्लान')], actions: [A.plansPdf, A.callback], next: ['fourth', 'floor-3', 'floor-1'],
   },
   {
     id: 'availability', title: 'Availability', chip: { en: 'What is available', hi: 'क्या उपलब्ध है' },
@@ -420,7 +493,22 @@ export const KB: KbEntry[] = [
         'इमारत के स्ट्रक्चर में कॉलम हैं, जो आर्किटेक्ट के प्लान पर दिखाए गए हैं',
         'लेआउट तय करने से पहले प्लान में उनकी जगह देख लीजिए')),
     },
-    actions: [A.plans, A.explore], next: ['condition', 'areas', 'floorplans'],
+    actions: [A.plans, A.explore], next: ['condition', 'areas', 'open-floor'],
+  },
+  {
+    id: 'structure', title: 'Structure', chip: { en: 'Structure', hi: 'संरचना' },
+    keys: ['structure', 'rcc', 'concrete', 'frame', 'foundation', 'earthquake', 'seismic', 'earthquake proof', 'earthquake resistant', 'strong building', 'structural design', 'structural', 'bhukamp', 'majboot', 'majbut'],
+    a: {
+      en: ans('The building is a reinforced concrete frame: columns, beams and slabs.', pts(
+        'The concrete structure of the ground level and three upper floors is done',
+        'The columns are marked on every floor plan',
+        'Structural design figures (loads, earthquake design) are not confirmed yet here; the leasing team can ask the engineer for you')),
+      hi: ans('इमारत आरसीसी फ़्रेम की है: कॉलम, बीम और स्लैब।', pts(
+        'ग्राउंड लेवल और तीन ऊपरी मंज़िलों का कंक्रीट ढाँचा पूरा हो चुका है',
+        'कॉलम हर फ़्लोर प्लान पर दर्शाए गए हैं',
+        'स्ट्रक्चरल डिज़ाइन के आँकड़े (लोड, भूकंप डिज़ाइन) अभी तय नहीं हैं; लीज़िंग टीम आपके लिए इंजीनियर से पूछ सकती है')),
+    },
+    pics: [PIC.site], actions: [A.progress, A.callback], next: ['floorplate', 'status', 'loading'],
   },
   {
     id: 'glass-front', title: 'Glass front and daylight', chip: { en: 'Glass front', hi: 'काँच का फ्रंट' },
@@ -463,12 +551,12 @@ export const KB: KbEntry[] = [
   },
   {
     id: 'parking', title: 'Parking', chip: { en: 'Parking and lift', hi: 'पार्किंग और लिफ्ट' },
-    keys: ['parking', 'park', 'car', 'cars', 'four wheeler', 'vehicle', 'vehicles', 'garage', 'visitor parking', 'staff parking', 'customer parking', 'basement', 'stilt', 'gaadi', 'gadi', 'car parking', 'how much parking', 'how much car parking'],
+    keys: ['parking', 'park', 'car', 'cars', 'four wheeler', 'vehicle', 'vehicles', 'garage', 'visitor parking', 'staff parking', 'customer parking', 'basement', 'stilt', 'gaadi', 'gadi', 'gaddi', 'car parking', 'how much parking', 'how much car parking'],
     a: {
       en: ans(`Parking is covered, at ground level, for ${CARS} cars.`, 'Exact arrangements for each tenant are confirmed during the site visit and leasing discussion.'),
       hi: ans('पार्किंग ग्राउंड लेवल पर कवर्ड है, 12+ कारों के लिए।', 'हर किरायेदार के लिए सही व्यवस्था साइट विज़िट और लीज़ चर्चा में तय होती है।'),
     },
-    actions: [A.plans], next: ['lift', 'ground', 'visit'],
+    pics: [PIC.ground], actions: [seePlan('ground'), A.visit], next: ['lift', 'entrance', 'two-wheeler'],
   },
   {
     id: 'two-wheeler', title: 'Two-wheeler parking',
@@ -481,7 +569,7 @@ export const KB: KbEntry[] = [
   },
   {
     id: 'lift', title: 'Lift and stairs',
-    keys: ['lift', 'elevator', 'stairs', 'staircase', 'stair', 'steps', 'escalator', 'passenger lift', 'wheelchair', 'accessible', 'disabled', 'senior citizen', 'old age', 'capacity of lift', 'lift capacity', 'lift size'],
+    keys: ['lift', 'elevator', 'stairs', 'staircase', 'stair', 'steps', 'escalator', 'passenger lift', 'wheelchair', 'accessible', 'disabled', 'senior citizen', 'old age', 'capacity of lift', 'lift capacity', 'lift size', 'handicap', 'handicapped', 'handicap access', 'ramp', 'accessibility', 'seedhi', 'sidhi', 'seedhiyan'],
     a: {
       en: ans(`One ${PLAN.lift.adjective} lift serves every level, from the ground level to Floor 3.`, pts(
         `Staircase: ${STAIR_W} wide flights`,
@@ -492,11 +580,11 @@ export const KB: KbEntry[] = [
         'लिफ्ट और सीढ़ी का कोर पूर्व की ओर है, जहाँ पश्चिम और पूर्व की पैदल राहों से पहुँचा जाता है',
         'लिफ्ट के दरवाज़े की चौड़ाई और केबिन का आकार अभी तय नहीं है')),
     },
-    next: ['parking', 'fire', 'floors'],
+    actions: [A.plans], next: ['fire', 'entrance', 'floors'],
   },
   {
     id: 'fire', title: 'Fire exits and safety', chip: { en: 'Fire safety', hi: 'फायर सेफ्टी' },
-    keys: ['fire', 'fire exit', 'fire safety', 'fire escape', 'emergency', 'safety', 'fire fighting', 'firefighting', 'sprinkler', 'fire noc', 'noc', 'smoke detector', 'evacuation', 'aag', 'suraksha', 'safety features', 'safety feature', 'fire safety features'],
+    keys: ['fire', 'fire exit', 'fire safety', 'fire escape', 'emergency', 'safety', 'fire fighting', 'firefighting', 'sprinkler', 'fire noc', 'noc', 'smoke detector', 'evacuation', 'aag', 'suraksha', 'safety features', 'safety feature', 'fire safety features', '~exit', 'emergency exit', 'exits'],
     a: {
       en: ans('Every level has a dedicated fire exit, marked on the plans.', pts(
         `Open setbacks on all four sides: ${SETBACKS}`,
@@ -509,12 +597,29 @@ export const KB: KbEntry[] = [
   },
   {
     id: 'ground', title: 'Ground level', chip: { en: 'Ground level', hi: 'ग्राउंड लेवल' },
-    keys: ['ground level', 'ground floor', 'parking level', 'parking floor', 'gf'],
-    a: FLOOR_ENTRIES.ground.a, actions: [A.plans, A.visit], next: ['availability', 'parking', 'areas'],
+    keys: ['ground level', 'ground floor', 'parking level', 'parking floor', 'gf', 'g floor'],
+    a: FLOOR_ENTRIES.ground.a, pics: FLOOR_ENTRIES.ground.pics, actions: FLOOR_ENTRIES.ground.actions, next: FLOOR_ENTRIES.ground.next,
+  },
+  {
+    id: 'entrance', title: 'Entrances and lobby', chip: { en: 'Entrances', hi: 'प्रवेश' },
+    keys: ['entrance', 'entrances', 'entry', 'entries', 'gate', 'gates', 'main gate', 'car gate', 'main entrance', 'main entry', 'walkway', 'walkways', 'walking entrance', 'pedestrian', 'pedestrian entry', 'lobby', 'lobbies', 'reception', 'boundary', 'boundary wall', 'how to enter', 'how do people enter', 'separate entrance', 'separate entry', 'pravesh', 'darwaza', 'darwaja', 'andar'],
+    a: {
+      en: ans('Cars and people come in separately.', pts(
+        `Cars: through the gate on the main road, to the covered parking for ${CARS} cars`,
+        'On foot: through the walking entrance beside the gate and along the east side to the lift and stair lobby',
+        'A walkway on the west side also reaches the lobby',
+        `From the lobby the ${PLAN.lift.adjective} lift and the stairs serve every level`)),
+      hi: ans('कारों और पैदल आने वालों का प्रवेश अलग है।', pts(
+        `कारें: मुख्य सड़क के गेट से ${CARS} कारों की कवर्ड पार्किंग तक`,
+        'पैदल: गेट के पास के पैदल प्रवेश से, पूर्व की ओर होते हुए लिफ्ट और सीढ़ी की लॉबी तक',
+        'पश्चिम की ओर की पैदल राह भी लॉबी तक जाती है',
+        'लॉबी से 10 यात्रियों की लिफ्ट और सीढ़ी हर स्तर तक जाती हैं')),
+    },
+    pics: [PIC.ground], actions: [seePlan('ground'), A.walk], next: ['parking', 'lift', 'ground'],
   },
   {
     id: 'vastu', title: 'Vastu',
-    keys: ['vastu', 'vaastu', 'vastu compliant', '~direction', '~facing', 'north facing', 'east facing', 'orientation', 'vaastu shastra', 'which direction', 'what direction', 'direction does it face', 'direction of the building', 'direction of the road', 'facing direction', 'south facing', 'west facing', 'which side facing', 'vastu direction', 'direction of vastu', 'vastu facing', 'vastu north', 'vastu compliant direction'],
+    keys: ['vastu', 'vaastu', 'vastu compliant', '~direction', '~facing', 'north facing', 'east facing', 'orientation', 'vaastu shastra', 'which direction', 'what direction', 'direction does it face', 'direction of the building', 'direction of the road', 'facing direction', 'south facing', 'west facing', 'which side facing', 'vastu direction', 'direction of vastu', 'vastu facing', 'vastu north', 'vastu compliant direction', '~north', '~south', '~east', '~west'],
     a: {
       en: `The building is Vastu compliant, and the road side faces north.`,
       hi: 'बिल्डिंग वास्तु अनुकूल है, और सड़क वाला हिस्सा उत्तर की ओर है।',
@@ -523,7 +628,7 @@ export const KB: KbEntry[] = [
   },
   {
     id: 'road', title: 'Road and frontage',
-    keys: ['road', 'frontage', 'width of road', 'road width', 'wide road', 'main road', 'access road', 'sadak', 'chauda', 'chaudai', 'road facing', 'road side', 'facing the road', 'on the road', 'main road facing', 'how much frontage', 'how much road frontage', 'frontage size', 'frontage width', 'width of frontage', 'width of the frontage', 'frontage kitna', 'frontage kitni', 'front width'],
+    keys: ['road', 'frontage', 'width of road', 'road width', 'wide road', 'main road', 'access road', 'sadak', 'chauda', 'chaudai', 'road facing', 'road side', 'facing the road', 'on the road', 'main road facing', 'how much frontage', 'how much road frontage', 'frontage size', 'frontage width', 'width of frontage', 'width of the frontage', 'frontage kitna', 'frontage kitni', 'front width', '~front', 'saamne'],
     a: {
       en: ans(`SHRINEVA is on a ${PLAN.plot.roadWidthM} m (about 80 ft) wide road, facing north.`, pts(
         `Frontage: about ${PLAN.plot.frontageFt} ft`,
@@ -568,7 +673,7 @@ export const KB: KbEntry[] = [
   },
   {
     id: 'visibility', title: 'Signage and brand visibility',
-    keys: ['signage', 'sign board', 'signboard', 'name board', 'nameboard', 'hoarding', 'branding', 'brand visibility', 'facade branding', 'logo', 'glow sign', 'advertising', 'advertisement', 'banner', 'road visibility', 'visible from the road', 'visible from road', 'visibility from the road', 'visibility', '~visible'],
+    keys: ['signage', 'sign board', 'signboard', 'name board', 'nameboard', 'hoarding', 'branding', 'brand visibility', 'facade branding', 'logo', 'glow sign', 'advertising', 'advertisement', 'banner', 'road visibility', 'visible from the road', 'visible from road', 'visibility from the road', 'visibility', '~visible', 'sign', 'signs', 'board', 'boards', 'name plate', 'nameplate', 'neon'],
     a: {
       en: ans(`Brand visibility on a ${PLAN.plot.roadWidthM} m wide road is part of the plan.`, pts(
         'A glass front on each upper floor',
@@ -585,7 +690,7 @@ export const KB: KbEntry[] = [
   // ── Location ───────────────────────────────────────────────────────────────────────────────────────────────────
   {
     id: 'location', title: 'Location and address', chip: { en: 'Location', hi: 'लोकेशन' },
-    keys: ['location', '~where', 'address', 'located', 'situated', 'map', 'google map', 'directions', 'direction to', 'how to reach', 'how to get', 'route', 'reach', 'locality', 'area of varanasi', 'which area', 'landmark', 'pin', 'pincode', 'pin code', 'kahan', 'kahaan', 'pata', 'jagah', 'kidhar', 'raasta', 'rasta', 'get directions', 'navigate', 'navigation', 'how do i get there', 'how to come', 'where exactly', 'exact location', 'send location', 'share location', 'location pin', 'map link', 'google maps', 'google maps location', 'maps', 'where is it', 'where is this', 'where is the property', 'where is the building', 'where is shrineva', 'where is the project', 'where is the site', 'where is this building', 'where is this property', 'where is the plot', 'where is your property', 'where is your building', 'where it is', 'where is the location', 'where is located'],
+    keys: ['location', '~where', 'address', 'located', 'situated', 'map', 'google map', 'directions', 'direction to', 'how to reach', 'how to get', 'route', 'reach', 'locality', 'area of varanasi', 'which area', 'landmark', 'pin', 'pincode', 'pin code', 'kahan', 'kahaan', 'pata', 'jagah', 'kidhar', 'raasta', 'rasta', 'get directions', 'navigate', 'navigation', 'how do i get there', 'how to come', 'where exactly', 'exact location', 'send location', 'share location', 'location pin', 'map link', 'google maps', 'google maps location', 'maps', 'where is it', 'where is this', 'where is the property', 'where is the building', 'where is shrineva', 'where is the project', 'where is the site', 'where is this building', 'where is this property', 'where is the plot', 'where is your property', 'where is your building', 'where it is', 'where is the location', 'where is located', '~varanasi', '~banaras', '~lalpur', '~bada lalpur', '~google', 'loc', 'addr', 'plot number', 'plot no', 'd15', 'd 15'],
     a: {
       en: ans(`SHRINEVA is at ${PROPERTY.address.line1}, Varanasi ${PROPERTY.address.pin}.`, pts(
         `Faces a ${PLAN.plot.roadWidthM} m wide road`,
@@ -598,11 +703,11 @@ export const KB: KbEntry[] = [
         `NIFT वाराणसी कैंपस से लगभग ${hiKm(D_NIFT)} दूर`,
         `रिंग रोड सड़क मार्ग से लगभग ${hiKm(D_RING)} दूर`)),
     },
-    actions: [A.map, A.directions, A.location], next: ['nearby', 'apollo', 'visit'],
+    pics: [PIC.map], actions: [A.map, A.directions, A.location], next: ['nearby', 'apollo', 'visit'],
   },
   {
     id: 'nearby', title: 'Nearby places', chip: { en: 'What is nearby', hi: 'आसपास क्या है' },
-    keys: ['nearby', '~near by', '~near', '~around', 'surrounding', 'surroundings', 'neighbourhood', 'neighborhood', '~close to', '~distance', '~distances', '~how far', '~how close', 'landmarks', 'what is near', 'what is around', 'area around', 'aaspaas', 'aas paas', '~paas', '~dur', '~doori', '~kitni dur'],
+    keys: ['nearby', '~near by', '~near', '~around', 'surrounding', 'surroundings', 'neighbourhood', 'neighborhood', '~close to', '~distance', '~distances', '~how far', '~how close', 'landmarks', 'what is near', 'what is around', 'area around', '~market', 'aaspaas', 'aas paas', '~paas', '~dur', '~doori', '~kitni dur'],
     a: {
       en: `Approximate distances from SHRINEVA:\n${bullets(NEARBY_DISTANCES.map((d) => ({ name: d.name, value: d.value })))}\nFor other places, the leasing team can tell you the route.`,
       hi: `SHRINEVA से लगभग दूरी:\n${bullets(HI_DISTANCES)}\nदूसरी जगहों का रास्ता लीज़िंग टीम बता सकती है।`,
@@ -754,7 +859,7 @@ export const KB: KbEntry[] = [
   // ── Project status and documents ──────────────────────────────────────────────────────────────────────────────────
   {
     id: 'status', title: 'Project status', chip: { en: 'Project status', hi: 'प्रोजेक्ट की स्थिति' },
-    keys: ['status', 'progress', 'construction', 'under construction', 'completed', 'complete', 'completion', 'ready', 'when ready', 'when will it be ready', 'when will it be complete', 'timeline', 'deadline', 'possession', 'occupancy', 'move in', 'when can i start', 'target', 'built', 'stage', 'work going on', 'kab', 'kab tak', 'taiyar', 'tayyar', 'nirman', 'banega', 'bana', 'construction finish', 'when will construction finish', 'when will it finish', 'when will work finish', 'finish date', 'finishing date', 'when will it be finished'],
+    keys: ['status', 'progress', 'construction', 'under construction', 'completed', 'complete', 'completion', 'ready', 'when ready', 'when will it be ready', 'when will it be complete', 'timeline', 'deadline', 'possession', 'occupancy', 'move in', 'when can i start', 'target', 'built', 'stage', 'work going on', 'kab', 'kab tak', 'taiyar', 'tayyar', 'nirman', 'banega', 'bana', 'construction finish', 'when will construction finish', 'when will it finish', 'when will work finish', 'finish date', 'finishing date', 'when will it be finished', '~date', '~when', 'opening date', 'launch', 'launch date'],
     a: {
       en: ans('SHRINEVA is under construction.', pts(
         'Done: the concrete structure of the ground level and three upper floors',
@@ -771,12 +876,12 @@ export const KB: KbEntry[] = [
   },
   {
     id: 'photos', title: 'Site photographs',
-    keys: ['photos', 'photo', 'photographs', 'photograph', 'pictures', 'picture', 'images', 'image', 'real photos', 'site photos', 'site photographs', 'current photos', 'tasveer', 'tasvir', 'foto'],
+    keys: ['photos', 'photo', 'photographs', 'photograph', 'pictures', 'picture', 'images', 'image', 'real photos', 'site photos', 'site photographs', 'current photos', 'tasveer', 'tasvir', 'foto', 'pics', 'pic', 'site pics', 'site images', 'gallery'],
     a: {
       en: ans(`The home page shows real site photographs taken in ${PROJECT_STATUS.photosTaken}: the building today, the ground level and the upper floors as built so far.`, 'The renders elsewhere on the site are indicative.'),
       hi: ans('होम पेज पर नवंबर 2026 में साइट पर खींची गई असली तस्वीरें हैं: बिल्डिंग आज कैसी है, ग्राउंड लेवल और ऊपरी मंज़िलें जैसी अब तक बनी हैं।', 'वेबसाइट पर बाकी चित्र संकेतात्मक रेंडर हैं।'),
     },
-    actions: [A.progress, A.walk], next: ['status', 'walkthrough'],
+    pics: [PIC.site], actions: [A.progress, A.walk], next: ['status', 'walkthrough'],
   },
   {
     id: 'approvals', title: 'Approvals and documents',
@@ -847,7 +952,7 @@ export const KB: KbEntry[] = [
   },
   {
     id: 'sale', title: 'Sale and other arrangements',
-    keys: ['buy', 'purchase', 'for sale', 'sale', 'sell', 'selling', 'freehold', 'investment', 'invest', 'roi', 'yield', 'resale', 'kharidna', 'bechna', 'bikri', 'khareed'],
+    keys: ['buy', 'purchase', 'for sale', 'sale', 'sell', 'selling', 'freehold', 'investment', 'invest', 'roi', 'yield', 'resale', 'kharidna', 'bechna', 'bikri', 'khareed', 'emi'],
     a: {
       en: `SHRINEVA's floors are offered for lease. For any other arrangement, please ask the leasing team.`,
       hi: 'SHRINEVA की मंज़िलें लीज़ के लिए दी जा रही हैं। किसी और व्यवस्था के लिए कृपया लीज़िंग टीम से पूछिए।',
@@ -919,7 +1024,7 @@ export const KB: KbEntry[] = [
   },
   {
     id: 'food', title: 'Restaurants and cafés', chip: { en: 'Restaurants and cafés', hi: 'रेस्तरां और कैफ़े' },
-    keys: ['restaurant', 'restaurants', 'cafe', 'cafes', 'café', 'coffee', 'coffee shop', 'bakery', 'qsr', 'fast food', 'food', 'food court', 'dhaba', 'cloud kitchen', 'kitchen', 'bar', 'pizza', 'burger', 'ice cream', 'sweet shop', 'mithai', 'fssai', 'gas', 'lpg', 'chef', 'restaurant kholna', 'khana', 'bhojnalay', 'qsr outlet', 'qsr restaurant', 'food outlet'],
+    keys: ['restaurant', 'restaurants', 'cafe', 'cafes', 'café', 'coffee', 'coffee shop', 'bakery', 'qsr', 'fast food', 'food', 'food court', 'dhaba', 'cloud kitchen', 'kitchen', 'bar', 'pizza', 'burger', 'ice cream', 'sweet shop', 'mithai', 'fssai', 'gas', 'lpg', 'chef', 'restaurant kholna', 'khana', 'bhojnalay', 'qsr outlet', 'qsr restaurant', 'food outlet', 'exhaust', 'kitchen exhaust', 'chimney', 'tiffin'],
     a: suit({
       head: { en: 'For a restaurant, café or QSR', hi: 'रेस्तरां, कैफ़े या QSR के लिए' },
       points: {
@@ -972,47 +1077,49 @@ export const KB: KbEntry[] = [
     id: 'floorplans', title: 'Floor plans', chip: { en: 'Floor plans', hi: 'फ़्लोर प्लान' },
     keys: ['plan', 'plans', 'floor plan', 'floor plans', 'floorplan', 'layout plan', 'drawing', 'drawings', 'blueprint', '2d', 'cad', 'architect plan', 'architectural', 'naksha', 'nakshe', 'layout dikhao', 'plan dikhao', 'architect drawing', 'architects drawing', 'architectural drawing', 'layout', 'layouts', 'plan view', '2d plan', '2d plans', 'floor layout', 'sheet', 'sheets'],
     a: {
-      en: ans('The floor plans page shows the ground level and Floors 1 to 3 in 2D and 3D, with areas and dimensions.', pts(
-        'On the home page, tap a floor on the building to see its plan beside it and turn it in 3D',
-        'The plans PDF comes with the brochure'), 'Plans and renders are indicative and subject to change.'),
-      hi: ans('फ़्लोर प्लान पेज पर ग्राउंड लेवल और मंज़िल 1 से 3 के 2D और 3D प्लान हैं, क्षेत्रफल और माप के साथ।', pts(
-        'होम पेज पर इमारत की किसी मंज़िल पर टैप करके उसका प्लान बगल में देखा और 3D में घुमाया भी जा सकता है',
-        'प्लान की PDF ब्रोशर के साथ मिलती है'), 'प्लान और रेंडर संकेतात्मक हैं और बदल सकते हैं।'),
+      en: ans('Here are the floor plans. Tap one to open it large.', pts(
+        'Ground level: gate, covered parking, walking entrance and lift lobby',
+        `Floors 1, 2 and 3: the same open floor, ${GROSS} each`,
+        'Fourth floor: planned, shown as structure'), 'Areas, heights and dimensions are on every plan.'),
+      hi: ans('ये रहे फ़्लोर प्लान। बड़ा देखने के लिए किसी एक पर टैप कीजिए।', pts(
+        'ग्राउंड लेवल: गेट, कवर्ड पार्किंग, पैदल प्रवेश और लिफ्ट लॉबी',
+        'मंज़िल 1, 2 और 3: एक जैसी खुली मंज़िल, हर एक लगभग 3,500 वर्ग फुट',
+        'चौथी मंज़िल: योजना में, संरचना के रूप में'), 'क्षेत्रफल, ऊँचाई और माप हर प्लान पर हैं।'),
     },
-    actions: [A.plans, A.explore, { kind: 'brochure', label: { en: 'Get the plans PDF', hi: 'प्लान की PDF पाएँ' } }], next: ['explorer', 'areas', 'visit'],
+    pics: PIC.plans, actions: [A.plansPdf, A.explore, A.visit], next: ['floor-1', 'ground', 'open-floor'],
   },
   {
-    id: 'explorer', title: 'Building explorer (3D plan)', chip: { en: 'See a floor in 3D', hi: 'मंज़िल 3D में देखें' },
-    keys: ['explorer', 'building explorer', 'explore the building', 'interactive', 'interactive plan', 'interactive building', 'interactive 3d', '3d plan', '3d plans', '3d floor', '3d floor plan', 'floor in 3d', 'floors in 3d', 'plan in 3d', 'see the floor in 3d', 'see a floor in 3d', 'rotate', 'rotate the plan', 'turn the plan', 'all angles', 'every angle', 'different angles', 'every side', 'all sides', 'from the top', 'from above', 'top view', 'top angle', 'top down', 'bird eye', 'birds eye', 'bird eye view', 'birds eye view', 'angle view', 'front view', 'tap a floor', 'tap the floor', 'click a floor', 'lift off', 'cutaway', 'cut away', 'floor view', '3d', '3d floor view', 'view in 3d', '3d view of the floor', '3d view of floor', 'see in 3d', 'see it in 3d', 'in 3d', '3d model'],
+    id: 'open-floor', title: 'See a floor opened', chip: { en: 'See a floor opened', hi: 'मंज़िल खुली देखें' },
+    keys: ['open floor', 'opened floor', 'open the floor', 'floor opened', 'inside the floor', 'inside view', 'explorer', 'building explorer', 'explore the building', 'interactive plan', 'interactive building', '3d plan', '3d plans', '3d floor', '3d floor plan', 'floor in 3d', 'floors in 3d', 'plan in 3d', 'see the floor in 3d', 'see a floor in 3d', 'from the top', 'from above', 'top view', 'top angle', 'top down', 'bird eye', 'birds eye', 'bird eye view', 'birds eye view', 'tap a floor', 'tap the floor', 'click a floor', 'cutaway', 'cut away', 'floor view', '3d floor view', '3d view of the floor', '3d view of floor', 'choose a floor', 'see the floors', 'show the floors', 'show me the floors', '~open'],
     a: {
-      en: ans('On the home page, tap Ground, First, Second or Third floor on the building.', pts(
-        'Its plan opens beside it with the area and details',
-        'The floors above lift away, and you can see the plan from the top, at an angle or from the front',
-        'Drag sideways to turn it; pinch or use + and − to zoom'), `The 3D model is a simplified view of the architect's plan, indicative and subject to change.`),
-      hi: ans('होम पेज पर इमारत की ग्राउंड, पहली, दूसरी या तीसरी मंज़िल पर टैप कीजिए।', pts(
-        'उसका प्लान क्षेत्रफल और जानकारी के साथ बगल में खुलता है',
-        'ऊपर की मंज़िलें हट जाती हैं, और प्लान को ऊपर से, तिरछे कोण से या सामने से देखा जा सकता है',
-        'घुमाने के लिए बगल में खींचिए; ज़ूम के लिए पिंच कीजिए या + और − दबाइए'), '3D मॉडल आर्किटेक्ट के प्लान का सरल रूप है, संकेतात्मक है और बदल सकता है।'),
+      en: ans('On the home page you can open every floor.', pts(
+        'Choose Ground, 1, 2, 3, Fourth or Terrace',
+        'The floors above are taken away, so you look into the open floor',
+        'Its plan, its area and its height stand beside it')),
+      hi: ans('होम पेज पर हर मंज़िल खुली देखी जा सकती है।', pts(
+        'ग्राउंड, 1, 2, 3, चौथी या टेरेस चुनिए',
+        'ऊपर की मंज़िलें हट जाती हैं और खुली मंज़िल दिखती है',
+        'उसका प्लान, क्षेत्रफल और ऊँचाई साथ में हैं')),
     },
-    actions: [A.explore, A.plans], next: ['floorplans', 'areas', 'visit'],
+    pics: [openPic('first')], actions: [A.explore, A.plans], next: ['floor-1', 'ground', 'areas'],
   },
   {
     id: 'walkthrough', title: '3D walkthrough', chip: { en: '3D walkthrough', hi: '3D वॉकथ्रू' },
-    keys: ['walkthrough', 'walk through', 'virtual tour', 'virtual', 'tour', '3d tour', '3d view', 'video', 'videos', 'render', 'renders', 'rendering', 'visualisation', 'visualization', 'see the building', 'how will it look', 'how does it look', 'look like', '~design', 'elevation', 'facade', 'façade', 'exterior', 'interior view', '~dikhao', '~dikha', '~dekhna', '3d walkthrough', 'virtual walkthrough', 'walkthrough video', 'front elevation', 'building elevation', 'how it looks', 'what it looks like', 'show me the elevation'],
+    keys: ['walkthrough', 'walk through', 'virtual tour', 'virtual', 'tour', '3d tour', '3d view', 'video', 'videos', 'render', 'renders', 'rendering', 'visualisation', 'visualization', 'see the building', 'how will it look', 'how does it look', 'look like', '~design', 'elevation', 'facade', 'façade', 'exterior', 'interior view', '~dikhao', '~dikha', '~dekhna', '3d walkthrough', 'virtual walkthrough', 'walkthrough video', 'front elevation', 'building elevation', 'how it looks', 'what it looks like', 'show me the elevation', '3d', '3d model', 'in 3d', 'see in 3d', 'see it in 3d', 'view in 3d', 'front view', 'all angles', 'every angle', 'every side', 'all sides', 'film', 'movie'],
     a: {
       en: ans('The 3D walkthrough goes stop by stop, from the road and the entrance to the ground level and the lift lobby, as indicative renders.', 'Finishes and surroundings are illustrative and the design is subject to change.'),
       hi: ans('3D वॉकथ्रू सड़क और प्रवेश से लेकर ग्राउंड लेवल और लिफ्ट लॉबी तक, एक-एक पड़ाव पर चलता है, संकेतात्मक रेंडर के रूप में।', 'फिनिश और आसपास का दृश्य सिर्फ़ उदाहरण है और डिज़ाइन बदल सकता है।'),
     },
-    actions: [A.walk, A.explore], next: ['explorer', 'floorplans', 'visit'],
+    actions: [A.walk, A.explore], next: ['open-floor', 'floorplans', 'photos'],
   },
   {
     id: 'brochure', title: 'Brochure', chip: { en: 'Brochure', hi: 'ब्रोशर' },
     keys: ['brochure', 'brochures', 'pdf', 'download', 'catalogue', 'catalog', 'leaflet', 'flyer', 'pamphlet', 'presentation', 'ppt', 'deck', 'send me details', 'send details', 'send brochure', 'send me the brochure', 'whatsapp me', 'email me', 'bhejo', 'bhej do', 'bhejiye', 'brochure bhejo'],
     a: {
       en: ans(`The brochure is a ${BROCHURE.pages}-page PDF (about ${BROCHURE.size}) with:`, pts('The key facts', 'The floor plans', 'The project status', 'The location map', 'The specification'), 'It downloads straight away, no form.'),
-      hi: ans(`ब्रोशर ${BROCHURE.pages} पेज की PDF है (लगभग ${BROCHURE.size}), जिसमें:`, pts('मुख्य जानकारी', 'फ़्लोर प्लान', 'प्रोजेक्ट की स्थिति', 'लोकेशन मैप', 'स्पेसिफिकेशन'), 'नाम, मोबाइल नंबर और ईमेल देते ही वह डाउनलोड हो जाती है।'),
+      hi: ans(`ब्रोशर ${BROCHURE.pages} पेज की PDF है (लगभग ${BROCHURE.size}), जिसमें:`, pts('मुख्य जानकारी', 'फ़्लोर प्लान', 'प्रोजेक्ट की स्थिति', 'लोकेशन मैप', 'स्पेसिफिकेशन'), 'यह सीधे डाउनलोड होती है, कोई फ़ॉर्म नहीं भरना।'),
     },
-    actions: [A.brochure, A.plans], next: ['visit', 'floorplans', 'areas'],
+    pics: [PIC.brochure], actions: [A.brochure, A.brochurePage, A.plansPdf], next: ['visit', 'floorplans', 'areas'],
   },
   {
     id: 'spec', title: 'Specification', chip: { en: 'Specification', hi: 'स्पेसिफिकेशन' },
@@ -1071,7 +1178,7 @@ export const KB: KbEntry[] = [
   },
   {
     id: 'visit', title: 'Site visit', chip: { en: 'Schedule a visit', hi: 'साइट विज़िट' },
-    keys: ['visit', 'site visit', 'see the site', 'see the building', 'see the property', 'come and see', 'inspect', 'inspection', 'appointment', 'book', 'booking', 'schedule', 'meet', 'meeting', 'show the space', 'view the space', 'when can i visit', 'timing', 'timings', 'hours', 'open time', 'sunday', 'weekend', 'milna', 'milne', 'dekhne', 'dekhna chahta', 'aana', 'aaunga', 'aaoon', 'visit karna', 'show me around', 'show me the building', 'visiting', 'visiting hours', 'when can i come', 'can i come', 'i want to see', 'want to see', 'dekhne aana'],
+    keys: ['visit', 'site visit', 'see the site', 'see the building', 'see the property', 'come and see', 'inspect', 'inspection', 'appointment', 'book', 'booking', 'schedule', 'meet', 'meeting', 'show the space', 'view the space', 'when can i visit', 'timing', 'timings', 'hours', 'open time', 'sunday', 'weekend', 'milna', 'milne', 'dekhne', 'dekhna chahta', 'aana', 'aaunga', 'aaoon', 'visit karna', 'show me around', 'show me the building', 'visiting', 'visiting hours', 'when can i come', 'can i come', 'i want to see', 'want to see', 'dekhne aana', '~time', '~today', '~tomorrow', '~open today', 'open now', 'office hours'],
     a: {
       en: ans('The leasing team will show you around.', pts('Leave your name, mobile number and email and they will call to confirm a time', 'The building is under construction, so you will see the structure and floors as built so far, along with the plans')),
       hi: ans('लीज़िंग टीम आपको जगह दिखाएगी।', pts('अपना नाम, मोबाइल नंबर और ईमेल छोड़िए, टीम फ़ोन करके समय तय करेगी', 'इमारत निर्माणाधीन है, इसलिए आप अब तक बना ढाँचा, मंज़िलें और प्लान देख पाएँगे')),
@@ -1080,7 +1187,7 @@ export const KB: KbEntry[] = [
   },
   {
     id: 'contact', title: 'Contact details', chip: { en: 'Contact details', hi: 'संपर्क' },
-    keys: ['contact', 'contact details', 'contact number', 'phone', 'phone number', 'mobile number', 'call', 'call you', 'whatsapp', 'whats app', 'email', 'e-mail', 'email id', 'reach you', 'get in touch', 'office address', 'helpline', 'customer care', 'sampark', 'sampark karna', 'phone number do', 'number do', 'call karna', '~number', 'aapka number', 'aapke number', 'apna number', 'your number', 'your phone', 'your email', 'your contact', 'number kya hai'],
+    keys: ['contact', 'contact details', 'contact number', 'phone', 'phone number', 'mobile number', 'call', 'call you', 'whatsapp', 'whats app', 'email', 'e-mail', 'email id', 'reach you', 'get in touch', 'office address', 'helpline', 'customer care', 'sampark', 'sampark karna', 'phone number do', 'number do', 'call karna', '~number', 'aapka number', 'aapke number', 'apna number', 'your number', 'your phone', 'your email', 'your contact', 'number kya hai', 'mobile', 'mail', 'website', 'ph', 'ph no', 'mob', 'mob no', 'phone no', 'contact no', '~instagram', '~facebook'],
     a: {
       en: ans('You can reach the leasing team here:', pts(`Call or WhatsApp ${P1}`, `Email ${EMAIL}`), 'You can also send your question here and the team will reply.'),
       hi: ans('लीज़िंग टीम से यहाँ संपर्क करें:', pts(`${P1} पर कॉल या WhatsApp करें`, `${EMAIL} पर ईमेल करें`), 'चाहें तो यहीं अपना सवाल भेजें, लीज़िंग टीम आपको जवाब देगी।'),
@@ -1143,21 +1250,22 @@ export const UNKNOWN: Bi = {
 
 /** Chips shown when the chat opens. */
 /**
- * The questions pinned in the chat window ("Most asked"): one tap gives the answer, and anything else can be typed. Each label reads as the
- * question a visitor would ask, and typing it must reach the same entry (scripts/test-chaix.js checks that, in both languages).
+ * The words pinned in the chat window ("One word is enough"): one tap gives the answer, and anything else can be typed. They show that a single
+ * word is a good question, and typing the label must reach the same entry (scripts/test-chaix.js checks that, in both languages).
  */
 export const PINNED: { id: string; q: Bi }[] = [
-  { id: 'availability', q: { en: 'What is available?', hi: 'क्या उपलब्ध है?' } },
-  { id: 'businesses', q: { en: 'Is it suitable for my business?', hi: 'क्या यह मेरे व्यवसाय के लिए उपयुक्त है?' } },
-  { id: 'areas', q: { en: 'How big is each floor?', hi: 'हर मंज़िल कितनी बड़ी है?' } },
-  { id: 'parking', q: { en: 'Parking and lift', hi: 'पार्किंग और लिफ्ट' } },
+  { id: 'floors', q: { en: 'Floors', hi: 'मंज़िलें' } },
+  { id: 'floorplans', q: { en: 'Floor plan', hi: 'फ़्लोर प्लान' } },
+  { id: 'areas', q: { en: 'Area', hi: 'क्षेत्रफल' } },
+  { id: 'rent', q: { en: 'Rent', hi: 'किराया' } },
+  { id: 'location', q: { en: 'Location', hi: 'लोकेशन' } },
+  { id: 'parking', q: { en: 'Parking', hi: 'पार्किंग' } },
+  { id: 'lift', q: { en: 'Lift', hi: 'लिफ्ट' } },
+  { id: 'status', q: { en: 'Ready when?', hi: 'कब तैयार?' } },
+  { id: 'businesses', q: { en: 'For my business?', hi: 'मेरे व्यवसाय के लिए?' } },
   { id: 'footfall', q: { en: 'Footfall potential', hi: 'फुटफॉल की संभावना' } },
-  { id: 'location', q: { en: 'Where is it?', hi: 'यह कहाँ है?' } },
-  { id: 'floorplans', q: { en: 'Floor plans', hi: 'फ़्लोर प्लान' } },
-  { id: 'status', q: { en: 'Project status', hi: 'प्रोजेक्ट की स्थिति' } },
-  { id: 'rent', q: { en: 'Rent and terms', hi: 'किराया और शर्तें' } },
-  { id: 'brochure', q: { en: 'Get the brochure', hi: 'ब्रोशर चाहिए' } },
-  { id: 'visit', q: { en: 'Schedule a site visit', hi: 'साइट विज़िट बुक करें' } },
+  { id: 'brochure', q: { en: 'Brochure', hi: 'ब्रोशर' } },
+  { id: 'visit', q: { en: 'Visit', hi: 'विज़िट' } },
 ];
 
 /** Not-yet-confirmed items, in the owner's words (content.config.ts); shown by the engine when a visitor asks "what is not confirmed". */

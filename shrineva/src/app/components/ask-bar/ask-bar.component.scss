@@ -1,0 +1,17 @@
+:host { display: block; }
+.ask { background: rgb(var(--paper-2, 236 228 211)); padding: 1.6rem 0 1.5rem; }
+.ask-in { display: grid; gap: 0.9rem; }
+h2 { font-family: var(--font-display); font-weight: 400; font-size: 2rem; line-height: 1.05; letter-spacing: -0.015em; color: rgb(var(--ink)); em { font-style: italic; color: #7a5614; } }
+.ask-box { display: flex; align-items: center; gap: 0.6rem; padding: 0.35rem; border: 1.5px solid rgb(var(--ink)); border-radius: 999px; background: #fffdf8; }
+.ask-box:focus-within { box-shadow: 0 0 0 4px rgb(190 142 62 / 0.35); }
+.ask-av { position: relative; display: grid; flex: none; width: 44px; height: 44px; place-items: center; border-radius: 50%; background: linear-gradient(135deg, #f0dba6, #be8e3e 60%, #a37828); color: #1b1714; i { position: absolute; left: 0; top: 0; width: 12px; height: 12px; border-radius: 50%; background: #22c55e; box-shadow: 0 0 0 2.5px #fffdf8; } }
+input { flex: 1; min-width: 0; height: 44px; border: 0; background: transparent; color: rgb(var(--ink)); font-size: 1.05rem; font-weight: 600; outline: none; &::placeholder { color: rgb(27 23 20 / 0.55); font-weight: 500; } }
+.ask-go { flex: none; min-height: 44px; padding: 0 1.15rem; border-radius: 999px; background: #1b1714; color: #fff7e8; font-size: 0.92rem; font-weight: 700; transition: background-color 0.2s; &:hover { background: #3a302a; } }
+.ask-w { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-top: 0.7rem; button { min-height: 44px; padding: 0 1rem; border: 1px solid rgb(var(--ink) / 0.26); border-radius: 999px; background: #fdfbf6; color: rgb(var(--ink)); font-size: 0.92rem; font-weight: 600; transition: border-color 0.2s, background-color 0.2s; &:hover { border-color: rgb(var(--ink)); background: #fff; } } }
+@media (max-width: 419.98px) { .ask-go { padding: 0 0.95rem; } input { font-size: 1rem; } }
+@media (min-width: 1024px) {
+  .ask { padding: 2rem 0; }
+  .ask-in { grid-template-columns: auto minmax(0, 1fr); gap: 3.5rem; align-items: center; }
+  h2 { font-size: 2.7rem; white-space: nowrap; }
+  .ask-box { max-width: 46rem; }
+}

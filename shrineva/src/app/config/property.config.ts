@@ -511,7 +511,7 @@ export const PROPERTY = {
   images: {
     hero: 'assets/images/renders/front-day.webp',
     logo: 'assets/images/shrineva-logo.webp',
-    og: 'https://shrineva.in/assets/images/og-shrineva-front.jpg',
+    og: 'https://shrineva.in/assets/images/shrineva-share.jpg',
   },
 
   legal: {

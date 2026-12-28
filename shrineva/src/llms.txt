@@ -2,7 +2,7 @@
 
 > SHRINEVA is a commercial building for rent or lease at Plot No. D-15, Lalpur Housing Scheme, Bada Lalpur, Varanasi, Uttar Pradesh 221003, India, opposite the upcoming Apollo Hospital and about 100 m from NIFT Varanasi, on a 24 m wide north-facing road. Three open-plan floors of about 3,500 sq ft gross (about 3,100 sq ft carpet) with flexible tenant layouts can be rented or leased whole or in part. The concrete structure is complete; project completion is targeted for March 2027, subject to approvals. Images labelled as renders are indicative.
 
-Last updated: 2026-12-27. Project status as of November 2026. Leasing enquiries: leasing@shrineva.in or +91 81140 80609 (also WhatsApp).
+Last updated: 2026-12-28. Project status as of November 2026. Leasing enquiries: leasing@shrineva.in or +91 81140 80609 (also WhatsApp).
 
 ## Key facts
 - Address: Plot No. D-15, Lalpur Housing Scheme, Bada Lalpur, Varanasi, Uttar Pradesh 221003, India.
@@ -18,18 +18,21 @@ Last updated: 2026-12-27. Project status as of November 2026. Leasing enquiries:
 
 ## Pages
 - [Home](https://shrineva.in/): Commercial space for rent in Bada Lalpur, Varanasi: open floors of about 3,500 sq ft on a 24 m north-facing road, opposite the upcoming Apollo Hospital.
-- [Floor Plans](https://shrineva.in/floor-plans): Floor plans for SHRINEVA, Varanasi: ground level and three identical open floors of about 3,500 sq ft gross, with lift, fire exit and parking. PDF.
+- [Floor Plans](https://shrineva.in/floor-plans): Floor plans of SHRINEVA, Varanasi: ground level, three open floors of about 3,500 sq ft, fourth floor and terrace, with areas, heights and a PDF.
 - [Healthcare & Diagnostics](https://shrineva.in/healthcare-diagnostic-space): Space for rent for clinics, pathology labs and diagnostic centres opposite the upcoming Apollo Hospital, Bada Lalpur, Varanasi. Open floors, lift, parking.
 - [Office, Bank & Coaching](https://shrineva.in/office-bank-coaching-space): Office, bank branch and coaching space for rent in Bada Lalpur, Varanasi: open floors of about 3,500 sq ft, 50 ft frontage, lift and 12+ car parking.
 - [Retail, Showroom & Café](https://shrineva.in/retail-showroom-cafe-space): Showroom, shop and café space for rent near NIFT Varanasi: 50 ft frontage on a 24 m road in Bada Lalpur, with parking and a lift. Food use needs approvals.
 - [Location & Site Visit](https://shrineva.in/location-contact): Find SHRINEVA in Bada Lalpur, Varanasi, on a 24 m road: map, distances to NIFT, the upcoming Apollo Hospital and Ring Road, plus a site visit booking form.
 - [Leasing](https://shrineva.in/leasing): Rent or lease a whole floor or part of a floor at SHRINEVA, Bada Lalpur, Varanasi. Open-shell floors of about 3,500 sq ft each; terms on request.
+- [Brochure and Floor Plans (PDF)](https://shrineva.in/brochure): Download the SHRINEVA brochure and floor plans (PDF): commercial space for lease in Bada Lalpur, Varanasi. See every page, the areas and the map.
 - [About SHRINEVA](https://shrineva.in/about): About SHRINEVA, a commercial building leased directly by its owner in Bada Lalpur, Varanasi: open floors, parking, lift, location and how leasing works.
-- [3D Walkthrough](https://shrineva.in/walkthrough): Watch the 50-second SHRINEVA film, see the map of Bada Lalpur around the plot, then open the building in 3D. Renders are indicative and may change.
+- [Walkthrough](https://shrineva.in/walkthrough): Watch the 50-second SHRINEVA film, walk from the road to the open floors picture by picture, and see the map of Bada Lalpur and the site as it stands.
 - [हिंदी (Hindi): वाराणसी में किराये पर कमर्शियल स्पेस](https://shrineva.in/hi): बड़ा लालपुर, वाराणसी में 24 मीटर चौड़ी उत्तरमुखी सड़क पर कमर्शियल स्पेस किराये/लीज़ पर: लगभग 3,500 वर्ग फुट की खुली मंज़िलें, निर्माणाधीन Apollo के सामने।
 
 ## Documents
-- Brochure (PDF, 8 pages): the building and the places around it, floor plans with areas, the project timeline with site photographs, and the location map with the building specification and the leasing contacts. It downloads straight away, with no form: https://shrineva.in/#brochure . The same facts are on the pages of this site.
+- [Brochure (PDF, 8 pages, 4.3 MB)](https://shrineva.in/assets/shrineva-brochure.pdf): key facts, distances, every floor, floor plans, site photographs, location map, specification and contact.
+- [Floor plans (PDF, 6 pages, 2.7 MB)](https://shrineva.in/assets/shrineva-floor-plans.pdf): ground level, Floors 1 to 3, fourth floor and terrace, each with area and height.
+- [Brochure page](https://shrineva.in/brochure): both files, with every page as a picture.
 
 ## Optional
 - [Full site content in one file](https://shrineva.in/llms-full.txt): every page, FAQ, fact, distance and the project timeline, in Markdown.

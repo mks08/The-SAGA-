@@ -1,0 +1,65 @@
+<section id="floors" data-rail="Floors" class="cv relative bg-paper pb-12 md:pb-20" [ngClass]="page === 'plans' ? 'pt-4' : 'pt-12 md:pt-20'" [attr.aria-labelledby]="'floors-title'">
+  <div class="container-srineva">
+    <header *ngIf="page !== 'plans'; else quiet" appReveal class="max-w-2xl">
+      <span class="eyebrow">The floors</span>
+      <h2 id="floors-title" class="font-display text-display-md text-ink">Choose a floor, <em class="text-brass-deep">see it open.</em></h2>
+      <p class="mt-2 text-[0.98rem] leading-relaxed text-ink/75">The floors above are taken away. The plan, the area and the height stand beside it. <strong class="font-semibold text-ink">Floors 1, 2 and 3 are to lease.</strong></p>
+    </header>
+    <ng-template #quiet><h2 id="floors-title" class="sr-only">Floor plans, areas and heights</h2></ng-template>
+
+    <!-- 1. Which floor. Links such as /floor-plans#second or #terrace choose a floor; the old #typical and #structure still work. -->
+    <div class="fl-tabs" id="plan-levels" role="tablist" aria-label="Choose a floor">
+      <button *ngFor="let f of floors; trackBy: byId" type="button" role="tab" class="fl-tab" [id]="'floor-tab-' + f.id" [attr.aria-selected]="f === now" [attr.aria-controls]="'floor-' + f.id" [attr.tabindex]="f === now ? 0 : -1"
+              [attr.aria-label]="f.title + ', ' + f.statusLabel.toLowerCase()" (click)="pick(f)" (keydown)="keys($event)" (pointerenter)="fetch(f)">
+        <span class="fl-n" aria-hidden="true">{{ f.short }}</span><span class="fl-w" aria-hidden="true">{{ f.tab }}</span><i *ngIf="f.status === 'available'" aria-hidden="true"></i>
+      </button>
+    </div>
+
+    <div class="fl-grid">
+      <!-- 2. The opened floor (first), and 3. its plan. Side by side on computers and tablets; on phones one at a time, the switch is above them. -->
+      <div class="fl-switch" role="group" aria-label="What to show">
+        <button type="button" [attr.aria-pressed]="!plan" (click)="show(false)">Open floor</button>
+        <button type="button" [attr.aria-pressed]="plan" (click)="show(true)">Floor plan</button>
+      </div>
+
+      <figure class="fl-open" [class.is-off]="plan">
+        <div class="fl-cam" [ngClass]="'at-' + shown.id">
+          <ng-container *ngFor="let f of floors; trackBy: byId">
+            <img *ngIf="wanted[f.id]" [class.is-on]="f === shown" [src]="f.open.thumb" [attr.srcset]="f.open.thumb + ' 640w, ' + f.open.src + ' 1200w'" sizes="(min-width: 1024px) 42vw, (min-width: 768px) 56vw, 100vw"
+                 [attr.width]="f.open.width" [attr.height]="f.open.height" [alt]="f.open.alt" [attr.aria-hidden]="f === shown ? null : 'true'" loading="lazy" decoding="async" (load)="here(f)" (error)="here(f)">
+          </ng-container>
+          <span *ngFor="let t of shown.tags" class="fl-tag" [class.is-minor]="t.minor" [style.left.%]="t.x" [style.top.%]="t.y" aria-hidden="true">{{ t.text }}</span>
+        </div>
+        <button type="button" class="fl-big" (click)="enlarge(shown.open)" aria-haspopup="dialog" [attr.aria-label]="shown.open.title + '. Enlarge the picture'">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5"/></svg></button>
+        <figcaption>{{ shown.open.title }}</figcaption>
+      </figure>
+
+      <figure class="fl-plan" [class.is-off]="!plan">
+        <app-plan-stage [src]="now.plan.src" [alt]="now.plan.alt" [width]="now.plan.width" [height]="now.plan.height" (scaleChange)="zoom = $event"></app-plan-stage>
+        <div class="fl-tools" role="group" aria-label="Enlarge the plan">
+          <button type="button" (click)="zoomBy(1 / 1.6)" [disabled]="zoom <= 1" aria-label="Zoom out">−</button>
+          <button type="button" (click)="zoomBy(1.6)" [disabled]="zoom >= 6" aria-label="Zoom in">+</button>
+          <button type="button" (click)="enlarge(now.plan)" aria-haspopup="dialog" aria-label="Open the plan full screen"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5"/></svg></button>
+        </div>
+        <figcaption>{{ now.plan.title }}</figcaption>
+      </figure>
+
+      <!-- 4. The figures. Every floor is in the page for readers, search engines and assistants; the others are only hidden. -->
+      <div class="fl-info">
+        <div *ngFor="let f of floors; trackBy: byId" role="tabpanel" class="fl-card" [id]="'floor-' + f.id" [attr.aria-labelledby]="'floor-tab-' + f.id" [hidden]="f !== now">
+          <p class="fl-st" [class.is-free]="f.status === 'available'"><span aria-hidden="true"></span>{{ f.statusLabel }}</p>
+          <h3>{{ f.title }}</h3>
+          <div class="fl-num"><p><b>{{ f.area }}</b><span>{{ f.areaNote }}</span></p><p><b>{{ f.height }}</b><span>{{ f.heightNote }}</span></p></div>
+          <p class="fl-line">{{ f.line }}</p>
+          <dl><div *ngFor="let x of f.facts"><dt>{{ x.label }}</dt><dd>{{ x.value }}</dd></div></dl>
+        </div>
+        <div class="fl-act">
+          <button type="button" class="btn-primary" (click)="visit()" aria-haspopup="dialog">Schedule a visit</button>
+          <a class="btn-outline" [href]="'/' + brochure.plansHref" download data-track-source="floors">Floor plans (PDF) <span aria-hidden="true">↓</span></a>
+        </div>
+        <p class="fl-small">Areas are approximate. Pictures are indicative 3D renders.</p>
+      </div>
+    </div>
+  </div>
+</section>

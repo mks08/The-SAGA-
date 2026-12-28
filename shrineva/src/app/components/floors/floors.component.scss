@@ -1,0 +1,82 @@
+:host { display: block; --stage: #f3eee3; }
+
+/* 1. the selector: six equal keys; it stays under the header while the floor is read */
+.fl-tabs { position: sticky; z-index: 30; top: calc(var(--nav-h) + 0.35rem); display: grid; grid-template-columns: repeat(6, 1fr); gap: 0.2rem; margin-top: 1.3rem; padding: 0.3rem; border: 1px solid rgb(var(--ink) / 0.12); border-radius: 1.2rem; background: #fdfbf6; box-shadow: 0 10px 30px -20px rgb(28 24 21 / 0.45); }
+.fl-tab { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.12rem; min-height: 3.4rem; border-radius: 0.95rem; color: rgb(var(--ink)); transition: background-color 0.25s, color 0.25s; -webkit-tap-highlight-color: transparent; }
+.fl-tab:hover { background: rgb(var(--ink) / 0.05); }
+.fl-tab[aria-selected='true'] { background: #14110f; color: #fff7e8; }
+.fl-n { font-family: var(--font-display); font-size: 1.45rem; line-height: 1; }
+.fl-w { font-size: 0.75rem; font-weight: 700; line-height: 1.2; }
+.fl-tab i { position: absolute; right: 0.5rem; top: 0.5rem; width: 6px; height: 6px; border-radius: 50%; background: #1e7a4a; }
+.fl-tab[aria-selected='true'] i { background: #6fd19b; }
+@media (max-width: 379.98px) { .fl-w { font-size: 0.68rem; } .fl-tab i { right: 0.25rem; } }
+
+.fl-grid { display: grid; gap: 0.9rem; margin-top: 0.9rem; }
+.fl-switch { display: grid; grid-template-columns: 1fr 1fr; padding: 0.25rem; border-radius: 999px; background: rgb(var(--ink) / 0.07); }
+.fl-switch button { min-height: 44px; border-radius: 999px; font-size: 0.92rem; font-weight: 700; color: rgb(var(--ink) / 0.72); }
+.fl-switch [aria-pressed='true'] { background: #fdfbf6; color: rgb(var(--ink)); box-shadow: 0 1px 4px rgb(28 24 21 / 0.18); }
+
+/* 2. the opened floor: one fixed camera, so another floor reads as floors lifting away. The foot of the building (92 % down the picture) stands on the
+   same line for every floor; --k makes the higher ones a little smaller, so that nothing is ever cut. */
+.fl-open, .fl-plan { position: relative; margin: 0; overflow: hidden; border: 1px solid rgb(var(--ink) / 0.1); border-radius: 1.5rem; background: var(--stage); }
+.fl-open { height: min(88vw, 30rem); }
+.fl-cam { --k: 1; --w: min(96%, 27rem); position: absolute; left: 51%; bottom: 1rem; width: var(--w); aspect-ratio: 1200 / 1304; transform: translate3d(-50%, 7.6%, 0) scale(var(--k)); transform-origin: 50% 92.4%; transition: transform 0.7s var(--ease-smooth); }
+.fl-cam img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; opacity: 0; transition: opacity 0.45s ease; }
+.fl-cam img.is-on { opacity: 1; }
+.fl-tag { position: absolute; transform: translate(-50%, -50%) scale(calc(1 / var(--k))); padding: 0.2rem 0.55rem; border-radius: 999px; background: rgb(20 17 15 / 0.86); color: #fff7e8; font-size: 0.75rem; font-weight: 700; line-height: 1.35; white-space: nowrap; pointer-events: none; animation: flTag 0.5s ease 0.25s both; }
+@keyframes flTag { from { opacity: 0; } }
+@media (max-width: 767.98px) { .fl-tag.is-minor { display: none; } }
+.fl-open figcaption, .fl-plan figcaption { position: absolute; left: 1rem; top: 0.95rem; font-size: 0.86rem; font-weight: 700; color: rgb(var(--ink)); pointer-events: none; }
+.fl-big, .fl-tools button { display: grid; place-items: center; min-width: 44px; height: 44px; border: 1px solid rgb(var(--ink) / 0.16); border-radius: 999px; background: #fdfbf6; color: rgb(var(--ink)); font-size: 1.25rem; line-height: 1; }
+.fl-big { position: absolute; right: 0.7rem; top: 0.7rem; }
+.fl-big:hover, .fl-tools button:hover:not(:disabled) { border-color: rgb(var(--ink) / 0.5); }
+.fl-tools { position: absolute; right: 0.7rem; top: 0.7rem; display: flex; gap: 0.35rem; }
+.fl-tools button:disabled { opacity: 0.4; }
+
+/* 3. the plan */
+.fl-plan { --ps-h: min(156vw, 44rem); padding-top: 3.6rem; background: #f6f2e8; }
+
+/* 4. the figures */
+.fl-card { padding: 1.2rem 1.2rem 0.4rem; border: 1px solid rgb(var(--ink) / 0.1); border-radius: 1.5rem; background: #fdfbf6; }
+.fl-card[hidden] { display: none; }
+.fl-st { display: inline-flex; align-items: center; gap: 0.45rem; font-size: 0.82rem; font-weight: 700; color: rgb(var(--ink) / 0.7); }
+.fl-st span { width: 8px; height: 8px; border-radius: 50%; background: rgb(var(--ink) / 0.35); }
+.fl-st.is-free { color: #17633c; } .fl-st.is-free span { background: #1e7a4a; }
+.fl-card h3 { margin-top: 0.15rem; font-family: var(--font-display); font-weight: 400; font-size: 2.1rem; line-height: 1.05; letter-spacing: -0.015em; }
+.fl-num { display: grid; grid-template-columns: 1fr 1fr; gap: 0.9rem; margin-top: 0.9rem; padding-top: 0.8rem; border-top: 1px solid rgb(var(--ink)); }
+.fl-num b { display: block; font-family: var(--font-display); font-weight: 400; font-size: 1.55rem; line-height: 1.05; white-space: nowrap; }
+.fl-num span { display: block; margin-top: 0.25rem; font-size: 0.82rem; line-height: 1.35; color: rgb(var(--ink) / 0.72); }
+.fl-line { margin-top: 0.85rem; font-size: 0.95rem; line-height: 1.55; color: rgb(var(--ink) / 0.8); }
+.fl-card dl { margin-top: 0.7rem; }
+.fl-card dl div { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; padding: 0.55rem 0; border-top: 1px solid rgb(var(--ink) / 0.1); }
+.fl-card dt { flex: none; max-width: 46%; font-size: 0.85rem; color: rgb(var(--ink) / 0.72); }
+.fl-card dd { font-size: 0.9rem; font-weight: 700; line-height: 1.35; text-align: right; }
+.fl-act { display: grid; gap: 0.55rem; margin-top: 0.8rem; }
+.fl-act > * { justify-content: center; }
+.fl-small { margin-top: 0.7rem; font-size: 0.78rem; line-height: 1.45; color: rgb(var(--ink) / 0.68); }
+
+@media (max-width: 767.98px) { .fl-open.is-off, .fl-plan.is-off { display: none; } .at-fourth { --k: 0.97; } .at-terrace { --k: 0.92; } }
+@media (min-width: 768px) {
+  .fl-tabs { margin-top: 1.6rem; }
+  .fl-tab { flex-direction: row; gap: 0.6rem; min-height: 3.2rem; }
+  .fl-w { font-size: 0.92rem; } .fl-tab i { position: static; }
+  .fl-switch { display: none; }
+  .fl-grid { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 1rem; margin-top: 1rem; }
+  .fl-open { height: 34rem; } .fl-cam { --w: min(97%, 40rem); }
+  .fl-plan { --ps-h: calc(34rem - 3.7rem); }
+  .fl-info { grid-column: 1 / -1; }
+  .fl-act { display: flex; flex-wrap: wrap; }
+  .fl-card { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr); grid-template-rows: auto auto auto 1fr; column-gap: 2.4rem; padding: 1.4rem 1.6rem 1rem; }
+  .fl-card dl { grid-column: 2; grid-row: 1 / span 4; margin-top: 0; } .fl-card dl div:first-child { border-top: 0; }
+}
+/* computers: the open floor large, its figures under it, the plan in full height beside both */
+@media (min-width: 1024px) {
+  .fl-grid { grid-template-columns: minmax(0, 1fr) 23.5rem; grid-template-rows: auto 1fr; gap: 1.1rem; }
+  .fl-open { height: 31rem; } .fl-cam { --w: 44rem; left: 50.5%; bottom: 1.1rem; }
+  .fl-plan { grid-column: 2; grid-row: 1 / span 2; --ps-h: 47rem; }
+  .fl-info { grid-column: 1; }
+  .at-second { --k: 0.92; } .at-third { --k: 0.83; } .at-fourth { --k: 0.755; } .at-terrace { --k: 0.7; }
+}
+@media (min-width: 1024px) and (max-width: 1279.98px) { .fl-grid { grid-template-columns: minmax(0, 1fr) 20rem; } .fl-plan { --ps-h: 41rem; } .fl-open { height: 28rem; } .fl-cam { --w: 38.5rem; } }
+@media (prefers-reduced-motion: reduce) { .fl-cam, .fl-cam img { transition: none; } .fl-tag { animation: none; } }
+@media print { .fl-card[hidden] { display: block; margin-top: 1rem; } .fl-tabs, .fl-tools, .fl-big, .fl-act { display: none; } }

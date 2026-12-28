@@ -2,7 +2,7 @@
 
 > SHRINEVA is a commercial building for rent or lease at Plot No. D-15, Lalpur Housing Scheme, Bada Lalpur, Varanasi, Uttar Pradesh 221003, India, opposite the upcoming Apollo Hospital and about 100 m from NIFT Varanasi, on a 24 m wide north-facing road. Three open-plan floors of about 3,500 sq ft gross (about 3,100 sq ft carpet) with flexible tenant layouts can be rented or leased whole or in part. The concrete structure is complete; project completion is targeted for March 2027, subject to approvals. Images labelled as renders are indicative.
 
-Last updated: 2026-12-27. Project status as of November 2026. Source: https://shrineva.in/. Short version: https://shrineva.in/llms.txt.
+Last updated: 2026-12-28. Project status as of November 2026. Source: https://shrineva.in/. Short version: https://shrineva.in/llms.txt.
 
 ## Key facts
 - Address: Plot No. D-15, Lalpur Housing Scheme, Bada Lalpur, Varanasi, Uttar Pradesh 221003, India.
@@ -24,11 +24,11 @@ Status as of November 2026. The concrete structure is complete. Brickwork, faça
 4. Project completion: Target: March 2027. Subject to approvals.
 - Want changes to your floor? Tell the leasing team early. Changes a tenant asks for are agreed during leasing and the works continue to suit, so completion for that floor follows the agreed scope.
 - Status as of November 2026. Dates are targets and may change. The photographs show the building as it stands; renders elsewhere on this site are indicative.
-- Site photographs (taken November 2026) are on https://shrineva.in/#status: The building today; Ground level; Upper floor, looking south; Upper floor, looking north; View towards the upcoming Apollo Hospital site; View towards NIFT; The frame with lights.
+- Site photographs (taken November 2026) are on https://shrineva.in/#status: The building today; Upper floor, towards the road; Upper floor, towards the back; The main road; Towards the upcoming Apollo Hospital; Towards NIFT Varanasi.
 
 ## The building and the floors
 ### Ground level
-About 3,000 sq ft (Open to the road, parking for 12+ cars; About 279 sq m).
+About 5,600 sq ft (Complete ground area; Parking for 12+ cars, entries and the lift lobby).
 - Floor to floor: About 9.5 ft
 - Frontage: about 50 ft on a 24 m road
 - Parking: For 12+ cars
@@ -45,12 +45,40 @@ About 3,500 sq ft (Gross, on each floor; About 3,100 sq ft carpet).
 - Fire exit: On every level
 - Condition: Open shell, fitted out by the tenant
 
-### Floor by floor (the building explorer on the home page)
-- Ground floor: parking for 12+ cars, covered, with west and east entries to the lift and stair lobby.
-- First floor: commercial, about 3,500 sq ft gross (about 3,100 sq ft carpet), an open floor plate with a glass front on the road; available.
-- Second floor: commercial, about 3,500 sq ft gross (about 3,100 sq ft carpet), an open floor plate with a glass front on the road; available.
-- Third floor: commercial, about 3,500 sq ft gross (about 3,100 sq ft carpet), an open floor plate with a glass front on the road; available.
-- Fourth floor and roof: planned, open to the sky on the road side and covered behind, served by the same lift and stairs. The floors offered for lease are Floors 1 to 3.
+### Floor by floor
+- Ground level: about 5,600 sq ft complete ground area, covered parking for 12+ cars, with west and east entries to the lift and stair lobby.
+  - Plot: 49′-5½″ × 115′-6½″
+  - Front: About 50 ft on the 24 m wide main road
+  - Parking: 12+ cars, covered
+  - Entries: West and east, to the lift lobby
+  - Fire exit: To the open space at the back
+- First floor: commercial, about 3,500 sq ft gross (about 3,100 sq ft carpet), one open floor with a glass front on the main road, about 11.5 ft floor to floor; available to lease.
+  - Outline: 40′-6″ × 94′-6″
+  - Beside the lift and stairs: 23′-4½″ clear
+  - Lift: 10 passengers, serves every level
+  - Fire exit: In the back wall, at its east end
+  - Condition: Open shell, fitted out by the tenant
+- Second floor: commercial, about 3,500 sq ft gross (about 3,100 sq ft carpet), one open floor with a glass front on the main road, about 11.5 ft floor to floor; available to lease.
+  - Outline: 40′-6″ × 94′-6″
+  - Beside the lift and stairs: 23′-4½″ clear
+  - Lift: 10 passengers, serves every level
+  - Fire exit: In the back wall, at its east end
+  - Condition: Open shell, fitted out by the tenant
+- Third floor: commercial, about 3,500 sq ft gross (about 3,100 sq ft carpet), one open floor with a glass front on the main road, about 11.5 ft floor to floor; available to lease.
+  - Outline: 40′-6″ × 94′-6″
+  - Beside the lift and stairs: 23′-4½″ clear
+  - Lift: 10 passengers, serves every level
+  - Fire exit: In the back wall, at its east end
+  - Condition: Open shell, fitted out by the tenant
+- Fourth floor: planned, shown as structure: about 1,350 sq ft open to the sky on the road side and about 2,350 sq ft covered behind. The floors offered for lease are Floors 1 to 3.
+  - Road side: Open to the sky
+  - Behind: Covered, the terrace is above
+  - Columns: Same grid as the floors below
+  - Lift and stairs: Same place as below
+  - Fire exit: In the back wall, at its east end
+- Terrace (upper deck): planned, about 2,350 sq ft open to the sky above the covered part of the fourth floor, reached by stairs from the fourth floor.
+  - Place: Above the covered part of the fourth floor
+  - Way up: Stairs from the fourth floor
 
 ### What can be leased
 - A whole floor
@@ -109,11 +137,12 @@ Not stated on the site, so ask the leasing team: Fire-fighting systems and clear
 - Ring Road (NH 135B): ≈ 1 km (By road)
 - Ganjari Cricket Stadium: ≈ 20 km (By road, approx.)
 
-## 3D walkthrough (indicative renders; the design may change)
+## Walkthrough (indicative renders; the design may change)
 - The front: Brick tower, three glass floors and a bronze corner, on a 24 m wide north-facing road.
-- The front in the evening: The floors light the front from inside, and the name reads clearly from the road.
+- The front in the evening: Light runs along the brick, the floors shine through the glass and the metal corner glows from behind.
 - The street wall and the gate: Solid brick at the foot, more and more air towards the top. The metal gate repeats the pattern.
 - The walking entrance: Round bronze bars bend over the path. A blue inlay in the floor leads to the lift lobby.
+- The entrance in the evening: Every bar carries a line of light, and the path to the lift lobby is lit from the wall.
 - The east walk: A covered path along the east side, with brick, planting and timber, to the lift lobby.
 - The lift lobby: Glass towards the walk, the lift and the start of the stairs, one step above the ground level.
 - The stairs: Two wide flights to every floor. A brick veil with glass behind it brings daylight in.
@@ -227,7 +256,7 @@ Hindi page: https://shrineva.in/hi
 - Email: leasing@shrineva.in
 - Phone: +91 81140 80609 (also WhatsApp, https://wa.me/918114080609)
 - Address: Plot No. D-15, Lalpur Housing Scheme, Bada Lalpur, Varanasi, Uttar Pradesh 221003, India
-- Brochure (PDF, 8 pages, with the floor plans and the specification): downloads straight away, with no form, at https://shrineva.in/#brochure
+- Brochure (PDF): https://shrineva.in/assets/shrineva-brochure.pdf . Floor plans (PDF): https://shrineva.in/assets/shrineva-floor-plans.pdf . Both download straight away, with no form; all pages as pictures: https://shrineva.in/brochure
 - Ways to get in touch on the site: the brochure downloads straight away with no form; to schedule a visit or ask a question, use the one enquiry form (name, mobile number and email); or call, WhatsApp or write to the leasing desk above.
 
 ## Notes

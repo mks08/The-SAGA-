@@ -1,0 +1,16 @@
+<section class="ask" aria-labelledby="ask-title">
+  <div class="container-srineva ask-in">
+    <h2 id="ask-title">Ask in <em>one word.</em></h2>
+    <div class="ask-q">
+      <div class="ask-box" id="ask-box" role="search">
+        <span class="ask-av" aria-hidden="true"><svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H11l-4.2 3.6a.5.5 0 0 1-.8-.4V16H6.5A2.5 2.5 0 0 1 4 13.5z"/><path d="M12 6.2l1 2.3 2.3 1-2.3 1-1 2.3-1-2.3-2.3-1 2.3-1z" fill="currentColor" stroke="none"/></svg><i></i></span>
+        <label class="sr-only" for="ask-field">Your question for ChaiX, the leasing assistant. One word is enough.</label>
+        <input #box id="ask-field" type="text" maxlength="300" autocomplete="off" enterkeyhint="send" placeholder="3rd floor, rent, parking…" (keydown.enter)="$event.preventDefault(); ask()">
+        <button type="button" class="ask-go" (click)="ask()" aria-haspopup="dialog">Ask ChaiX</button>
+      </div>
+      <div class="ask-w" role="group" aria-label="Quick questions">
+        <button *ngFor="let w of words" type="button" (click)="ask(w)" aria-haspopup="dialog">{{ w }}</button>
+      </div>
+    </div>
+  </div>
+</section>

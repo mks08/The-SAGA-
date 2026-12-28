@@ -1,35 +1,32 @@
 import { Component, OnDestroy } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { Subscription } from 'rxjs';
-import { PLAN, PROPERTY, waLink } from '../../config/property.config';
+import { PROPERTY, mapLinks, waLink } from '../../config/property.config';
 import { HERO_DEFAULT, HERO_INTENTS, HeroIntent } from '../../config/landing.config';
-import { HERO, HERO_H, HERO_W, MediaItem } from '../../config/media.config';
+import { BROCHURE, HERO } from '../../config/media.config';
 import { KEY_FACTS } from '../../config/content.config';
 import { AnalyticsService } from '../../core/services/analytics.service';
-import { openLeadPath, openLightbox } from '../../core/ui-events';
+import { openLeadPath } from '../../core/ui-events';
+import { HERO_LIGHTS } from './hero-lights';
 
 /**
- * Home hero: the answer to "what, where, how big, what next" on the first screen.
- * One render of the building (preloaded, so it paints first), the headline, two actions, the contact line, and the six
- * facts a tenant checks first (frontage, road, parking, lift, floor size, fire exit) in a bar under it.
+ * Home hero: the answer to "what, where, how big, what next" on the first screen, dark like the cover of the brochure.
+ * The building in the evening (preloaded, so it paints first), the headline, visit, brochure and location, the contact line and the six facts a
+ * tenant checks first. On every load the lights of the building go on floor by floor: see "The opening" in the README, index.html and hero-lights.ts.
  */
 @Component({
   selector: 'app-home-hero',
   templateUrl: './home-hero.component.html',
+  styleUrls: ['./home-hero.component.scss'],
 })
 export class HomeHeroComponent implements OnDestroy {
-  property = PROPERTY;
-  plan = PLAN;
-  image = HERO;
-  facts = KEY_FACTS;
-  waHref = waLink();
-
-  /** The hero picture as the image viewer shows it (press the picture to enlarge it). */
-  private heroItem: MediaItem = {
-    id: 'hero', group: 'Home', title: 'SHRINEVA, from the road',
-    caption: 'The building from the 24 m road: a brick tower, three glass floors and a bronze corner, behind a brick street wall.',
-    alt: HERO.alt, src: HERO.large, thumb: HERO.small, width: HERO_W, height: HERO_H,
-  };
+  readonly property = PROPERTY;
+  readonly image = HERO;
+  readonly lights = HERO_LIGHTS;
+  readonly facts = KEY_FACTS;
+  readonly brochure = BROCHURE;
+  readonly waHref = waLink();
+  readonly mapHref = mapLinks().open;
 
   /**
    * Google Ads message match: /?intent=healthcare | office | retail | floor swaps the headline and sub-headline to what the
@@ -47,19 +44,12 @@ export class HomeHeroComponent implements OnDestroy {
     });
   }
 
-  enlarge(): void {
-    openLightbox({ items: [this.heroItem], disclaimer: 'Indicative 3D render. Construction is ongoing and the design is subject to change.' });
-  }
-
   openPopup() {
     this.analytics.event('site_visit_click', { source: 'hero' });
     openLeadPath({ source: 'hero', path: 'visit' });
   }
 
-  openBrochure() {
-    this.analytics.event('brochure_click', { source: 'hero' });
-    openLeadPath({ source: 'hero', path: 'brochure' });
-  }
+  track(what: string) { this.analytics.event(what === 'location' ? 'map_open_click' : what, { source: 'hero' }); }
 
   ngOnDestroy(): void { this.sub.unsubscribe(); }
 }

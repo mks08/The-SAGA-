@@ -4,12 +4,14 @@ import type { Lang } from '../../config/chaix.knowledge';
 export interface ChaixText {
   launcher: string;
   launcherAria: string;
-  /** The speech bubble beside the launcher: first "How can I help you?", a few seconds later "My name is ChaiX" with "Online". */
+  /** What the launcher says as a page opens: first "How can I help you?", a few seconds later "My name is ChaiX" with "Online", then its own name. */
   promptHelp: string;
+  /** Under it: one word is enough. */
+  promptHelpSub: string;
   promptName: string;
   online: string;
-  promptAria: string;
-  promptDismiss: string;
+  /** At rest the second line of the launcher rolls through these one-word questions. */
+  examples: string[];
   dialog: string;
   title: string;
   subtitle: string;
@@ -37,8 +39,7 @@ export interface ChaixText {
   chatSentWith: string;
   /** The line under the question box: what makes the team's reply useful. */
   formHint: string;
-  /** The "Most asked" strip pinned above the message box. */
-  pinnedLabel: string;
+  /** The one-word questions pinned above the message box. */
   pinnedAria: string;
   loadError: string;
   chatLog: string;
@@ -50,14 +51,14 @@ export const CHAIX_EN: ChaixText = {
   launcher: 'Ask ChaiX',
   launcherAria: 'Ask ChaiX, the SHRINEVA leasing assistant',
   promptHelp: 'How can I help you?',
+  promptHelpSub: 'One word is enough',
   promptName: 'My name is ChaiX',
   online: 'Online',
-  promptAria: 'ChaiX, the SHRINEVA leasing assistant. How can I help you?',
-  promptDismiss: 'Hide this message',
+  examples: ['3rd floor', 'Floor plan', 'Rent', 'Parking', 'Location'],
   dialog: 'ChaiX, the SHRINEVA leasing assistant',
   title: 'ChaiX',
-  subtitle: 'SHRINEVA leasing assistant',
-  placeholder: 'Ask about floors, location, plans…',
+  subtitle: 'Leasing assistant',
+  placeholder: 'One word is enough: 3rd floor, rent…',
   inputLabel: 'Your question',
   send: 'Send',
   close: 'Close',
@@ -78,8 +79,7 @@ export const CHAIX_EN: ChaixText = {
   thanks: (n, p, e) => `Thank you, ${n}. Your question has gone to the leasing team.\n• They will reply on ${e} or call ${p}\n• Your chat so far went with it, so you need not repeat it\n• You can keep asking me anything in the meantime`,
   chatSentWith: 'The chat so far is sent with it, so you do not have to repeat it.',
   formHint: 'It helps to mention your business, the space you need and your parking need.',
-  pinnedLabel: 'Most asked',
-  pinnedAria: 'Most asked questions. Tap one to get the answer.',
+  pinnedAria: 'Quick questions. Tap one to get the answer.',
   loadError: 'I could not start just now. Please call or WhatsApp the leasing team, or try again in a moment.',
   chatLog: 'Conversation with ChaiX',
   suggestions: 'Suggested questions',
@@ -90,14 +90,14 @@ export const CHAIX_HI: ChaixText = {
   launcher: 'ChaiX से पूछें',
   launcherAria: 'ChaiX से पूछें, SHRINEVA की लीज़िंग असिस्टेंट',
   promptHelp: 'मैं आपकी कैसे मदद करूँ?',
+  promptHelpSub: 'एक शब्द काफ़ी है',
   promptName: 'मेरा नाम ChaiX है',
   online: 'ऑनलाइन',
-  promptAria: 'ChaiX, SHRINEVA की लीज़िंग असिस्टेंट। मैं आपकी कैसे मदद करूँ?',
-  promptDismiss: 'यह संदेश छिपाएँ',
+  examples: ['तीसरी मंज़िल', 'फ़्लोर प्लान', 'किराया', 'पार्किंग', 'लोकेशन'],
   dialog: 'ChaiX, SHRINEVA की लीज़िंग असिस्टेंट',
   title: 'ChaiX',
-  subtitle: 'SHRINEVA लीज़िंग असिस्टेंट',
-  placeholder: 'मंज़िल, लोकेशन, प्लान के बारे में पूछें…',
+  subtitle: 'लीज़िंग असिस्टेंट',
+  placeholder: 'एक शब्द काफ़ी है: किराया, प्लान…',
   inputLabel: 'आपका सवाल',
   send: 'भेजें',
   close: 'बंद करें',
@@ -118,8 +118,7 @@ export const CHAIX_HI: ChaixText = {
   thanks: (n, p, e) => `धन्यवाद, ${n}। आपका सवाल लीज़िंग टीम तक पहुँच गया है।\n• वे ${e} पर जवाब देंगे या ${p} पर कॉल करेंगे\n• अब तक की बातचीत साथ गई है, इसलिए दोबारा बताने की ज़रूरत नहीं\n• तब तक आप मुझसे कुछ भी पूछ सकते हैं`,
   chatSentWith: 'अब तक की बातचीत साथ में जाती है, इसलिए दोबारा बताने की ज़रूरत नहीं।',
   formHint: 'अपना व्यवसाय, ज़रूरी जगह और पार्किंग की ज़रूरत लिखें तो जवाब ज़्यादा काम का होगा।',
-  pinnedLabel: 'अक्सर पूछे जाने वाले सवाल',
-  pinnedAria: 'अक्सर पूछे जाने वाले सवाल। जवाब के लिए किसी एक पर टैप करें।',
+  pinnedAria: 'झटपट सवाल। जवाब के लिए किसी एक पर टैप करें।',
   loadError: 'अभी शुरू नहीं हो पाया। कृपया लीज़िंग टीम को कॉल या WhatsApp करें, या थोड़ी देर बाद कोशिश करें।',
   chatLog: 'ChaiX के साथ बातचीत',
   suggestions: 'सुझाए गए सवाल',

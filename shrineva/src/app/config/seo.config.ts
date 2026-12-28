@@ -33,7 +33,7 @@ const domain = PROPERTY.domain.canonical;
  * Search engines learn to ignore a lastmod that changes on every build, so change it only when a page's text, pictures or plans change.
  * The date of the building status is separate (PROJECT_STATUS.updatedISO in content.config.ts).
  */
-export const SITE_UPDATED = '2026-12-27';
+export const SITE_UPDATED = '2026-12-28';
 
 /**
  * IndexNow key (https://www.indexnow.org). Bing, Yandex and other engines that take IndexNow pings are told about new and
@@ -60,11 +60,11 @@ export const SEO_ROUTES: RouteSeo[] = [
   {
     path: 'floor-plans',
     title: 'Floor Plans & Area: Commercial Building, Varanasi | SHRINEVA',
-    description: 'Floor plans for SHRINEVA, Varanasi: ground level and three identical open floors of about 3,500 sq ft gross, with lift, fire exit and parking. PDF.',
+    description: 'Floor plans of SHRINEVA, Varanasi: ground level, three open floors of about 3,500 sq ft, fourth floor and terrace, with areas, heights and a PDF.',
     h1: 'Floor Plans',
     priority: 0.9,
     changefreq: 'monthly',
-    image: `${domain}/assets/images/og-shrineva-front.jpg`,
+    image: `${domain}/assets/images/shrineva-share.jpg`,
   },
   {
     path: 'healthcare-diagnostic-space',
@@ -107,6 +107,15 @@ export const SEO_ROUTES: RouteSeo[] = [
     changefreq: 'weekly',
   },
   {
+    path: 'brochure',
+    title: 'SHRINEVA Brochure & Floor Plans PDF | Bada Lalpur, Varanasi',
+    description: 'Download the SHRINEVA brochure and floor plans (PDF): commercial space for lease in Bada Lalpur, Varanasi. See every page, the areas and the map.',
+    h1: 'SHRINEVA brochure and floor plans',
+    priority: 0.9,
+    changefreq: 'monthly',
+    image: `${domain}/assets/images/shrineva-share.jpg`,
+  },
+  {
     path: 'about',
     title: 'About SHRINEVA: Commercial Building for Lease, Varanasi',
     description: 'About SHRINEVA, a commercial building leased directly by its owner in Bada Lalpur, Varanasi: open floors, parking, lift, location and how leasing works.',
@@ -116,8 +125,8 @@ export const SEO_ROUTES: RouteSeo[] = [
   },
   {
     path: 'walkthrough',
-    title: 'Walkthrough Film, Map & 3D | SHRINEVA, Bada Lalpur, Varanasi',
-    description: 'Watch the 50-second SHRINEVA film, see the map of Bada Lalpur around the plot, then open the building in 3D. Renders are indicative and may change.',
+    title: 'Walkthrough Film, Map & Pictures | SHRINEVA, Varanasi',
+    description: 'Watch the 50-second SHRINEVA film, walk from the road to the open floors picture by picture, and see the map of Bada Lalpur and the site as it stands.',
     h1: 'Walk through SHRINEVA before you visit',
     priority: 0.8,
     changefreq: 'monthly',

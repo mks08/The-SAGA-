@@ -2,7 +2,7 @@
  * Deferred start of the Angular app (used by scripts/prerender.js).
  *
  * Every page is already complete HTML: text, images, links, plans and structured data are all in the file, and the CSS animations
- * (splash, hero entrance) run without JavaScript. The JavaScript only adds behaviour (menus, forms, the 3D view, the chat). So the
+ * (the opening, hero entrance) run without the app. The JavaScript only adds behaviour (menus, forms, the 3D view, the chat). So the
  * app bundle is not loaded while the page is first being painted; it is fetched quietly once the page has loaded and painted, and starts:
  *
  *   - on the visitor's first touch, scroll, key press or real mouse movement (so it is usually ready before they tap anything), or
@@ -36,10 +36,14 @@ function bootLoader(files) {
     }
   }
   // Only the visitor's own actions count (a script-made event never starts the app).
+  // While the opening runs (index.html) a scroll or a moving mouse only leaves a note: the app starts when the opening is over, so nothing
+  // competes with the animation. A press starts it at once.
   function touched(e) {
     if (e && e.isTrusted === false) return;
+    if (w.__svOpen && !(e && (e.type === 'click' || e.type === 'keydown'))) { wanted = 1; return; }
     if (d.readyState === 'complete') start(); else wanted = 1;
   }
+  w.__svOpened = function () { if (wanted && d.readyState === 'complete') start(); };
   // When a page appears under a resting mouse the browser reports the pointer's position once, without any movement. That
   // first report only marks where the pointer rests; the app starts when the pointer actually moves away from it.
   function moved(e) {
@@ -81,7 +85,7 @@ function bootLoader(files) {
   // Nothing is requested before the page has loaded and painted (so the first paint never competes with the app), then the bundle is
   // fetched quietly (1.2 s later) and started (4 s later) unless a touch, scroll or key press has started it already.
   function ahead() {
-    if (wanted || w.location.hash.length > 1) return start();
+    if ((wanted && !w.__svOpen) || w.location.hash.length > 1) return start();
     setTimeout(function () {
       var c = navigator.connection;
       if (state || (c && (c.saveData || /(^|-)2g$/.test(c.effectiveType || '')))) return;
@@ -91,7 +95,7 @@ function bootLoader(files) {
         d.head.appendChild(l);
       }
     }, 1200);
-    setTimeout(start, 4000);
+    setTimeout(function () { if (w.__svOpen) wanted = 1; else start(); }, 4000);
   }
   var parts = 0;
   function part() { if (++parts === 2) ahead(); }

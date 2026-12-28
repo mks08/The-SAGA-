@@ -1,13 +1,13 @@
 # ChaiX, the SHRINEVA leasing assistant
 
-ChaiX is the chat assistant on the site. Its round avatar (with a green "online" dot) sits at the bottom right of every page, above
-the phone action bar on phones and above the WhatsApp button on larger screens. When a page loads it says **"How can I help you?"**
-(about half a second after load, for 6.5 s); on the first page of a visit it then says **"My name is ChaiX · Online"** (6 s) and tucks
-away, leaving only the avatar. Later pages of the same visit repeat "How can I help you?" up to three pages in all; the cross on the
-bubble keeps it away for the rest of the visit. It is held back while a dialog, the menu or a form field is in use. Pressing the
-avatar or the bubble opens the window. It answers questions about the building from the project's own facts, shows the most-asked
-questions pinned above the message box, and lets a visitor send a question to the leasing team (name, mobile number, email and the
-question; the chat so far goes with it).
+ChaiX is the chat assistant on the site. It stands at the bottom right of every page: a dark pill with the brass avatar and a green
+"online" dot, above the phone action bar on phones and above the WhatsApp button on larger screens. On the first page of a visit it
+says **"How can I help you? One word is enough"** (6 s), then **"My name is ChaiX · Online"** (5 s), and rests as **"Ask ChaiX"** while it
+shows questions of one word ("3rd floor", "Rent"). While the page is scrolled down only the avatar stays; scrolling up opens the pill
+again. It steps aside for the menu, dialogs, form fields and the buttons of the first screen. On the home page the strip **"Ask in one
+word"** (`components/ask-bar`) opens it with a question. The window answers from the project's own facts, shows pictures (the opened floor,
+a plan, the map) right after the short answer, keeps questions of one word above the message box, and lets a visitor send a question to
+the leasing team (name, mobile number, email and the question; the chat so far goes with it).
 
 **What it is not:** ChaiX is not a live AI model. Every answer is written in `src/app/config/chaix.knowledge.ts`, drawn from the same
 configs as the pages and the brochure, and each visitor question is matched to one of those answers. That is deliberate: it can
@@ -20,7 +20,7 @@ never invent a figure, a rent, an approval or a date. When something is not conf
 | Everything ChaiX knows (answers in English and Hindi, matching words, the pinned questions) | `src/app/config/chaix.knowledge.ts` |
 | The matching engine (reads a question, picks the answers, builds chips and buttons) | `src/app/core/chaix/chaix-engine.ts` |
 | How an answer is drawn (labels, bullets, bold names, tap-to-call and tap-to-write links) | `src/app/components/chaix/chaix.format.ts` |
-| The avatar dock, the speech bubble and its timings (`BUBBLE_*`, state kept in `sessionStorage` key `shrineva.chaix.intro`), the chat window (panel, pinned strip, send-to-team form) | `src/app/components/chaix/chaix.component.{ts,html,scss}`, words in `chaix.text.ts` (English and Hindi) |
+| The launcher and what it says (`SAY_*`, `EXAMPLE_*`, state kept in `sessionStorage` key `shrineva.chaix.intro`), the chat window (panel, pinned words, send-to-team form) | `src/app/components/chaix/chaix.component.{ts,html,scss}`, words in `chaix.text.ts` (English and Hindi) |
 | Open it from any button | `openChaix({ question?, source? })` in `src/app/core/ui-events.ts` |
 | The build test (questions, wording rules, structure) | `scripts/test-chaix.js` (runs after every `npm run build`) |
 | The enquiry handler | `src/api/lead.php` (kind `chaix`) |
@@ -34,9 +34,11 @@ reaches for the button, so the page itself stays light.
    spelling mistakes are tolerated.
 2. Each entry's `keys` (words or phrases) are scored; longer phrases score higher, and "weak" keys written `'~word'` count only
    together with another key (so "good" alone does not pull in a business answer).
-3. Floor words ("second floor"), sizes ("I need 1,500 sq ft") and business types ("bank", "clinic", "gym") get their own handling.
+3. A message that is nothing but a floor ("3rd", "2", "ground", "gf") is that floor, and "3rd floor plan" is the plan of exactly that floor
+   (`FLOOR_ENTRIES`, `PLAN_ENTRIES`). Floor words ("second floor"), sizes ("I need 1,500 sq ft") and business types ("bank", "clinic", "gym") get their own handling.
 4. One or two entries are composed into the reply. The reply carries up to three follow-up buttons and up to three action buttons
-   (Floor plans, 3D explorer, Schedule a visit, Send my question to the team). A follow-up never repeats a pinned question.
+   (Floor plans, See the floors opened, Schedule a visit, Send my question to the team) and up to three pictures (`pics`), each a link
+   to its place on the site. A follow-up never repeats a pinned question.
 5. A question nothing matches gets the "not covered" answer, which offers the most-asked questions and the send-to-team form.
 
 ## How answers look
@@ -64,7 +66,7 @@ as HTML, so an answer cannot inject markup.
 - **A new kind of business:** add it to the business list near `suit(...)` in the knowledge file: its keys, the "For <business>"
   points, and its follow-ups. Every business answer has the same sections in the same order: lead line, Location, Floor, Parking and
   access, For <business>, Next step.
-- **The pinned "Most asked" questions:** edit `PINNED`. Each needs an English and a Hindi label, and typing the label must reach the
+- **The pinned questions of one word:** edit `PINNED`. Each needs an English and a Hindi label, and typing the label must reach the
   same entry (the test checks it).
 - **Hindi:** write it into the entry's `hi` text. Have a Hindi reader read new Hindi wording before it goes live.
 
@@ -93,8 +95,7 @@ the browser posts to `/api/lead.php` with kind `chaix`:
   visitor per 10 minutes; a hidden field catches bots; only the site's own host may post.
 - If the handler is unreachable the form tries FormSubmit as a backup, and if both fail it keeps what the visitor typed and shows the
   phone and WhatsApp numbers. It never shows "sent" unless delivery was confirmed.
-- Nothing is sent anywhere until the visitor presses Send. Analytics events (`chaix_prompt_show`, `chaix_prompt_click`,
-  `chaix_prompt_dismiss`, `chaix_open`, `chaix_close`, `chaix_question`, `chaix_language`, `chaix_action`, `chaix_form_open`,
+- Nothing is sent anywhere until the visitor presses Send. Analytics events (`chaix_open`, `chaix_close`, `chaix_question`, `chaix_language`, `chaix_action`, `chaix_form_open`,
   `lead_form_error`) carry counts and topic names only, never typed text. The
   chat lives in the browser's memory only, so a reload starts a new one. This also means a question ChaiX could not answer is only
   seen by the team if the visitor sends it.
@@ -106,8 +107,8 @@ see the example in `src/api/config.php`).
 
 - `node scripts/test-chaix.js`: questions in English and Hindi, every specification row, every not-confirmed item, wording rules,
   point-wise structure, the formatter. It runs automatically after `npm run build`.
-- Avatar and bubble: load any page with a fresh tab (clear `sessionStorage`); "How can I help you?" appears, then "My name is ChaiX";
-  on `/hi` the bubble is in Hindi. Check it at 320 px wide and in landscape: it must not cover the action bar or the menu.
+- Launcher: load any page with a fresh tab (clear `sessionStorage`); "How can I help you?" appears, then "My name is ChaiX"; on `/hi` it
+  speaks Hindi. Check it at 320 px wide and in landscape: it must not cover the action bar or the menu.
 - Window: open it on a phone-size and a desktop-size page; tap a pinned question; type a business question ("how is this suitable
   for a bank"); switch to हिन्दी; open Send my question to the team, press Send once with the fields empty (every error should show),
   then with real values.

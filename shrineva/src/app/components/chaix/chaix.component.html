@@ -1,25 +1,22 @@
 <!--
-  ChaiX, the SHRINEVA leasing assistant. The dock is on every page and every screen size: a round avatar with a green "online" dot, and
-  beside it a speech bubble that says "How can I help you?" as the page loads, then "My name is ChaiX · Online" a few seconds later,
-  then leaves only the avatar. Phones: the dock sits above the Call / WhatsApp / Visit bar.
+  ChaiX, the SHRINEVA leasing assistant. The launcher is on every page and every screen: a dark pill with the brass avatar, a green "online" dot and two
+  short lines. It greets on the first page of a visit, then shows questions of one word. While the page is scrolled down only the avatar stays.
+  Phones: above the Call / WhatsApp / Visit bar; on the first screen, where its place can be over a button, only the avatar in the bottom corner.
 -->
-<div *ngIf="!open" class="chaix-dock" role="region" aria-label="ChaiX" [class.is-away]="away" [class.has-bubble]="bubble !== 'none'" [class.hi-copy]="hindiUi" [attr.lang]="hindiUi ? 'hi' : null">
-  <div *ngIf="bubble !== 'none'" class="chaix-bubble" [class.is-name]="bubble === 'name'" role="group" [attr.aria-label]="ui.promptAria"
-       (pointerenter)="holdBubble()" (pointerleave)="releaseBubble()" (focusin)="holdBubble()" (focusout)="releaseBubble()">
-    <button type="button" class="chaix-bubble-main" (click)="openFromBubble()">
-      <span class="b-line">{{ bubble === 'help' ? ui.promptHelp : ui.promptName }}</span>
-      <span *ngIf="bubble === 'name'" class="b-sub"><i class="b-dot" aria-hidden="true"></i>{{ ui.online }}</span>
-    </button>
-    <button type="button" class="chaix-bubble-x" (click)="dismissBubble()" [attr.aria-label]="ui.promptDismiss">
-      <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
-    </button>
-  </div>
-
+<div *ngIf="!open" class="chaix-dock" role="region" aria-label="ChaiX" [class.is-away]="away" [class.is-early]="early" [class.is-small]="small || low" [class.is-low]="low" [class.hi-copy]="hindiUi" [attr.lang]="hindiUi ? 'hi' : null">
   <button type="button" class="chaix-launcher" (click)="openFrom({ source: 'launcher' })" (pointerenter)="warm()" (focus)="warm()"
           aria-haspopup="dialog" [attr.aria-label]="ui.launcherAria" id="chaix-launcher">
-    <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H11l-4.2 3.6a.5.5 0 0 1-.8-.4V16H6.5A2.5 2.5 0 0 1 4 13.5z"/><path d="M12 6.6l.9 2 2 .9-2 .9-.9 2-.9-2-2-.9 2-.9z" fill="currentColor" stroke="none"/></svg>
-    <i class="chaix-online" aria-hidden="true"></i>
-    <span class="chaix-launcher-label" aria-hidden="true">{{ ui.launcher }}</span>
+    <span class="l-av" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H11l-4.2 3.6a.5.5 0 0 1-.8-.4V16H6.5A2.5 2.5 0 0 1 4 13.5z"/><path d="M12 6.2l1 2.3 2.3 1-2.3 1-1 2.3-1-2.3-2.3-1 2.3-1z" fill="currentColor" stroke="none"/></svg>
+      <i class="chaix-online"></i>
+    </span>
+    <span class="l-tx" aria-hidden="true">
+      <ng-container [ngSwitch]="say">
+        <span *ngSwitchCase="'help'" class="l-say"><b>{{ ui.promptHelp }}</b><span>{{ ui.promptHelpSub }}</span></span>
+        <span *ngSwitchCase="'name'" class="l-say"><b>{{ ui.promptName }}</b><span>{{ ui.online }}</span></span>
+        <span *ngSwitchDefault class="l-say"><b>{{ ui.launcher }}</b><span class="l-roll"><i *ngFor="let x of [ui.examples[example]]">{{ x }}</i></span></span>
+      </ng-container>
+    </span>
   </button>
 </div>
 
@@ -52,7 +49,7 @@
         <!-- The visitor's own words stay plain text. ChaiX's answers are drawn from their parts (labels, lists, sentences, links), never as HTML. -->
         <p *ngIf="m.from === 'me'" class="bubble">{{ m.text }}</p>
         <div *ngIf="m.from === 'bot'" class="bubble rich">
-          <ng-container *ngFor="let b of m.blocks">
+          <ng-container *ngFor="let b of m.blocks; let first = first">
             <ng-container [ngSwitch]="b.k">
               <p *ngSwitchCase="'h'" class="b-h"><ng-container *ngTemplateOutlet="parts; context: { $implicit: b.segs }"></ng-container></p>
               <ul *ngSwitchCase="'ul'" class="b-ul">
@@ -61,6 +58,12 @@
               <hr *ngSwitchCase="'sep'" class="b-sep" aria-hidden="true">
               <p *ngSwitchDefault class="b-p"><ng-container *ngTemplateOutlet="parts; context: { $implicit: b.segs }"></ng-container></p>
             </ng-container>
+            <!-- Right after the short answer: the opened floor, a plan, the map. A tap leads to its place on the site. -->
+            <div *ngIf="first && m.pics.length" class="pics">
+              <a *ngFor="let p of m.pics" class="pic" [class.is-tall]="p.tall" [href]="p.href" (click)="goPic(p, $event)">
+                <img [src]="p.src" [alt]="p.alt" [attr.width]="p.width" [attr.height]="p.height" loading="eager" decoding="async"><span>{{ p.label }}</span>
+              </a>
+            </div>
           </ng-container>
         </div>
 
@@ -70,6 +73,7 @@
               <a *ngSwitchCase="'tel'" class="pill" [href]="'tel:' + a.href">{{ a.label }}</a>
               <a *ngSwitchCase="'whatsapp'" class="pill" [href]="waHref" target="_blank" rel="noopener noreferrer">{{ a.label }}</a>
               <a *ngSwitchCase="'url'" class="pill" [href]="a.href" target="_blank" rel="noopener noreferrer">{{ a.label }} <span aria-hidden="true">↗</span></a>
+              <a *ngSwitchCase="'file'" class="pill" [href]="a.href" download data-track-source="chaix">{{ a.label }} <span aria-hidden="true">↓</span></a>
               <a *ngSwitchCase="'route'" class="pill" [href]="a.href" (click)="go(a, $event)">{{ a.label }} <span aria-hidden="true">→</span></a>
               <button *ngSwitchDefault type="button" class="pill pill-solid" (click)="run(a)" aria-haspopup="dialog">{{ a.label }}</button>
             </ng-container>
@@ -101,7 +105,7 @@
         <div>
           <label class="field-label" for="chaix-phone">{{ lt.phone }} *</label>
           <input id="chaix-phone" type="tel" inputmode="numeric" class="field-input" [class.is-invalid]="invalid('phone')" formControlName="phone"
-                 autocomplete="tel-national" maxlength="14" [attr.placeholder]="lt.phonePh" enterkeyhint="next"
+                 autocomplete="tel" maxlength="17" [attr.placeholder]="lt.phonePh" enterkeyhint="next"
                  [attr.aria-invalid]="invalid('phone')" [attr.aria-describedby]="invalid('phone') ? 'chaix-phone-err' : null">
           <p class="field-error" *ngIf="invalid('phone')" id="chaix-phone-err">{{ lt.errPhone }}</p>
         </div>
@@ -136,9 +140,8 @@
     </div>
 
     <footer class="chaix-foot" *ngIf="!formOpen" [class.is-compact]="compact">
-      <!-- The most-asked questions stay pinned here for the whole chat; the visitor can still type anything. -->
+      <!-- Questions of one word stay pinned here for the whole chat; the visitor can still type anything. -->
       <div class="pinned" *ngIf="pinned.length && !compact" role="group" [attr.aria-label]="t.pinnedAria" [attr.lang]="lang === 'hi' ? 'hi' : 'en'">
-        <p class="pinned-label" aria-hidden="true">{{ t.pinnedLabel }}</p>
         <div class="pinned-row">
           <button *ngFor="let c of pinned" type="button" class="chip" [disabled]="busy" (click)="askChip(c, 'pinned')">{{ c.label }}</button>
         </div>

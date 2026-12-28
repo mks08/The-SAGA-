@@ -30,28 +30,30 @@ export class MobileCtaComponent implements AfterViewInit, OnDestroy {
 
   /** True while the page's own main button is on screen. */
   aside = false;
+  private drawn = false;
   private io?: IntersectionObserver;
   private sub?: Subscription;
   private readonly browser: boolean;
 
   constructor(private analytics: AnalyticsService, private lang: PageLangService, private router: Router, private zone: NgZone, @Inject(DOCUMENT) private doc: Document, @Inject(PLATFORM_ID) platformId: object) {
     this.browser = isPlatformBrowser(platformId);
+    // The home page opens on its own buttons: there the bar starts aside, also in the pre-rendered page, so it never jumps away.
+    this.sub = this.router.events.pipe(filter((e): e is NavigationEnd => e instanceof NavigationEnd)).subscribe((e) => { this.aside = e.urlAfterRedirects.split(/[?#]/)[0] === '/'; if (this.drawn) this.watch(); });
   }
 
   ngAfterViewInit(): void {
     if (!this.browser || typeof IntersectionObserver === 'undefined') return;
-    this.sub = this.router.events.pipe(filter((e) => e instanceof NavigationEnd)).subscribe(() => this.watch());
+    this.drawn = true;
     this.watch();
   }
   ngOnDestroy(): void { this.io?.disconnect(); this.sub?.unsubscribe(); }
 
   private watch(): void {
     this.io?.disconnect();
-    this.aside = false;
     // after the new page has been drawn
     setTimeout(() => {
       const main = this.doc.getElementById('hero-visit-btn');
-      if (!main) return;
+      if (!main) { this.zone.run(() => { this.aside = false; }); return; }
       this.zone.runOutsideAngular(() => {
         this.io = new IntersectionObserver(([e]) => { const v = e.intersectionRatio > 0.6; if (v !== this.aside) this.zone.run(() => { this.aside = v; }); }, { threshold: [0, 0.6, 1] });
         this.io.observe(main);

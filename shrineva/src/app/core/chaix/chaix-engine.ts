@@ -6,7 +6,8 @@
  *
  *   1. Clean the message (lower-case, punctuation, "sq.ft" / "1st" / "floor 2" forms, Devanagari words mapped to the English
  *      words the knowledge base uses) and cut it into stemmed words.
- *   2. Find the floor the visitor names ("2nd floor", "top floor", "पहली मंज़िल"): a floor is a qualifier, not a topic.
+ *   2. Find the floor the visitor names ("2nd floor", "top floor", "पहली मंज़िल"): a floor is a qualifier, not a topic. A message that is nothing
+ *      but a floor ("3rd", "2", "ground", "gf") is that floor too: many people type one word.
  *   3. Find an area need ("2,000 sq ft", "1000 to 1500 sqft", "need 800") and answer it against the real floor sizes.
  *   4. Match every key phrase of every entry against the words. Longer phrases win over shorter ones that sit inside them, so
  *      "how much space" is about area and not about rent; a one-letter typo in a long word still matches.
@@ -14,18 +15,21 @@
  *      confirmed. Nothing is ever invented: the text of every answer comes from the knowledge base.
  */
 import {
-  ACTIONS, ActionKind, Bi, ChaixAction, FLOOR_AWARE, FLOOR_ENTRIES, GROUND_AWARE, KB, KbEntry, Lang, PINNED, SUIT_IDS, UNKNOWN, ans, pts,
+  ACTIONS, ActionKind, Bi, ChaixAction, FLOOR_AWARE, FLOOR_ENTRIES, GROUND_AWARE, KB, KbEntry, Lang, PINNED, PLAN_ENTRIES, SUIT_IDS, UNKNOWN, ans, pts,
 } from '../../config/chaix.knowledge';
 import { MARKETING_AREA } from '../../config/property.config';
 
 export interface ChaixChip { id: string; label: string }
 export interface ResolvedAction { kind: ActionKind; label: string; href?: string; text?: string }
+export interface ResolvedPic { src: string; alt: string; width: number; height: number; label: string; href: string; tall: boolean }
 export interface ChaixReply {
   text: string;
   /** Ids of the entries that answered ('unknown' when nothing matched). Used for analytics and the summary sent with a callback. */
   ids: string[];
   titles: string[];
   matched: boolean;
+  /** Pictures under the answer: the opened floor, a plan, the map. */
+  pics: ResolvedPic[];
   actions: ResolvedAction[];
   chips: ChaixChip[];
   /** True when the visitor asked to be called: the chat opens its number form straight away. */
@@ -48,6 +52,7 @@ const SYNONYMS: Record<string, string> = {
   'अपोलो': 'apollo', 'अस्पताल': 'hospital', 'हॉस्पिटल': 'hospital', 'निफ्ट': 'nift', 'रिंग': 'ring', 'स्टेशन': 'station', 'एयरपोर्ट': 'airport', 'हवाई': 'airport',
   'क्लिनिक': 'clinic', 'डॉक्टर': 'doctor', 'पैथोलॉजी': 'pathology', 'लैब': 'lab', 'बैंक': 'bank', 'ऑफिस': 'office', 'ऑफ़िस': 'office', 'दफ्तर': 'office', 'कार्यालय': 'office',
   'दुकान': 'showroom', 'शोरूम': 'showroom', 'रेस्तरां': 'restaurant', 'रेस्टोरेंट': 'restaurant', 'कैफ़े': 'cafe', 'कैफे': 'cafe', 'कोचिंग': 'coaching', 'जिम': 'gym', 'व्यवसाय': 'business', 'व्यापार': 'business', 'कारोबार': 'business',
+  'गेट': 'gate', 'प्रवेश': 'entrance', 'एंट्री': 'entry', 'दरवाज़ा': 'gate', 'दरवाजा': 'gate', 'टेरेस': 'terrace', 'चौथी': 'fourth', 'चौथा': 'fourth', 'भूकंप': 'earthquake', 'स्ट्रक्चर': 'structure', 'गाड़ी': 'car', 'बाइक': 'bike', 'होटल': 'hotel', 'नेट': 'internet', 'एसी': 'ac',
   'नमस्ते': 'namaste', 'नमस्कार': 'namaskar', 'धन्यवाद': 'thanks', 'शुक्रिया': 'thanks', 'उपलब्ध': 'available', 'खाली': 'vacant', 'निर्माण': 'construction', 'निर्माणाधीन': 'construction', 'तैयार': 'ready',
   'कब': 'when', 'कितना': 'kitna', 'कितनी': 'kitna', 'कितने': 'kitna', 'क्या': 'kya', 'कौन': 'who', 'फायर': 'fire', 'सुरक्षा': 'safety', 'पानी': 'water', 'बिजली': 'electricity', 'वॉशरूम': 'washroom', 'शौचालय': 'washroom',
   'लीज़': 'lease', 'लीज': 'lease', 'ब्रोकर': 'broker', 'हिंदी': 'hindi', 'हिन्दी': 'hindi', 'वास्तु': 'vastu', 'तस्वीर': 'photos', 'तस्वीरें': 'photos', 'वीडियो': 'video', 'स्वीकृति': 'approval', 'मंज़ूरी': 'approval', 'अनुमति': 'permission',
@@ -98,7 +103,10 @@ export function tokenise(raw: string): string[] {
   s = s.replace(/\bsq\.?\s*(?:m|mt|mtr|mtrs|metre|metres|meter|meters)\b\.?|\bsqm\b|\bsquare\s*(?:metre|metres|meter|meters)\b/g, ' sqm ');
   s = s.replace(/\b1st\b/g, ' first ').replace(/\b2nd\b/g, ' second ').replace(/\b3rd\b/g, ' third ');
   s = s.replace(/\bg\s*\+\s*3\b/g, ' ground plus three ').replace(/\bg\s*\+\s*4\b/g, ' ground plus four ');
+  // "3 floor", "3rd flr", "2 no floor", "floor no 3" name a floor; "3 floors" and "need 2 floor" are a count
+  s = s.replace(/\b(?:flr|flor|floar|manjil|mala)\b/g, 'floor');
   s = s.replace(/\bfloor\s*(?:no\.?|number|#)?\s*([0-3])\b/g, (_m, d: string) => ` ${NAMES[+d]} floor `);
+  s = s.replace(/(^|\s)([0-3])\s*(?:no\.?\s*)?floor\b(?!s)/g, (m, p: string, d: string, i: number) => (/\b(?:need|want|all|total|only|for|take|have|has)\s*$/.test(s.slice(0, i)) ? m : `${p}${NAMES[+d]} floor `));
   s = s.replace(/\blevel\s*([0-3])\b/g, (_m, d: string) => ` ${NAMES[+d]} floor `);
   s = s.replace(/\ba\s*\/\s*c\b/g, ' ac ');
   s = s.replace(/['’]/g, '').replace(/[^\p{L}\p{N}\p{M}\s]/gu, ' ');
@@ -140,7 +148,7 @@ for (const e of KB) {
   }
 }
 // Floor answers are reachable by id (chips) too
-for (const f of Object.values(FLOOR_ENTRIES)) BY_ID.set(f.id, f);
+for (const f of [...Object.values(FLOOR_ENTRIES), ...Object.values(PLAN_ENTRIES)]) BY_ID.set(f.id, f);
 const MAX_ENTRY_KEYS = INDEX.length;
 
 /** Optimal-string-alignment distance (insert, delete, replace, swap) with an early exit at `max`. */
@@ -251,6 +259,16 @@ function findFloor(toks: string[]): { ref: FloorRef | null; toks: string[] } {
   return { ref, toks: out };
 }
 
+/** A message that is nothing but a floor: "3rd", "2", "first", "ground", "top", "gf", "tell me 3rd". 4 is the fourth floor (planned). */
+const BARE: Record<string, FloorRef | 4> = { first: 1, second: 2, third: 3, ground: 0, fourth: 4, '4th': 4, top: 3, '0': 0, '1': 1, '2': 2, '3': 3, '4': 4, g: 0, gf: 0, ff: 1, '1f': 1, '2f': 2, '3f': 3, f1: 1, f2: 2, f3: 3 };
+function bareFloor(all: string[], message: string): FloorRef | 4 | null {
+  if (/\bfloors\b/i.test(message)) return null;                                                     // "3 floors" is a count
+  const words = all.filter((t) => !FILLER.has(t) && !FLOOR_WORDS.has(t));
+  const w = words.length === 1 ? words[0] : '';
+  if (w === 'top' && all.length > 1) return null;                                                          // "from the top"
+  return w && Object.prototype.hasOwnProperty.call(BARE, w) ? BARE[w] : null;
+}
+
 const isNum = (t: string | undefined): t is string => !!t && /^\d+(\.\d+)?$/.test(t);
 const fmt = (n: number) => Math.round(n).toLocaleString('en-IN');
 
@@ -269,6 +287,8 @@ export function findAreaNeed(toks: string[]): { sqft: number; shown: string } | 
     const shown = lo !== hi ? `${fmt(Math.min(lo, hi))} to ${fmt(Math.max(lo, hi))}` : fmt(hi);
     return { sqft: Math.max(lo, hi), shown };
   }
+  // nothing but a number of that size ("2000"): people type the size they need
+  if (toks.length === 1 && isNum(toks[0])) { const n = parseFloat(toks[0]); if (n >= 200 && n <= 20000 && !(n >= 2020 && n <= 2035)) return { sqft: n, shown: fmt(n) }; }
   // no unit: a plain number next to "need / want / space / area / chahiye"
   const cue = toks.some((t) => ['need', 'want', 'require', 'required', 'requirement', 'looking', 'chahiye', 'chahie', 'space', 'area', 'chaiye'].includes(t));
   if (cue) {
@@ -362,7 +382,11 @@ const LANDMARK_IDS = new Set(['location', 'nearby', 'footfall', 'apollo', 'nift'
 const SUIT_CUES = new Set(['suitable', 'suit', 'suits', 'suited', 'suitability', 'good', 'right', 'work', 'works', 'ideal', 'best', 'perfect', 'viable', 'feasible', 'benefit', 'benefits', 'advantage', 'advantages', 'better', 'compatible', 'appropriate', 'why']);
 
 const SOFT_IDS = new Set(['greeting', 'thanks', 'bye', 'ack']);
-const WANTS_CALLBACK = new Set(['rent', 'sale', 'approvals', 'power', 'water', 'hvac', 'internet', 'loading', 'loadunload', 'security', 'visibility', 'two-wheeler', 'ownership', 'broker']);
+const WANTS_CALLBACK = new Set(['structure', 'rent', 'sale', 'approvals', 'power', 'water', 'hvac', 'internet', 'loading', 'loadunload', 'security', 'visibility', 'two-wheeler', 'ownership', 'broker']);
+
+/** Pictures come from the leading answer only, and never more than three. */
+const resolvePics = (e: KbEntry | undefined, lang: Lang): ResolvedPic[] =>
+  (e?.pics ?? []).slice(0, 3).map((p) => ({ src: p.src, alt: p.alt, width: p.width, height: p.height, label: pick(p.label, lang), href: p.href, tall: !!p.tall }));
 
 function compose(entries: KbEntry[], lang: Lang, extra?: { text?: Bi; next?: string[]; actions?: ChaixAction[] }): ChaixReply {
   const lead = entries[0];
@@ -379,6 +403,7 @@ function compose(entries: KbEntry[], lang: Lang, extra?: { text?: Bi; next?: str
     ids,
     titles: entries.map((e) => e.title),
     matched: true,
+    pics: extra?.text ? [] : resolvePics(lead, lang),
     actions: resolveActions(actionList.slice(0, 3), lang),
     chips: chipsFor(next, lang, ids, wantsCallback),
     callback: lead.id === 'callback',
@@ -392,6 +417,10 @@ export function replyToText(raw: string, pageLang: Lang = 'en'): ChaixReply {
   const lang: Lang = detectLang(message) === 'hi' ? 'hi' : pageLang;
   const all = tokenise(message);
   if (!all.length) return unknown(lang);
+
+  // One word: "3rd", "2", "ground"
+  const bare = bareFloor(all, message);
+  if (bare !== null) return compose([bare === 4 ? (BY_ID.get('fourth') as KbEntry) : FLOOR_ENTRIES[NAMES[bare] as keyof typeof FLOOR_ENTRIES]], lang);
 
   const { ref, toks } = findFloor(all);
   const need = findAreaNeed(toks);
@@ -412,6 +441,7 @@ export function replyToText(raw: string, pageLang: Lang = 'en'): ChaixReply {
   // A floor is a qualifier: it decides the answer only when the question is about floors, or about nothing else.
   if (ref !== null) {
     const top = lead[0]?.entry;
+    if (top && top.id === 'floorplans') return compose([PLAN_ENTRIES[NAMES[ref] as keyof typeof PLAN_ENTRIES]], lang);          // "3rd floor plan"
     const aware = ref === 0 ? GROUND_AWARE : FLOOR_AWARE;
     if (top ? aware.has(top.id) : unclaimed.length === 0) {
       const e = ref === 0 ? FLOOR_ENTRIES.ground : ref === 1 ? FLOOR_ENTRIES.first : ref === 2 ? FLOOR_ENTRIES.second : FLOOR_ENTRIES.third;
@@ -445,7 +475,7 @@ export function replyToText(raw: string, pageLang: Lang = 'en'): ChaixReply {
 function unknown(lang: Lang): ChaixReply {
   return {
     text: pick(UNKNOWN, lang),
-    ids: ['unknown'], titles: ['Not covered'], matched: false,
+    ids: ['unknown'], titles: ['Not covered'], matched: false, pics: [],
     actions: resolveActions([ACTIONS.callback], lang),
     chips: pinned(lang).slice(0, 4),
     callback: false,

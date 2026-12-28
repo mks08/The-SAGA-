@@ -122,7 +122,7 @@ q('ring road', 'ring'); q('how far is the ring road', ['ring', 'nearby'], { any:
 
 // plans, media, actions
 q('floor plan', 'floorplans'); q('can I see the plan', 'floorplans'); q('2D plan', 'floorplans'); q('architect drawing', 'floorplans'); q('layout', ['floorplans', 'areas']);
-q('see the floor in 3D', 'explorer'); q('rotate the plan', 'explorer'); q('top view of the floor', 'explorer'); q('can I view it from all angles', 'explorer'); q('interactive 3d plan', 'explorer'); q("bird's eye view", 'explorer'); q('how do I use the building explorer', 'explorer');
+q('see the floor in 3D', 'open-floor');  q('top view of the floor', 'open-floor'); q('can I view it from all angles', 'walkthrough'); q('interactive 3d plan', 'open-floor'); q("bird's eye view", 'open-floor'); q('how do I use the building explorer', 'open-floor');
 q('virtual tour', 'walkthrough'); q('3D walkthrough', 'walkthrough'); q('renders', 'walkthrough'); q('how will it look', 'walkthrough'); q('show me the elevation', 'walkthrough');
 q('send me the brochure', 'brochure'); q('download pdf', 'brochure'); q('brochure', 'brochure'); q('send details on whatsapp', ['brochure', 'contact']);
 q('specifications', 'spec'); q('amenities', 'spec'); q('what facilities are there', 'spec'); q('key features', 'spec');
@@ -140,6 +140,18 @@ q('I need 2000 sq ft', 'area-fit', { text: 'fits within one floor' }); q('lookin
 q('3300 sq ft required', 'area-fit', { text: 'close to one full floor' }); q('5000 sq ft', 'area-fit', { text: 'more than one floor' }); q('I want 8000 sqft', 'area-fit', { text: 'more than one floor' }); q('12000 sq ft', 'area-fit', { text: 'more than the three upper floors' });
 q('300 sq m', 'area-fit'); q('1000 to 1500 sq ft', 'area-fit');
 
+// one word is enough: floors, plans, and the words people type first
+for (const [w, id] of Object.entries({
+  '3rd': 'floor-3', third: 'floor-3', '3': 'floor-3', '3 floor': 'floor-3', '3rd flr': 'floor-3', 'floor 3rd': 'floor-3', 'flr 3': 'floor-3', '3rd floor': 'floor-3', top: 'floor-3', '2nd': 'floor-2', second: 'floor-2', '2': 'floor-2', '1st': 'floor-1', first: 'floor-1', '1': 'floor-1', '1 floor': 'floor-1', ff: 'floor-1',
+  ground: 'ground', gf: 'ground', g: 'ground', '0': 'ground', '4': 'fourth', '4th': 'fourth', fourth: 'fourth', terrace: 'terrace', roof: 'terrace',
+  floor: 'floors', floors: 'floors', '3 floors': 'floors', 'floor plan': 'floorplans', plan: 'floorplans', plans: 'floorplans', naksha: 'floorplans', '3rd floor plan': 'plan-3', 'floor plan 2nd floor': 'plan-2', 'plan of 1st floor': 'plan-1', 'ground floor plan': 'plan-ground',
+  rent: 'rent', price: 'rent', kiraya: 'rent', bhada: 'rent', area: 'areas', size: 'areas', width: 'areas', length: 'areas', 'per floor': 'areas', '3500': 'area-fit', height: 'height', parking: 'parking', car: 'parking', gadi: 'parking', bike: 'two-wheeler', lift: 'lift', stairs: 'lift', ramp: 'lift', seedhi: 'lift',
+  gate: 'entrance', entry: 'entrance', entrance: 'entrance', lobby: 'entrance', exit: 'fire', fire: 'fire', location: 'location', where: 'location', address: 'location', map: 'location', google: 'location', varanasi: 'location', jagah: 'location', apollo: 'apollo', nift: 'nift', airport: 'airport', market: 'nearby', nearby: 'nearby',
+  road: 'road', front: 'road', sadak: 'road', north: 'vastu', facing: 'vastu', sign: 'visibility', board: 'visibility', ready: 'status', date: 'status', when: 'status', possession: 'status', photos: 'photos', '3d': 'walkthrough', video: 'walkthrough', open: 'open-floor', brochure: 'brochure', pdf: 'brochure', phone: 'contact', number: 'contact', mobile: 'contact', whatsapp: 'contact', visit: 'visit', time: 'visit',
+  bank: 'banks', clinic: 'healthcare', lab: 'healthcare', office: 'office', daftar: 'office', shop: 'retail', dukan: 'retail', showroom: 'retail', gym: 'wellness', coaching: 'coaching', cafe: 'food', exhaust: 'food', hostel: 'other-use', name: 'overview', details: 'overview', structure: 'structure', earthquake: 'structure', emi: 'sale',
+  'तीसरी': 'floor-3', 'तीसरी मंज़िल का प्लान': 'plan-3', 'गेट': 'entrance', 'टेरेस': 'terrace', 'प्लान': 'floorplans', 'मंज़िल': 'floors',
+})) q(w, id);
+
 // typos and short forms
 q('parkng', 'parking'); q('availabilty', 'availability'); q('brochur', 'brochure'); q('locaton', 'location'); q('restarant', 'food'); q('specifcation', 'spec'); q('ground flor', 'ground'); q('secnd floor', 'floor-2', { any: true }); q('wat is the rent', 'rent'); q('whts the area', 'areas'); q('plz send brochure', 'brochure'); q('hw far is apolo', ['apollo', 'nearby'], { any: true });
 
@@ -148,7 +160,7 @@ q('नमस्ते', 'greeting', { lang: 'hi' }); q('पहली मंज�
 q('किराया कितना है', 'rent', { lang: 'hi' }); q('पार्किंग है क्या', 'parking', { lang: 'hi' }); q('लिफ्ट है', 'lift', { lang: 'hi' }); q('ब्रोशर भेजो', 'brochure', { lang: 'hi' }); q('यह कहाँ है', 'location', { lang: 'hi' }); q('पता बताइए', 'location', { lang: 'hi' });
 q('कब तक तैयार होगा', 'status', { lang: 'hi' }); q('क्षेत्रफल कितना है', 'areas', { lang: 'hi' }); q('क्या यहाँ क्लिनिक खुल सकता है', 'healthcare', { lang: 'hi' }); q('बैंक के लिए जगह चाहिए', 'banks', { lang: 'hi' }); q('कोचिंग सेंटर', 'coaching', { lang: 'hi' }); q('रेस्टोरेंट खोलना है', 'food', { lang: 'hi' });
 q('साइट विज़िट करनी है', 'visit', { lang: 'hi' }); q('मुझे फोन करो', 'callback', { lang: 'hi', callback: true }); q('आपका नंबर क्या है', 'contact', { lang: 'hi' }); q('अपोलो अस्पताल कितनी दूर है', ['apollo', 'nearby'], { lang: 'hi', any: true }); q('एयरपोर्ट से दूरी', 'airport', { lang: 'hi' });
-q('मंज़िलें कितनी हैं', 'floors', { lang: 'hi' }); q('फ़्लोर प्लान दिखाओ', 'floorplans', { lang: 'hi' }); q('3D में देखना है', ['explorer', 'floorplans', 'walkthrough'], { lang: 'hi' }); q('हिंदी में बात करो', 'language', { lang: 'hi' }); q('धन्यवाद', 'thanks', { lang: 'hi' });
+q('मंज़िलें कितनी हैं', 'floors', { lang: 'hi' }); q('फ़्लोर प्लान दिखाओ', 'floorplans', { lang: 'hi' }); q('3D में देखना है', ['open-floor', 'floorplans', 'walkthrough'], { lang: 'hi' }); q('हिंदी में बात करो', 'language', { lang: 'hi' }); q('धन्यवाद', 'thanks', { lang: 'hi' });
 q('मुझे 2000 वर्ग फुट चाहिए', 'area-fit', { lang: 'hi' }); q('VDA से मंज़ूर है?', 'approvals', { lang: 'hi' });
 // Hinglish
 q('rent kitna hai', 'rent'); q('parking hai kya', 'parking'); q('brochure bhejo', 'brochure'); q('kitna bada hai', 'areas'); q('second floor milega', 'floor-2'); q('location kya hai', 'location'); q('visit karna hai', 'visit'); q('call karo', 'callback', { callback: true }); q('yaha clinic khul sakta hai', 'healthcare'); q('kab tak ready hoga', 'status'); q('aapka number do', 'contact'); q('pehli manzil available hai', 'floor-1'); q('lift hai kya', 'lift'); q('hospital ke samne hai', ['apollo', 'location', 'nearby'], { any: true });
@@ -159,7 +171,7 @@ q('rent of the third floor and is parking available', ['rent', 'parking'], { any
 // not covered: an honest "not confirmed", never an invented answer
 q('how many washrooms per floor', 'water'); q('what is the ceiling height of the ground floor', 'height', { text: '9.5' }); q('ceiling height', 'height'); q('what is the height of the building', 'height'); q('floor to floor height', 'height'); q('how high is each floor', 'height');
 for (const x of ["what's the weather today", 'tell me a joke', 'asdfgh', 'who won the cricket match', 'capital of france', 'can I bring my dog', 'is there a canteen', 'do you have a swimming pool', 'what is the population of varanasi']) q(x, 'unknown');
-q('???', 'unknown'); q('2000', 'unknown', { allow: ['area-fit'] }); q('        ', 'unknown');
+q('???', 'unknown'); q('2000', 'area-fit'); q('        ', 'unknown');
 
 let passed = 0;
 for (const c of Q) {
@@ -176,6 +188,10 @@ for (const c of Q) {
   if (c.expected[0] === 'unknown' && r.matched) { fail(`question "${c.question}": answered although nothing matches (${got.join(', ')})`); continue; }
   passed++;
   if (verbose) console.log(`✓ ${c.question.padEnd(48)} → ${got.join(', ')}`);
+  for (const p of r.pics) {
+    if (!fs.existsSync(path.join(root, 'src', p.src))) fail(`question "${c.question}": the picture ${p.src} does not exist`);
+    if (!p.label || !p.alt || !/^\//.test(p.href)) fail(`question "${c.question}": the picture ${p.src} needs a label, a description and a link`);
+  }
 }
 
 // ── 1b. The specification sheet ─────────────────────────────────────────────────────────────────────────
@@ -296,11 +312,11 @@ if (process.argv.includes('--spec')) {
   const MUST = {
     en: [[/footfall potential/, 'the words "footfall potential"'], [/Apollo Hospital/, 'the Apollo Hospital'], [/upcoming/, '"upcoming"'], [/under construction/, '"under construction"'], [/NIFT/, 'NIFT'], [/Trade Centre/, 'the Trade Centre'], [/Ring Road/, 'the Ring Road'], [new RegExp(ring.replace(/\s/g, '\\s')), `the Ring Road distance (${ring})`],
       [/24 m wide road/, 'the 24 m road'], [new RegExp(FTF[2].replace(/[′″]/g, '.')), `the upper floor-to-floor height (${FTF[2]})`], [new RegExp(FTF[1].replace(/[′″]/g, '.')), `the ground floor-to-floor height (${FTF[1]})`], [/open floor plate/i, 'the open floor plate'], [/glass front/i, 'the glass front'],
-      [new RegExp(park.replace('+', '\\+') + ' cars'), `parking (${park} cars)`], [/10-passenger lift/i, 'the 10-passenger lift'], [/fire exit/i, 'the fire exit'], [/floor plans/, 'the floor plans'], [/3D explorer/, 'the 3D explorer'], [/columns are marked/, 'the note that columns are marked on the plans'],
+      [new RegExp(park.replace('+', '\\+') + ' cars'), `parking (${park} cars)`], [/10-passenger lift/i, 'the 10-passenger lift'], [/fire exit/i, 'the fire exit'], [/floor plans/, 'the floor plans'], [/columns are marked/, 'the note that columns are marked on the plans'],
       [/subject to floor suitability and approvals/i, 'the approvals line'], [/send your question to the team/, '"send your question to the team"'], [new RegExp(prop.PROPERTY.contact.phoneDisplay.replace(/\+/g, '\\+')), 'the phone number'], [new RegExp(prop.PROPERTY.contact.publicEmail.replace(/\./g, '\\.')), 'the email']],
     hi: [[/उच्च फुटफॉल संभावना/, '"उच्च फुटफॉल संभावना"'], [/Apollo Hospital/, 'Apollo Hospital'], [/निर्माणाधीन/, '"निर्माणाधीन"'], [/NIFT/, 'NIFT'], [/ट्रेड सेंटर/, 'the Trade Centre'], [/रिंग रोड/, 'the Ring Road'], [new RegExp(ring.replace(' km', ' किमी').replace(/\s/g, '\\s')), `the Ring Road distance (${ring})`],
       [/24 मीटर चौड़ी सड़क/, 'the 24 m road'], [new RegExp(FTF[2].replace(/[′″]/g, '.')), `the upper floor-to-floor height (${FTF[2]})`], [new RegExp(FTF[1].replace(/[′″]/g, '.')), `the ground floor-to-floor height (${FTF[1]})`], [/खुली फ़्लोर प्लेट/, 'the open floor plate'], [/काँच का फ्रंट/, 'the glass front'],
-      [new RegExp(park.replace('+', '\\+') + ' कारों'), `parking (${park} cars)`], [/10 यात्रियों की लिफ्ट/, 'the 10-passenger lift'], [/फायर एक्ज़िट/, 'the fire exit'], [/फ़्लोर प्लान/, 'the floor plans'], [/3D एक्सप्लोरर/, 'the 3D explorer'], [/कॉलम दर्शाए/, 'the note that columns are marked on the plans'],
+      [new RegExp(park.replace('+', '\\+') + ' कारों'), `parking (${park} cars)`], [/10 यात्रियों की लिफ्ट/, 'the 10-passenger lift'], [/फायर एक्ज़िट/, 'the fire exit'], [/फ़्लोर प्लान/, 'the floor plans'], [/कॉलम दर्शाए/, 'the note that columns are marked on the plans'],
       [/उपयुक्तता और अनुमतियों के अधीन/, 'the approvals line'], [/अपना सवाल टीम को भेजिए/, '"send your question to the team"'], [new RegExp(prop.PROPERTY.contact.phoneDisplay.replace(/\+/g, '\\+')), 'the phone number'], [new RegExp(prop.PROPERTY.contact.publicEmail.replace(/\./g, '\\.')), 'the email']],
   };
   // "other use" (hostel, school …) has no footfall line: footfall is beside the point there, and the answer says the use is confirmed by the team
@@ -331,7 +347,7 @@ if (process.argv.includes('--spec')) {
       }
     }
     const kinds = (e.actions || []).map((a) => a.kind + ':' + (a.href || ''));
-    for (const need of ['route:/floor-plans', 'route:/#explorer', 'callback:']) if (!kinds.includes(need)) fail(`business answer "${id}": missing the action ${need}`);
+    for (const need of ['route:/floor-plans', 'route:/#floors', 'callback:']) if (!kinds.includes(need)) fail(`business answer "${id}": missing the action ${need}`);
   }
   // asking about a business reaches ITS answer, in both languages, and the chat gets the three buttons
   for (const [question, id] of [['how is this suitable for a bank', 'banks'], ['why is this good for a restaurant', 'food'], ['बैंक के लिए यह कैसे उपयुक्त है', 'banks']]) {
@@ -359,7 +375,7 @@ if (process.argv.includes('--spec')) {
 
 // ── 2. The knowledge base ──────────────────────────────────────────────────────────────────────────────────────────────
 // the ground-level answer is both a topic entry and the floor answer for "ground floor": one entry, listed once
-const entries = [...kb.KB, ...Object.values(kb.FLOOR_ENTRIES).filter((f) => !kb.KB.some((e) => e.id === f.id))];
+const entries = [...kb.KB, ...[...Object.values(kb.FLOOR_ENTRIES), ...Object.values(kb.PLAN_ENTRIES)].filter((f) => !kb.KB.some((e) => e.id === f.id))];
 const ids = new Set(entries.map((e) => e.id));
 const wordCount = (t) => t.replace(/\*\*/g, '').split(/\s+/).filter((w) => w && w !== '•').length;
 const MAX_WORDS = 95;       // a chat bubble on a phone: longer answers are split into two entries
@@ -381,7 +397,7 @@ for (const e of entries) {
   }
   for (const n of e.next || []) if (!ids.has(n)) fail(`entry ${e.id}: follow-up "${n}" is not an entry`);
   if ((e.next || []).includes(e.id)) fail(`entry ${e.id}: lists itself as a follow-up`);
-  if (!['ground', 'floor-1', 'floor-2', 'floor-3'].includes(e.id) && !(e.keys || []).length) fail(`entry ${e.id}: no keys`);
+  if (!['ground', 'floor-1', 'floor-2', 'floor-3'].includes(e.id) && !/^plan-/.test(e.id) && !(e.keys || []).length) fail(`entry ${e.id}: no keys`);
 }
 // the pinned "Most asked" questions: real entries, a label in both languages, and the label typed in must reach the same answer
 {
@@ -461,8 +477,8 @@ for (const lang of ['en', 'hi']) add(`unknown (${lang})`, kb.UNKNOWN[lang]);
 for (const p of kb.PINNED) for (const lang of ['en', 'hi']) add(`pinned chip (${lang})`, p.q[lang]);
 for (const need of ['300 sq ft', '1500 sq ft', '3300 sq ft', '5000 sq ft', '12000 sq ft']) for (const prefix of ['I need ', 'मुझे चाहिए ']) add(`area reply "${prefix}${need}"`, eng.replyToText(prefix + need).text);
 for (const [name, a] of Object.entries(kb.ACTIONS)) for (const lang of ['en', 'hi']) add(`action ${name} (${lang})`, a.label[lang]);
-// the launcher's speech bubble and the window's own words (labels: the wording rules apply, the answer-structure rules do not)
-for (const [lang, T] of [['en', winText.CHAIX_EN], ['hi', winText.CHAIX_HI]]) for (const key of ['launcher', 'launcherAria', 'promptHelp', 'promptName', 'online', 'promptAria', 'promptDismiss', 'title', 'subtitle', 'placeholder', 'formHint', 'pinnedLabel']) add(`chip window ${key} (${lang})`, T[key]);
+// the launcher's and the window's own words (labels: the wording rules apply, the answer-structure rules do not)
+for (const [lang, T] of [['en', winText.CHAIX_EN], ['hi', winText.CHAIX_HI]]) for (const key of ['launcher', 'launcherAria', 'promptHelp', 'promptHelpSub', 'promptName', 'online', 'title', 'subtitle', 'placeholder', 'formHint', 'pinnedAria']) add(`chip window ${key} (${lang})`, T[key]);
 const phones = new Set([prop.PROPERTY.contact.phoneDisplay].map((p) => p.replace(/\D/g, '').slice(-10)));
 const email = prop.PROPERTY.contact.publicEmail.toLowerCase();
 
@@ -575,7 +591,17 @@ routes.add('/');
 const templates = [];
 (function walk(dir) { for (const e of fs.readdirSync(dir, { withFileTypes: true })) { const p = path.join(dir, e.name); if (e.isDirectory()) walk(p); else if (e.name.endsWith('.html') || e.name.endsWith('.ts')) templates.push(fs.readFileSync(p, 'utf8')); } })(path.join(root, 'src/app'));
 const allSrc = templates.join('\n');
+// a link such as /#third or /#plan-ground opens that floor in the floors section
+const floorIds = new Set(load(path.join(root, 'src/app/config/floors.config.ts')).FLOORS.map((x) => x.id));
+if (!/id="floors"/.test(allSrc)) fail('no floors section (id="floors") for the floor links');
+const plainIds = [...Object.values(kb.FLOOR_ENTRIES), ...Object.values(kb.PLAN_ENTRIES), ...kb.KB];
+for (const e of plainIds) for (const l of [...(e.actions || []).filter((a) => a.kind === 'route'), ...(e.pics || [])]) {
+  const [p, frag] = l.href.split('#');
+  if (!routes.has(p || '/')) fail(`answer "${e.id}": "${l.href}" is not a route`);
+  if (frag && !floorIds.has(frag.replace(/^plan-/, '')) && !new RegExp(`id="${frag}"`).test(allSrc)) fail(`answer "${e.id}": "${l.href}" leads nowhere`);
+}
 for (const [name, a] of Object.entries(kb.ACTIONS)) {
+  if (a.kind === 'file' && !fs.existsSync(path.join(root, 'src', a.href))) fail(`action ${name}: the file ${a.href} does not exist`);
   if (a.kind === 'route') {
     const [p, frag] = a.href.split('#');
     if (!routes.has(p || '/')) fail(`action ${name}: "${a.href}" is not a route`);

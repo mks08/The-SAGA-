@@ -45,11 +45,10 @@ export class ProjectTimelineComponent {
   /** Thumbnails are 640 px wide; the height follows the photo's own proportions. */
   thumbHeight(p: MediaItem): number { return Math.round((p.height * 640) / p.width); }
 
-  /** Grid cell for photo `i`: the first (portrait) one is the large cell, the last two are wide. */
+  /** Grid cell for photo `i`: three across on computers; on phones the first and the last take the full width. */
   cell(i: number): string {
-    if (i === 0) return 'col-span-2 aspect-[4/5] sm:aspect-[4/3] lg:col-span-2 lg:row-span-2 lg:aspect-auto';
-    if (i >= this.photos.length - 2) return 'aspect-[4/3] lg:col-span-3 lg:aspect-[16/9]';
-    return 'aspect-[4/3] lg:col-span-2';
+    const wide = i === 0 || (i === this.photos.length - 1 && this.photos.length % 2 === 0);
+    return (wide ? 'col-span-2 aspect-[3/2]' : 'aspect-[4/3]') + ' lg:col-span-2 lg:aspect-[3/2]';
   }
 
   trackById(_: number, s: ProjectStage) { return s.id; }

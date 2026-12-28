@@ -50,7 +50,7 @@ RewriteRule ^ - [L]
 # 4. Known app routes fall back to the app if their static folder is missing. Anything else is a real 404
 #    (see ErrorDocument below), so crawlers do not index junk URLs as copies of the home page.
 #    Keep this list in step with src/app/config/seo.config.ts; `npm run build` fails if a route is missing.
-RewriteRule ^(floor-plans|walkthrough|about|location-contact|healthcare-diagnostic-space|office-bank-coaching-space|retail-showroom-cafe-space|leasing|hi|privacy-disclaimer|terms)/?$ index.html [L]
+RewriteRule ^(floor-plans|walkthrough|brochure|about|location-contact|healthcare-diagnostic-space|office-bank-coaching-space|retail-showroom-cafe-space|leasing|hi|privacy-disclaimer|terms)/?$ index.html [L]
 </IfModule>
 
 # Unknown URLs: real 404 status with the app shell (404.html), which sends visitors to the home page.
@@ -80,10 +80,10 @@ Header append Link "</llms.txt>; rel=\"alternate\"; type=\"text/plain\"; title=\
 Header set Content-Type "text/markdown; charset=utf-8"
 Header set X-Robots-Tag "noindex"
 </FilesMatch>
-# The brochure and plan PDFs download straight away from the site; keep the files themselves out of search results (the pages carry the same facts).
-# Delete this block if you would rather let Google index the PDFs.
-<FilesMatch "\.pdf$">
-Header set X-Robots-Tag "noindex, noarchive"
+# The brochure and the floor plans may be found in searches (owner, 28 Dec 2026): both PDFs are open to search engines and tell them which page they belong to.
+<FilesMatch "^shrineva-(brochure|floor-plans)\.pdf$">
+Header set X-Robots-Tag "index, follow, max-image-preview:large"
+Header set Content-Language "en-IN"
 </FilesMatch>
 </IfModule>
 
@@ -101,7 +101,7 @@ ExpiresByType font/woff2 "access plus 1 year"
 ExpiresByType font/woff "access plus 1 year"
 ExpiresByType text/css "access plus 1 year"
 ExpiresByType application/javascript "access plus 1 year"
-ExpiresByType application/pdf "access plus 1 week"
+ExpiresByType application/pdf "access plus 1 day"
 ExpiresByType video/mp4 "access plus 1 month"
 </IfModule>
 

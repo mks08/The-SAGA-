@@ -34,10 +34,10 @@ const { AppServerModule, renderModule } = require(serverMain);
 
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
-/** The home page paints the hero image first: preload exactly the file the hero shows. */
+/** The home page paints the hero picture first: preload exactly the file the hero shows (tall on phones and tablets, wide on computers). */
 function heroPreload() {
-  const v = HERO;
-  return `<link rel="preload" as="image" href="${v.small}" imagesrcset="${v.srcset}" imagesizes="${v.sizes}" fetchpriority="high">`;
+  const link = (media, href, set, sizes) => `<link rel="preload" as="image" media="${media}" href="${href}" imagesrcset="${set}" imagesizes="${sizes}" fetchpriority="high">`;
+  return link('(max-width: 1023.98px)', HERO.tall, HERO.tallSet, HERO.tallSizes) + '\n  ' + link('(min-width: 1024px)', HERO.wide, HERO.wideSet, HERO.wideSizes);
 }
 
 /** Preload the four fonts every page paints in its first screen (Manrope body, Instrument Serif headline and italic, DM Mono labels; Latin subsets): no late font swap, so no second layout after the first paint. */

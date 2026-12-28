@@ -54,9 +54,9 @@
         <li *ngFor="let p of photos; let i = index" appReveal="scale" class="relative overflow-hidden rounded-2xl bg-paper-3" [ngClass]="cell(i)">
           <button type="button" class="group absolute inset-0 block h-full w-full text-left" (click)="open(i)" [attr.aria-label]="p.title + ' ' + p.caption + ', photographed ' + status.photosTaken + '. Enlarge'">
             <img [src]="p.thumb" [alt]="p.alt" width="640" [attr.height]="thumbHeight(p)" loading="lazy" decoding="async"
-                 class="absolute inset-0 block h-full w-full object-cover transition-transform duration-[1200ms] ease-out group-hover:scale-[1.04]" [style.object-position]="i === 0 ? '50% 35%' : null">
+                 class="absolute inset-0 block h-full w-full object-cover transition-transform duration-[1200ms] ease-out group-hover:scale-[1.04]" [style.object-position]="i === 0 ? '50% 0' : null">
             <span class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#1b1714]/85 via-[#1b1714]/30 to-transparent p-3 pt-12 text-[#f6f1e8]">
-              <strong class="block text-[0.78rem] font-bold leading-snug md:text-[0.86rem]">{{ p.title }}</strong>&ngsp;<span class="mt-0.5 text-[0.76rem] leading-snug text-[#f6f1e8]/80" [ngClass]="i === 0 ? 'block' : 'hidden md:block'">{{ p.caption }}</span>
+              <strong class="block text-[0.78rem] font-bold leading-snug md:text-[0.86rem]">{{ p.title }}</strong>&ngsp;<span class="mt-0.5 text-[0.76rem] leading-snug text-[#f6f1e8]/80" [ngClass]="i === 0 || i === 5 ? 'block' : 'hidden md:block'">{{ p.caption }}</span>
             </span>
           </button>
         </li>

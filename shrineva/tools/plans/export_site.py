@@ -2,7 +2,7 @@
 python3 make_plans.py && python3 export_site.py   (needs chromium through playwright, fontTools, Pillow)"""
 import subprocess, os, re, gzip, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.join(HERE, '..', '..'); OUT = os.path.join(ROOT, 'src/assets/images/plans/'); TMP = '/tmp/planx/'; os.makedirs(TMP, exist_ok=True)
-F = os.path.join(ROOT, 'node_modules/'); NAMES = {'plan_ground': 'plan-ground', 'plan_typical': 'plan-typical', 'plan_structure': 'plan-structure'}
+F = os.path.join(ROOT, 'node_modules/'); NAMES = {'plan_ground': 'plan-ground', 'plan_typical': 'plan-typical', 'plan_structure': 'plan-structure', 'plan_deck': 'plan-deck'}
 FONT = "@font-face{font-family:Manrope;src:url(file://%s@fontsource-variable/manrope/files/manrope-latin-wght-normal.woff2);font-weight:200 800;unicode-range:U+0-2FF,U+2000-206F,U+2190-2193}@font-face{font-family:Manrope;src:url(file://%s@fontsource-variable/manrope/files/manrope-latin-ext-wght-normal.woff2);font-weight:200 800}@font-face{font-family:'DM Mono';src:url(file://%s@fontsource/dm-mono/files/dm-mono-latin-500-normal.woff2)}" % (os.path.abspath(F) + '/', os.path.abspath(F) + '/', os.path.abspath(F) + '/')
 js = ["const {chromium}=require('/opt/npm-tools/node_modules/playwright');(async()=>{const b=await chromium.launch({args:['--allow-file-access-from-files']});const p=await b.newPage({deviceScaleFactor:2});"]
 for k, n in NAMES.items():

@@ -84,7 +84,7 @@ export const LANDING_PAGES: LandingPage[] = [
     card: 'open-floor',
     whyHeading: 'What the building offers an office, bank or institute',
     faqHeading: 'Questions from offices, banks and institutes',
-    pictures: ['open-floor', 'front-evening', 'parking'],
+    pictures: ['open-floor', 'front-lights', 'parking'],
     path: 'office-bank-coaching-space',
     navLabel: 'Office, Bank & Coaching',
     eyebrow: 'Offices, banks & coaching',
@@ -119,10 +119,10 @@ export const LANDING_PAGES: LandingPage[] = [
   },
   {
     key: 'retail',
-    card: 'front-evening',
+    card: 'front-lights',
     whyHeading: 'What the building offers a shop, showroom or café',
     faqHeading: 'Questions from shops, showrooms and cafés',
-    pictures: ['front-evening', 'street-wall', 'walking-entrance'],
+    pictures: ['front-lights', 'street-wall', 'walking-entrance'],
     path: 'retail-showroom-cafe-space',
     navLabel: 'Retail, Showroom & Café',
     eyebrow: 'Retail, showrooms & cafés',
@@ -165,7 +165,7 @@ export interface HeroIntent { key: string; title: string; sub: string; }
 export const HERO_DEFAULT: HeroIntent = {
   key: 'default',
   title: 'Commercial space for rent & lease in Bada Lalpur, Varanasi',
-  sub: `Opposite the upcoming Apollo Hospital, about 100 m from NIFT Varanasi, on a 24 m wide north-facing road. Whole floors of ${MARKETING_AREA.gross}.`,
+  sub: `Three open floors of ${MARKETING_AREA.gross} on the 24 m wide main road, opposite the upcoming Apollo Hospital and about 100 m from NIFT Varanasi.`,
 };
 
 export const HERO_INTENTS: Record<string, HeroIntent> = {

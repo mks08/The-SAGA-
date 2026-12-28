@@ -24,7 +24,7 @@
           <div>
             <label class="field-label" [for]="idPrefix + '-phone'">{{ txt.phone }} *</label>
             <input [id]="idPrefix + '-phone'" type="tel" inputmode="numeric" class="field-input" [class.is-invalid]="isInvalid('phone')" formControlName="phone"
-                   autocomplete="tel-national" maxlength="10" [attr.placeholder]="txt.phonePh" enterkeyhint="next" [attr.aria-invalid]="isInvalid('phone')" [attr.aria-describedby]="isInvalid('phone') ? idPrefix + '-phone-err' : null">
+                   autocomplete="tel" maxlength="17" [attr.placeholder]="txt.phonePh" enterkeyhint="next" [attr.aria-invalid]="isInvalid('phone')" [attr.aria-describedby]="isInvalid('phone') ? idPrefix + '-phone-err' : null">
             <p class="field-error" *ngIf="isInvalid('phone')" [id]="idPrefix + '-phone-err'">{{ txt.errPhone }}</p>
           </div>
         </div>

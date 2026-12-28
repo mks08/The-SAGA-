@@ -12,3 +12,10 @@
   transition-behavior: allow-discrete;
   &[inert] { content-visibility: hidden; }
 }
+
+/* Location: one tap opens the pin of the plot in Google Maps. Always in the header, on every page and every screen. */
+.nav-pin { display: inline-flex; align-items: center; gap: 0.4rem; min-height: 40px; padding: 0.35rem 0.95rem 0.35rem 0.7rem; border: 1px solid rgb(var(--paper) / 0.24); border-radius: 999px; background: #fdfbf6; color: #14110f; font-size: 0.84rem; font-weight: 700; white-space: nowrap; transition: transform 0.3s var(--ease-smooth), box-shadow 0.3s; }
+.nav-pin:hover { transform: translateY(-1px); box-shadow: 0 10px 22px -12px rgb(28 24 21 / 0.6); }
+.is-night { color: #fff7e8; }
+@media (max-width: 767.98px) { .nav-pin { min-height: 44px; } }
+@media (max-width: 374.98px) { .nav-pin { padding: 0.35rem 0.75rem; } }
