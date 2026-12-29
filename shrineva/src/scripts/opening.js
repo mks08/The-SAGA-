@@ -15,14 +15,6 @@
   var wide = matchMedia('(min-width: 1024px)').matches, calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   var base = '/assets/images/opening/shrineva-build-' + (wide ? 'wide-' : 'tall-'), W = wide ? 1600 : 864, H = wide ? 900 : 1080;
   var S = [], maps = {}, over = false, gl = null, prog, U = {}, T = {}, net = navigator.connection || {};
-  // a drawing surface with a graphics chip behind it, or none at all (__svFilm: set by our own test tools, which have no graphics chip, to see the film)
-  if (!calm && !net.saveData && !/2g/.test(net.effectiveType || '')) {
-    try { gl = cv.getContext('webgl', { alpha: false, antialias: false, depth: false, stencil: false, powerPreference: 'low-power', failIfMajorPerformanceCaveat: !w.__svFilm }); } catch (e) { gl = null; }
-    if (gl && !w.__svFilm) {                                        // some browsers draw with the processor and do not say so
-      var chip = String(gl.getParameter(gl.RENDERER)), info = /^WebKit/.test(chip) && gl.getExtension('WEBGL_debug_renderer_info');
-      if (/swiftshader|llvmpipe|softpipe|software|basic render/i.test(info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : chip)) gl = null;
-    }
-  }
   //        from, to, map, channel, softness, late start, seconds, line drawn from-to, line strength from-to
   var P = [
     [0, 0, 0, 0, 0.05, 0.55, 0.8, 0, 1, 0.95, 0.95],
@@ -129,23 +121,42 @@
   function skip(e) { if (e && (e.isTrusted === false || (e.type === 'scroll' && w.scrollY < 60))) return; if (e && e.type === 'keydown' && /^(Shift|Control|Alt|Meta|Tab)$/.test(e.key)) return; end(true); }
   for (var i = 0; i < K.length; i++) w.addEventListener(K[i], skip, O);
 
-  // ---- no film: the logo for a moment, then the page
-  if (!gl) { r.classList.add('sv-short'); setTimeout(function () { end(true); }, Math.max(0, 620 - (Date.now() - w.__svT0))); return; }
-
-  var ready = 0;
-  function begin() {
-    if (over || ++ready < 2) return;
-    try { setup(); draw(step, 0); } catch (e) { return end(); }
-    r.classList.add('sv-film');
-    lift();
-    requestAnimationFrame(tick);
+  // a drawing surface with a graphics chip behind it, or none at all (__svFilm: set by our own test tools, which have no graphics chip, to see the film)
+  function surface() {
+    if (!calm && !net.saveData && !/2g/.test(net.effectiveType || '')) {
+      try { gl = cv.getContext('webgl', { alpha: false, antialias: false, depth: false, stencil: false, powerPreference: 'low-power', failIfMajorPerformanceCaveat: !w.__svFilm }); } catch (e) { gl = null; }
+      if (gl && !w.__svFilm) {                                        // some browsers draw with the processor and do not say so
+        var chip = String(gl.getParameter(gl.RENDERER)), info = /^WebKit/.test(chip) && gl.getExtension('WEBGL_debug_renderer_info');
+        if (/swiftshader|llvmpipe|softpipe|software|basic render/i.test(info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : chip)) gl = null;
+      }
+    }
   }
-  setTimeout(begin, Math.max(0, 1900 - (Date.now() - w.__svT0)));
-  setTimeout(function () { if (!gone) end(); }, 9000);                                 // nothing arrived: show the page
-  Promise.all([load(0), load(1), load('map1'), load('map2'), load('lines')]).then(function (a) {
-    S[0] = a[0]; S[1] = a[1]; maps = { map1: a[2], map2: a[3], lines: a[4] };
-    begin();
-    return load(2).then(keep(2)).then(function () { return load(3); }).then(keep(3)).then(function () { return load(4); }).then(keep(4)).then(function () { return load(5); }).then(keep(5));
-  }).then(function () { return lit.complete && lit.currentSrc ? 0 : new Promise(function (ok) { lit.addEventListener('load', ok, { once: true }); }); })
-    .then(function () { return pic(lit.currentSrc); }).then(keep(6)).catch(function () { end(); });
+
+  function start() {
+    if (over) return;
+    surface();
+    // ---- no film: the logo for a moment, then the page
+    if (!gl) { r.classList.add('sv-short'); setTimeout(function () { end(true); }, Math.max(0, 620 - (Date.now() - w.__svT0))); return; }
+
+    var ready = 0;
+    function begin() {
+      if (over || ++ready < 2) return;
+      try { setup(); draw(step, 0); } catch (e) { return end(); }
+      r.classList.add('sv-film');
+      lift();
+      requestAnimationFrame(tick);
+    }
+    setTimeout(begin, Math.max(0, 1900 - (Date.now() - w.__svT0)));
+    setTimeout(function () { if (!gone) end(); }, 9000);                                 // nothing arrived: show the page
+    Promise.all([load(0), load(1), load('map1'), load('map2'), load('lines')]).then(function (a) {
+      S[0] = a[0]; S[1] = a[1]; maps = { map1: a[2], map2: a[3], lines: a[4] };
+      begin();
+      return load(2).then(keep(2)).then(function () { return load(3); }).then(keep(3)).then(function () { return load(4); }).then(keep(4)).then(function () { return load(5); }).then(keep(5));
+    }).then(function () { return lit.complete && lit.currentSrc ? 0 : new Promise(function (ok) { lit.addEventListener('load', ok, { once: true }); }); })
+      .then(function () { return pic(lit.currentSrc); }).then(keep(6)).catch(function () { end(); });
+  }
+  // asking for the surface takes a phone a moment: the logo is on the screen first
+  var begun = false;
+  function once() { if (!begun) { begun = true; start(); } }
+  requestAnimationFrame(function () { setTimeout(once); }); setTimeout(once, 250);
 })(window, document);

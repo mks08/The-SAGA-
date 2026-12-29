@@ -13,7 +13,7 @@
 (function (w, d) {
   if (w.__svFlow) return;
   var r = d.documentElement, DIR = '/assets/images/flow/', FT = 0.819, R = 1000 / 1087, NF = 20;
-  var A = null, B = null, raf = 0, last = 0, idle = false, dirty = false, coarse = w.matchMedia('(pointer: coarse)').matches;
+  var A = null, B = null, raf = 0, last = 0, dirty = false, coarse = w.matchMedia('(pointer: coarse)').matches;
   var cl = function (x, a, b) { return x < a ? a : x > b ? b : x; }, P = function (t, a, b) { return cl((t - a) / (b - a), 0, 1); };
   var sm = function (x) { return x * x * (3 - 2 * x); }, io = function (x) { return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; }, out = function (x) { return 1 - Math.pow(1 - x, 3); }, L = function (a, b, t) { return a + (b - a) * t; };
   var on = function () { return r.classList.contains('flow-on'); };
@@ -62,7 +62,7 @@
       var long = lab.filter(function (e, i) { return m.cx + (0.362 * 136 * R + (i ? 4 : 30)) * m.K0 + lw[i] > W - 14; });
       if (long.length) { long.forEach(function (e) { e.classList.add('is-tight'); }); lw = lab.map(function (e) { return e.offsetWidth; }); }
     };
-    function reset() { [text, facts, note, shade, head, sub, tabs].concat(rest).forEach(function (e) { if (e) { e.style.opacity = e.style.visibility = e.style.transform = ''; e.__o = undefined; } }); show(paper, 0); stage.style.display = 'none'; fl.classList.add('is-live', 'is-in'); fl.style.pointerEvents = ''; }
+    function reset() { [text, facts, note, shade, head, sub, tabs].concat(rest).forEach(function (e) { if (e) { e.style.opacity = e.style.visibility = e.style.transform = ''; e.__o = undefined; } }); show(paper, 0); stage.style.display = 'none'; fl.classList.add('is-live', 'is-in', 'is-set'); fl.style.pointerEvents = ''; }
     o.fetch = function () {
       if (asked || !m.on) return; asked = true; fetchParts(f, m.wide && m.W * (w.devicePixelRatio || 1) > 1100);
       if (!m.wide) return;
@@ -94,10 +94,10 @@
       lab[1].classList.toggle('is-on', pk > 0.5);
       rest.forEach(function (e) { show(e, W || m.side || e !== rest[rest.length - 1] ? ui : 1); });
       stage.style.display = p > 0.985 || (W && p < 0.004) ? 'none' : ''; fl.style.pointerEvents = W ? (p < 0.88 ? 'none' : 'auto') : ''; hero.style.visibility = W && p > 0.2 ? 'hidden' : ''; hero.style.pointerEvents = W && p > 0.1 ? 'none' : '';
-      if (p > (W ? 0.3 : 0)) fl.classList.add('is-live'); if (p > (W ? 0.9 : 0.86)) fl.classList.add('is-in');
+      if (p > (W ? 0.9 : 0.86)) fl.classList.add('is-in'); if (!o.set) { o.set = true; fl.classList.add('is-set'); }
       r.classList.toggle('flow-day', W && p > 0.13);
     };
-    o.live = function () { fl.classList.add('is-live'); };
+    o.live = function () { fl.classList.add('is-live'); if (o.set) fl.classList.add('is-set'); };
     o.near = function (y) { return y > m.start - m.H * 1.1 && y < m.start + m.len + m.H * 0.4; };
     o.at = function (y) { return m.on ? cl((y - m.start) / m.len, 0, 1) : 1; };
     o.end = function () { return m.end; }; o.inside = function (e) { return m.on && stick.contains(e); }; o.pin = stick;
@@ -120,6 +120,7 @@
       if (!m.on) { stage.style.display = 'none'; show(book, 1); show(bar, 1); show(top, 1); m.big = 1; }
       turn = -1;
     };
+    o.live = function () { var e = col.closest('.bk'); if (e) e.classList.add('is-live'); };
     o.fetch = function () { if (asked || !m.on) return; asked = true; fetchParts(f, false); };
     function leavesAt(T) {
       if (T === turn) return; turn = T;
@@ -156,14 +157,15 @@
     if (more) raf = requestAnimationFrame(tick); else last = 0;
   }
   function wake() { if (!raf) raf = requestAnimationFrame(tick); }
-  function layout() { dirty = false; [A, B].forEach(function (o) { if (o) { o.measure(); o.cur = -1; } }); if (w.__svHead) w.__svHead(); wake(); }
+  function live() { [A, B].forEach(function (o) { if (o) o.live(); }); }
+  function layout() { dirty = false; live(); [A, B].forEach(function (o) { if (o) { o.measure(); o.cur = -1; } }); if (w.__svHead) w.__svHead(); wake(); }
   var size = [0, 0], rt = 0;
   function seen() { size = [w.innerWidth, w.innerHeight]; }
   function resized() {
     if (!size[0]) return; var W = w.innerWidth, H = w.innerHeight; if (W === size[0] && Math.abs(H - size[1]) < 130) return;                 // a phone's address bar comes and goes: not a new layout
     size = [W, H]; clearTimeout(rt); rt = setTimeout(function () { F.check(); if (!dirty) layout(); }, 80);
   }
-  function calm() { idle = true; if (A) { A.fetch(); A.live(); } setTimeout(function () { layout(); }, 60); }
+  function calm() { if (A) A.fetch(); live(); setTimeout(function () { layout(); }, 60); }
   function rest() { if (w.__svOpen) { setTimeout(rest, 400); return; } (w.requestIdleCallback || function (g) { setTimeout(g, 200); })(calm, { timeout: 1500 }); }
 
   var F = w.__svFlow = {
@@ -173,17 +175,21 @@
     check: function () { var M = function (x) { return w.matchMedia(x).matches; }, ok = !M('(prefers-reduced-motion: reduce)') && M('(min-height: 540px) and (max-height: 1900px) and (min-width: 320px) and (max-aspect-ratio: 26/10)'); r.classList.toggle('flow-on', ok); return ok; },
     mount: function () {
       var a = q('#flow'), b = q('.bk-col'), early = d.readyState === 'loading'; if (!a) return;
-      if (A && A.root === a) { if (idle || w.scrollY > 40) A.live(); layout(); return; }                  // the app has just started: it writes the class names of its templates again, so put ours back before the next picture
+      if (A && A.root === a) { layout(); return; }                  // the app has just started: it writes the class names of its templates again, so put ours back before the next picture
       F.unmount(); F.check(); if (!early) seen();
       // at the top nothing of it shows yet: it is measured in the first quiet moment or at the first scroll, not while the page is being built and painted
       A = floors(a); if (A) A.root = a; B = b ? booklet(b) : null; if (!early && w.scrollY > 40) layout(); else dirty = true;
+      // an address with a #part, a reload or the back button leads into the page: then everything has its real height from the start
+      var how = (w.performance && performance.getEntriesByType && performance.getEntriesByType('navigation')[0]) || {}; if (early && (w.location.hash.length > 1 || how.type !== 'navigate')) live();
       w.addEventListener('scroll', wake, { passive: true }); w.addEventListener('resize', resized);
-      if (d.readyState === 'complete') rest(); else w.addEventListener('load', function () { seen(); F.check(); rest(); }, { once: true }); if (d.fonts && d.fonts.ready) d.fonts.ready.then(function () { if (!dirty) layout(); });
+      // (document.fonts.ready lays the page out when it is read: only once the page stands)
+      var go = function () { rest(); if (d.fonts && d.fonts.ready) d.fonts.ready.then(function () { if (!dirty) layout(); }); };
+      if (d.readyState === 'complete') go(); else w.addEventListener('load', function () { seen(); F.check(); go(); }, { once: true });
     },
     unmount: function () { [A, B].forEach(function (o) { if (o) o.off(); }); A = B = null; w.removeEventListener('scroll', wake); w.removeEventListener('resize', resized); r.classList.remove('flow-day'); },
     /** Where to scroll so that this element of the floors section is in view, or null when the element is not held by the flow. */
     top: function (e) { if (dirty) layout(); if (!A || !A.inside(e)) return null; return A.end() + Math.max(0, box(e).top - box(A.pin).top - 92) + 1; },
     refresh: layout,
   };
-  F.mount();
+  try { F.mount(); } catch (e) { r.classList.remove('flow-on'); throw e; }                         // whatever happens, the page itself stands
 })(window, document);

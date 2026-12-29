@@ -38,6 +38,10 @@
   button { display: grid; place-items: center; width: 44px; height: 44px; border: 1px solid rgb(var(--ink) / 0.2); border-radius: 50%; background: #fdfbf6; color: rgb(var(--ink)); transition: border-color 0.2s, opacity 0.2s; &:hover:not(:disabled) { border-color: rgb(var(--ink)); } &:disabled { opacity: 0.38; cursor: default; } } }
 .bk-more { display: inline-flex; align-items: center; min-height: 44px; font-size: 0.9rem; font-weight: 700; text-decoration: underline; text-decoration-color: rgb(var(--brass-deep) / 0.6); text-underline-offset: 4px; }
 
+/* not laid out until the page is at rest or the visitor scrolls (flow.js sets is-live); the sizes are those of the real section */
+:host-context(.flow-on) .bk:not(.is-live) .bk-grid { content-visibility: hidden; contain-intrinsic-size: auto calc(190svh + 43rem); }
+@media (min-width: 768px) { :host-context(.flow-on) .bk:not(.is-live) .bk-grid { contain-intrinsic-size: auto calc(190svh + 25rem); } }
+@media (min-width: 1024px) { :host-context(.flow-on) .bk:not(.is-live) .bk-grid { contain-intrinsic-size: auto 225svh; } }
 /* held while the building becomes the booklet and its pages turn */
 :host-context(.flow-on) .bk-col { height: 190vh; height: 190svh; }
 :host-context(.flow-on) .bk-stick { position: sticky; top: 0; height: 100vh; height: 100svh; padding-top: calc(var(--nav-h) - 1rem); }
