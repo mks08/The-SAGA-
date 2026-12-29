@@ -41,11 +41,11 @@
   function floors(root) {
     var fl = q('.fl', root), stick = q('.fl-stick', root), stage = q('.flow-stage', root), cam = q('.fl-cam', root), hero = q('.hero', root);
     if (!fl || !stick || !stage || !cam || !hero) return null;
-    var f = qa('.fs-f', stage), lab = qa('.fs-lab', stage), cv = q('.fs-turn', stage), cx = cv.getContext('2d'), fr = [], got = 0, drawn = -1, asked = false;
+    var f = qa('.fs-f', stage), lab = qa('.fs-lab', stage), lw = [], cv = q('.fs-turn', stage), cx = cv.getContext('2d'), fr = [], got = 0, drawn = -1, asked = false;
     var text = q('.hero-text', root), facts = q('.hero-facts', root), note = q('.hero-note', root), shade = q('.shade', root), paper = q('.flow-paper', root), head = q('.fl-head', root), sub = q('.fl-head p', root), tabs = q('.fl-tabs', root), rest = qa('.fl-open, .fl-info, .fl-plan', root), mark = q('#floors');
     var o = { p: 0, cur: -1, kind: 'floors' }, m = {};
     o.measure = function () {
-      var y = w.scrollY, W = r.clientWidth, H = w.innerHeight, wide = w.matchMedia('(min-width: 1024px)').matches; m.wide = wide; m.on = on(); m.H = H;
+      var y = w.scrollY, W = r.clientWidth, H = w.innerHeight, wide = w.matchMedia('(min-width: 1024px)').matches; m.wide = wide; m.side = w.innerWidth >= 768; m.on = on(); m.H = H;
       if (!m.on) { reset(); m.start = box(fl).top + y; m.len = 1; mark.style.top = Math.max(0, m.start - box(root).top - y) + 'px'; return; }
       var c = wide ? root : fl, s = wide ? q('.flow-pin', root) : stick; m.start = box(c).top + y; m.len = Math.max(1, box(c).height - box(s).height); mark.style.top = m.start + m.len - (box(root).top + y) + 84 + 'px';
       m.end = m.start + m.len; F.paper = wide ? m.start + m.len * 0.15 : 0; r.style.setProperty('--flow-night', wide ? '1' : '0');
@@ -53,10 +53,9 @@
       f.forEach(function (i) { i.style.width = k.width + 'px'; i.style.height = k.height + 'px'; });
       var nav = parseFloat(getComputedStyle(r).getPropertyValue('--nav-h')) || 72, t0 = wide ? nav + 6 : box(tabs).bottom - g.top + 8, b0 = H - (wide ? 12 : w.matchMedia('(max-width: 767.98px)').matches ? 94 : 16);
       m.K0 = Math.min((b0 - t0) / 181, W * (wide ? 0.6 : 0.9) / 100); m.cx = wide ? W * 0.53 : W * 0.475; m.cyo = b0 - 58 * m.K0; m.cyc = (t0 + b0) / 2;
-      if (wide) {                                                                                                // a name that would run out of the window goes without its note (tablets held sideways)
-        lab.forEach(function (e) { e.classList.remove('is-tight'); });
-        lab.map(function (e) { return e.offsetWidth; }).forEach(function (n, i) { lab[i].classList.toggle('is-tight', m.cx + (0.362 * 136 * R + (i ? 4 : 30)) * m.K0 + n > W - 14); });
-      }
+      // the names stay inside the window: one that would run out of it goes without its note (tablets) and moves in (the ground level on phones)
+      lab.forEach(function (e) { e.classList.remove('is-tight'); }); lw = lab.map(function (e) { return e.offsetWidth; });
+      lab.forEach(function (e, i) { if (m.cx + (0.362 * 136 * R + (i ? 4 : 30)) * m.K0 + lw[i] > W - 14) { e.classList.add('is-tight'); lw[i] = e.offsetWidth; } });
       if (wide) { var z = box(q('.scene', root)); m.ox = z.left - g.left + 0.425 * z.width; m.oy = z.top - g.top + 0.035 * z.height; m.os = 0.52 * z.width; }
       drawn = -1;
     };
@@ -87,10 +86,10 @@
       building(f, m.w0, X, Y, K, [0, x * (1 - dk), x + go * 1.7, x + go * 1.9, x + go * 2.1], [body * sw, body * sw, body * (1 - 0.72 * pk) * (1 - go), body * (1 - 0.72 * pk) * (1 - go), body * (1 - 0.72 * pk) * (1 - go)]);
       for (i = 0; i < 5; i++) {
         var a = out(P(p, L(t.la[0], t.la[1], i * 0.16), L(t.la[0], t.la[1], 0.36 + i * 0.16))) * (1 - sm(P(p, t.lo[0], t.lo[1]))), e = lab[i]; show(e, a);
-        if (a > 0.003) put(e, X + (0.362 * 136 * R + (i ? 4 : 30)) * K, Y + ([0.032, -0.098, -0.098, -0.098, -0.17][i] * 136 - (i > 1 ? (i - 1) * 11.5 : 0) * FT + (i === 4 ? 6 : 0) - LIFT[i] * FT * x) * K + (1 - a) * 8, 1);
+        if (a > 0.003) put(e, Math.min(X + (0.362 * 136 * R + (i ? 4 : 30)) * K, m.W - lw[i] - (W ? 14 : 8)), Y + ([0.032, -0.098, -0.098, -0.098, -0.17][i] * 136 - (i > 1 ? (i - 1) * 11.5 : 0) * FT + (i === 4 ? 6 : 0) - LIFT[i] * FT * x) * K + (1 - a) * 8, 1);
       }
       lab[1].classList.toggle('is-on', pk > 0.5);
-      rest.forEach(function (e) { show(e, W || e !== rest[rest.length - 1] ? ui : 1); });
+      rest.forEach(function (e) { show(e, W || m.side || e !== rest[rest.length - 1] ? ui : 1); });
       stage.style.display = p > 0.985 || (W && p < 0.004) ? 'none' : ''; fl.style.pointerEvents = W ? (p < 0.88 ? 'none' : 'auto') : ''; hero.style.visibility = W && p > 0.2 ? 'hidden' : ''; hero.style.pointerEvents = W && p > 0.1 ? 'none' : '';
       if (p > (W ? 0.3 : 0)) fl.classList.add('is-live'); if (p > (W ? 0.9 : 0.86)) fl.classList.add('is-in');
       r.classList.toggle('flow-day', W && p > 0.13);

@@ -125,8 +125,8 @@
   }
 
   // ---- the visitor comes first
-  var K = ['wheel', 'touchmove', 'keydown', 'pointerdown'], O = { capture: true, passive: true };
-  function skip(e) { if (e && e.isTrusted === false) return; if (e && e.type === 'keydown' && /^(Shift|Control|Alt|Meta|Tab)$/.test(e.key)) return; end(true); }
+  var K = ['wheel', 'touchmove', 'keydown', 'pointerdown', 'scroll'], O = { capture: true, passive: true };
+  function skip(e) { if (e && (e.isTrusted === false || (e.type === 'scroll' && w.scrollY < 60))) return; if (e && e.type === 'keydown' && /^(Shift|Control|Alt|Meta|Tab)$/.test(e.key)) return; end(true); }
   for (var i = 0; i < K.length; i++) w.addEventListener(K[i], skip, O);
 
   // ---- no film: the logo for a moment, then the page
