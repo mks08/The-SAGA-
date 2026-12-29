@@ -13,9 +13,9 @@
       <div appReveal class="flex flex-col overflow-hidden rounded-3xl border border-ink/10 bg-white">
         <div #stage class="relative aspect-[4/3] min-h-[280px] w-full flex-1 overflow-hidden bg-paper-3 sm:aspect-[16/10] lg:aspect-auto lg:min-h-[430px]">
           <!-- Our own drawn map stands here until the live map has loaded (and stays if it cannot load) -->
-          <img src="assets/images/shrineva-location-map-800.webp" srcset="assets/images/shrineva-location-map-800.webp 800w, assets/images/shrineva-location-map-1200.webp 1200w" sizes="(min-width: 1024px) 60vw, 100vw" alt="Drawn location map, not to scale: SHRINEVA on Stadium–Lamhi Road, the 24 m wide main road in Bada Lalpur, Varanasi, opposite the upcoming Apollo Hospital, with NIFT, the Varanasi Trade Centre and the Ring Road" width="1200" height="741" loading="lazy" decoding="async" class="absolute inset-0 h-full w-full bg-[#f0eadd] object-contain">
+          <img src="assets/images/shrineva-varanasi-location-map-800.webp" srcset="assets/images/shrineva-varanasi-location-map-800.webp 800w, assets/images/shrineva-varanasi-location-map-1200.webp 1200w" sizes="(min-width: 1024px) 60vw, 100vw" alt="Drawn location map, not to scale: SHRINEVA on Stadium–Lamhi Road, the 24 m wide main road in Bada Lalpur, Chandmari, Varanasi, opposite the upcoming Apollo Hospital, with NIFT, the Varanasi Trade Centre and the Ring Road" width="1200" height="741" loading="lazy" decoding="async" class="absolute inset-0 h-full w-full bg-[#f0eadd] object-contain">
           <iframe *ngIf="mapReady" [src]="embed" class="absolute inset-0 h-full w-full border-0" loading="lazy" allowfullscreen referrerpolicy="no-referrer-when-downgrade"
-                  [title]="(mode === 'sat' ? 'Satellite map' : 'Map') + ' showing SHRINEVA, Plot D-15, Lalpur Housing Scheme, Bada Lalpur, Varanasi'"></iframe>
+                  [title]="(mode === 'sat' ? 'Satellite map' : 'Map') + ' showing SHRINEVA, Plot D-15, Lalpur Housing Scheme, Bada Lalpur, Chandmari, Varanasi'"></iframe>
           <!-- Satellite / Map -->
           <div class="absolute left-3 top-3 inline-flex rounded-full bg-[#1b1714]/75 p-1" role="group" aria-label="Map type">
             <button type="button" class="min-h-[44px] rounded-full px-4 text-[0.82rem] font-bold transition-colors" [attr.aria-pressed]="mode === 'sat'" (click)="setMode('sat')"

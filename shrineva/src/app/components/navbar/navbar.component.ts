@@ -16,15 +16,12 @@ interface NavLink { path: string; label: string; live?: boolean; }
 export class NavbarComponent implements OnDestroy {
   /** True on the Hindi page: the language link then points back to English. */
   hindi = false;
-  scrolled = false;
   menuOpen = false;
-  scrollProgress = 0;
   property = PROPERTY;
   waHref = waLink();
   readonly mapHref = mapLinks().open;
-  /** Home page: while the dark first screen is under the header, the header is dark too. */
-  night = false;
-  private home = false;
+  /** Home page: the header begins dark, over the first screen (src/scripts/head.js), so it carries the light logo too. */
+  home = false;
 
   /** One link per decision a tenant makes: plan it, see it, take the papers along, ask about terms, come and visit. */
   readonly navLinks: NavLink[] = [
@@ -40,24 +37,14 @@ export class NavbarComponent implements OnDestroy {
 
   constructor(private analytics: AnalyticsService, router: Router, location: Location) {
     this.hindi = /^\/hi(\/|$)/.test(location.path());
-    this.home = this.night = /^\/?(\?|#|$)/.test(location.path());
+    this.home = /^\/?(\?|#|$)/.test(location.path());
     this.sub = router.events.pipe(filter((e): e is NavigationEnd => e instanceof NavigationEnd)).subscribe((e) => {
       this.hindi = /^\/hi(\/|$|\?|#)/.test(e.urlAfterRedirects);
       this.home = /^\/?(\?|#|$)/.test(e.urlAfterRedirects);
       this.closeMenu();
-      this.onScroll();
+      // a new page: measure it once it stands
+      if (typeof window !== 'undefined') setTimeout(() => (window as unknown as { __svHead?: () => void }).__svHead?.());
     });
-  }
-
-  @HostListener('window:scroll')
-  onScroll() {
-    if (typeof window === 'undefined') return;
-    const y = window.scrollY;
-    this.scrolled = y > 24;
-    // the dark first screen is as tall as the window on computers and a little taller on phones
-    this.night = this.home && !this.menuOpen && y < (document.getElementById('top')?.offsetHeight || window.innerHeight) - 84;
-    const docHeight = document.documentElement.scrollHeight - window.innerHeight;
-    this.scrollProgress = docHeight > 0 ? Math.min(100, (y / docHeight) * 100) : 0;
   }
 
   @HostListener('document:keydown.escape')
@@ -67,13 +54,11 @@ export class NavbarComponent implements OnDestroy {
     if (!this.menuOpen) return;
     this.menuOpen = false;
     document.body.style.overflow = '';
-    this.onScroll();
   }
 
   toggleMenu() {
     this.menuOpen = !this.menuOpen;
     document.body.style.overflow = this.menuOpen ? 'hidden' : '';
-    this.onScroll();
   }
 
   openPopup() {

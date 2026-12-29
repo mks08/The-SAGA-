@@ -15,6 +15,11 @@ export interface ChaixText {
   dialog: string;
   title: string;
   subtitle: string;
+  /** The welcome, before the first question. */
+  hello: string;
+  visit: string;
+  brochure: string;
+  call: string;
   placeholder: string;
   inputLabel: string;
   send: string;
@@ -58,7 +63,11 @@ export const CHAIX_EN: ChaixText = {
   dialog: 'ChaiX, the SHRINEVA leasing assistant',
   title: 'ChaiX',
   subtitle: 'Leasing assistant',
-  placeholder: 'One word is enough: 3rd floor, rent…',
+  hello: 'Hello, what would you like to know?',
+  visit: 'Schedule a visit',
+  brochure: 'Brochure',
+  call: 'Call',
+  placeholder: 'Ask anything. One word is enough',
   inputLabel: 'Your question',
   send: 'Send',
   close: 'Close',
@@ -75,7 +84,7 @@ export const CHAIX_EN: ChaixText = {
   errQuestion: 'Please write your question',
   submit: 'Send to the leasing team',
   notNow: 'Not now',
-  toTeam: 'Send my question to the team',
+  toTeam: 'Write to the team',
   thanks: (n, p, e) => `Thank you, ${n}. Your question has gone to the leasing team.\n• They will reply on ${e} or call ${p}\n• Your chat so far went with it, so you need not repeat it\n• You can keep asking me anything in the meantime`,
   chatSentWith: 'The chat so far is sent with it, so you do not have to repeat it.',
   formHint: 'It helps to mention your business, the space you need and your parking need.',
@@ -83,7 +92,7 @@ export const CHAIX_EN: ChaixText = {
   loadError: 'I could not start just now. Please call or WhatsApp the leasing team, or try again in a moment.',
   chatLog: 'Conversation with ChaiX',
   suggestions: 'Suggested questions',
-  waMessage: 'Hi, I am interested in commercial space at SHRINEVA, Bada Lalpur, Varanasi.',
+  waMessage: 'Hi, I am interested in commercial space at SHRINEVA, Bada Lalpur, Chandmari, Varanasi.',
 };
 
 export const CHAIX_HI: ChaixText = {
@@ -97,7 +106,11 @@ export const CHAIX_HI: ChaixText = {
   dialog: 'ChaiX, SHRINEVA की लीज़िंग असिस्टेंट',
   title: 'ChaiX',
   subtitle: 'लीज़िंग असिस्टेंट',
-  placeholder: 'एक शब्द काफ़ी है: किराया, प्लान…',
+  hello: 'नमस्ते, आप क्या जानना चाहेंगे?',
+  visit: 'विज़िट तय करें',
+  brochure: 'ब्रोशर',
+  call: 'कॉल करें',
+  placeholder: 'कुछ भी पूछें, एक शब्द काफ़ी है',
   inputLabel: 'आपका सवाल',
   send: 'भेजें',
   close: 'बंद करें',
@@ -114,7 +127,7 @@ export const CHAIX_HI: ChaixText = {
   errQuestion: 'कृपया अपना सवाल लिखें',
   submit: 'लीज़िंग टीम को भेजें',
   notNow: 'अभी नहीं',
-  toTeam: 'मेरा सवाल टीम को भेजें',
+  toTeam: 'टीम को लिखें',
   thanks: (n, p, e) => `धन्यवाद, ${n}। आपका सवाल लीज़िंग टीम तक पहुँच गया है।\n• वे ${e} पर जवाब देंगे या ${p} पर कॉल करेंगे\n• अब तक की बातचीत साथ गई है, इसलिए दोबारा बताने की ज़रूरत नहीं\n• तब तक आप मुझसे कुछ भी पूछ सकते हैं`,
   chatSentWith: 'अब तक की बातचीत साथ में जाती है, इसलिए दोबारा बताने की ज़रूरत नहीं।',
   formHint: 'अपना व्यवसाय, ज़रूरी जगह और पार्किंग की ज़रूरत लिखें तो जवाब ज़्यादा काम का होगा।',
@@ -122,5 +135,5 @@ export const CHAIX_HI: ChaixText = {
   loadError: 'अभी शुरू नहीं हो पाया। कृपया लीज़िंग टीम को कॉल या WhatsApp करें, या थोड़ी देर बाद कोशिश करें।',
   chatLog: 'ChaiX के साथ बातचीत',
   suggestions: 'सुझाए गए सवाल',
-  waMessage: 'नमस्ते, मुझे बड़ा लालपुर, वाराणसी में SHRINEVA के किराये या लीज़ की जानकारी चाहिए।',
+  waMessage: 'नमस्ते, मुझे बड़ा लालपुर, चाँदमारी, वाराणसी में SHRINEVA के किराये या लीज़ की जानकारी चाहिए।',
 };

@@ -1,16 +1,13 @@
-<section id="top" data-rail="Top" class="hero" aria-label="SHRINEVA, commercial space for lease in Bada Lalpur, Varanasi">
+<section id="top" data-rail="Top" class="hero" aria-label="SHRINEVA, commercial space for lease in Bada Lalpur, Chandmari, Varanasi">
 
-  <!-- The building in the evening, like the cover of the brochure. The dark pieces lie over the lit picture only during the opening (index.html): they fade
-       one after the other, so the lights go on from the ground level to the name. Without the opening they are invisible and the lit picture is simply there. -->
+  <!-- The building in the evening, like the cover of the brochure. Over it lies the film of the opening (src/scripts/opening.js): the building goes up floor by
+       floor and its lights go on. Without the opening the canvas is not shown and the finished picture is simply there. -->
   <div class="scene">
     <picture>
       <source media="(max-width: 1023.98px)" [attr.srcset]="image.tallSet" [attr.sizes]="image.tallSizes" width="1080" height="1350">
       <img class="hero-lit" [src]="image.wide" [attr.srcset]="image.wideSet" [attr.sizes]="image.wideSizes" [alt]="image.alt" width="1920" height="1080" loading="eager" decoding="async" fetchpriority="high">
     </picture>
-    <div class="hero-dark" aria-hidden="true">
-      <i *ngFor="let p of lights.wide" class="is-wide" [style]="p.css" [style.--n]="p.delay"></i>
-      <i *ngFor="let p of lights.tall" class="is-tall" [style]="p.css" [style.--n]="p.delay"></i>
-    </div>
+    <canvas class="hero-film" width="16" height="9" aria-hidden="true"></canvas>
   </div>
   <div class="shade" aria-hidden="true"></div>
 

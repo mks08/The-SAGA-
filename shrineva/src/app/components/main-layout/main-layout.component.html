@@ -1,17 +1,20 @@
 <main role="main" id="main-content">
-  <app-home-hero></app-home-hero>
+  <!-- The scroll flow (src/scripts/flow.js): the building of the first screen turns, its floors come apart, and the first floor goes to its place beside its plan -->
+  <div class="flow" id="flow">
+    <div class="flow-pin">
+      <app-home-hero></app-home-hero>
+      <div class="flow-paper" aria-hidden="true"></div>
+      <!-- The floors: choose one, it opens; plan, area and height beside it -->
+      <app-floors></app-floors>
+    </div>
+    <span id="floors" class="flow-mark" data-rail="Floors"></span>
+  </div>
 
-  <!-- One word is enough: what is asked here opens the chat -->
-  <app-ask-bar></app-ask-bar>
-
-  <!-- The floors: choose one, it opens; plan, area and height beside it -->
-  <app-floors></app-floors>
-
-  <!-- Who it suits, in one list, and the brochure beside it -->
-  <section id="uses" class="cv bg-paper-2 py-12 md:py-20" aria-labelledby="uses-title" data-rail="Uses">
-    <div class="container-srineva grid gap-10 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)] lg:gap-16">
-      <div appReveal>
-        <h2 id="uses-title" class="font-display text-display-md text-ink">One open floor, <em class="text-brass-deep">many kinds of business.</em></h2>
+  <!-- Who it suits, in one list, and the booklet beside it: the floors join again and become the brochure -->
+  <section id="uses" class="bk" aria-labelledby="uses-title" data-rail="Brochure">
+    <div class="container-srineva bk-grid">
+      <div class="bk-text">
+        <h2 id="uses-title" class="font-display text-display-md text-ink">One open floor, <br class="hidden lg:block"><em class="text-brass-deep">many kinds of business.</em></h2>
         <ul class="mt-5 grid border-t border-ink sm:grid-cols-2 sm:gap-x-8">
           <li *ngFor="let u of uses" class="border-b border-ink/15">
             <a [routerLink]="'/' + u.path" class="group flex h-full items-start justify-between gap-3 py-3.5">
@@ -22,21 +25,31 @@
         </ul>
         <p class="mt-3 text-[0.82rem] leading-snug text-ink/70">Take a whole floor, part of a floor, or more than one. Every use depends on the floor and its own approvals.</p>
       </div>
-      <div appReveal [style.--i]="1" id="brochure" class="self-center rounded-[1.6rem] bg-[#14110f] p-5 text-[#fff7e8] sm:p-6">
-        <div class="grid grid-cols-[8.2rem_minmax(0,1fr)] items-center gap-5 sm:grid-cols-[10.5rem_minmax(0,1fr)]">
-          <a routerLink="/brochure" class="block overflow-hidden rounded-lg shadow-lift" aria-label="See the brochure page by page"><img [src]="brochure.cover" [attr.width]="brochure.coverWidth" [attr.height]="brochure.coverHeight" loading="lazy" decoding="async" alt="Cover of the SHRINEVA brochure" class="block h-auto w-full"></a>
-          <div>
-            <h2 class="font-display text-[1.9rem] leading-[1.05] !text-[#fff7e8]">The brochure</h2>
-            <p class="mt-2 text-[0.92rem] leading-relaxed text-[#fff7e8]/80">Plans, figures, pictures and the map in {{ brochure.pages }} pages. Forward it to your team.</p>
-            <p class="mt-4 flex flex-wrap items-center gap-x-5 gap-y-1">
-              <a class="btn-primary" [href]="'/' + brochure.href" download data-track-source="home_brochure">Download <span class="sr-only">the brochure (PDF)</span> <span aria-hidden="true">↓</span></a>
-              <a routerLink="/brochure" class="inline-flex min-h-[44px] items-center text-[0.9rem] font-bold underline decoration-[#e8cf96]/60 underline-offset-4">Look inside</a>
-            </p>
+
+      <div class="bk-col" id="brochure">
+        <div class="bk-stick">
+          <div class="bk-stage" aria-hidden="true"><i *ngFor="let n of parts" class="fs-f"></i></div>
+          <div class="bk-top"><h3>The brochure, <em>page by page.</em></h3><p>Plans, figures, pictures and the map in {{ brochure.pages }} pages. Forward it to your team.</p></div>
+          <div class="bk-book" role="group" aria-label="The brochure, page by page">
+            <div *ngFor="let l of leaves" class="bk-leaf">
+              <img class="bk-front" [src]="l[0].thumb" [attr.srcset]="set(l[0])" sizes="(min-width: 1024px) 19rem, 44vw" [alt]="l[0].alt" width="1000" height="1415" loading="lazy" decoding="async">
+              <img class="bk-back" [src]="l[1].thumb" [attr.srcset]="set(l[1])" sizes="(min-width: 1024px) 19rem, 44vw" [alt]="l[1].alt" width="1000" height="1415" loading="lazy" decoding="async">
+            </div>
+          </div>
+          <div class="bk-bar">
+            <p class="bk-turn"><button type="button" class="bk-prev" aria-label="Previous page"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+              <span>Page <b class="bk-n">1</b> of {{ brochure.pages }}</span>
+              <button type="button" class="bk-next" aria-label="Next page"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></p>
+            <a class="btn-primary" [href]="'/' + brochure.href" download data-track-source="home_brochure">Download brochure <span class="sr-only">(PDF)</span> <span aria-hidden="true">↓</span></a>
+            <a routerLink="/brochure" class="bk-more">See all pages</a>
           </div>
         </div>
       </div>
     </div>
   </section>
+
+  <!-- One word is enough: what is asked here opens the chat -->
+  <app-ask-bar></app-ask-bar>
 
   <!-- 3D walkthrough: stop by stop, with tools -->
   <app-guided-tour variant="embed"></app-guided-tour>

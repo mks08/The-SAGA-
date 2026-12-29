@@ -1,6 +1,6 @@
 :host { display: block; }
 .ask { background: rgb(var(--paper-2, 236 228 211)); padding: 1.6rem 0 1.5rem; }
-.ask-in { display: grid; gap: 0.9rem; }
+.ask-in { display: grid; gap: 0.9rem; > * { min-width: 0; } }
 h2 { font-family: var(--font-display); font-weight: 400; font-size: 2rem; line-height: 1.05; letter-spacing: -0.015em; color: rgb(var(--ink)); em { font-style: italic; color: #7a5614; } }
 .ask-box { display: flex; align-items: center; gap: 0.6rem; padding: 0.35rem; border: 1.5px solid rgb(var(--ink)); border-radius: 999px; background: #fffdf8; }
 .ask-box:focus-within { box-shadow: 0 0 0 4px rgb(190 142 62 / 0.35); }

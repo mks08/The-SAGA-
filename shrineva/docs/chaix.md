@@ -5,9 +5,13 @@ ChaiX is the chat assistant on the site. It stands at the bottom right of every 
 says **"How can I help you? One word is enough"** (6 s), then **"My name is ChaiX · Online"** (5 s), and rests as **"Ask ChaiX"** while it
 shows questions of one word ("3rd floor", "Rent"). While the page is scrolled down only the avatar stays; scrolling up opens the pill
 again. It steps aside for the menu, dialogs, form fields and the buttons of the first screen. On the home page the strip **"Ask in one
-word"** (`components/ask-bar`) opens it with a question. The window answers from the project's own facts, shows pictures (the opened floor,
-a plan, the map) right after the short answer, keeps questions of one word above the message box, and lets a visitor send a question to
-the leasing team (name, mobile number, email and the question; the chat so far goes with it).
+word"** (`components/ask-bar`) opens it with a question.
+
+**The window (29 Dec 2026).** It opens with a picture of the lit entrance and "Hello, what would you like to know?", three subjects with a
+picture (Floors, Floor plan, Location), questions of one word, and "Schedule a visit" and "Brochure". An answer is a short sentence in the
+headline letter, then its picture (the opened floor, a plan, the map) and its facts as rows, without speech bubbles; the visitor's own
+question stands on the right. Under the message box: "Write to the team" (name, mobile number, email and the question; the chat so far
+goes with it), "Call" and "WhatsApp".
 
 **What it is not:** ChaiX is not a live AI model. Every answer is written in `src/app/config/chaix.knowledge.ts`, drawn from the same
 configs as the pages and the brochure, and each visitor question is matched to one of those answers. That is deliberate: it can

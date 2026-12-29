@@ -31,7 +31,7 @@ def cover(name, w, h, t, n):
 def paper(name, w, h, src): save(free(src, w / h, round(w * D), pad=.02), name, 93)
 B = 3 if PRESS else 0; S = lambda n: os.path.join(here, 'src', n + '.png')
 cover('cover', 210 + 2 * B, 297 + 2 * B, 4, 50)
-fit('front-day', *((119, 114) if PRESS else (119, 98)), find('N_w_front_day', 'W_w_front_day', 'front-day'), (.47, .5))
+fit('front-day', *((119, 114) if PRESS else (119, 98)), find('N_w_front_day', 'shrineva-front-day'), (.47, .5))
 fit('entrance-evening', 88, 50 if PRESS else 45, find('N_w_walkl_eve', 'W_w_walkl_eve', 'entrance-evening'), (.5, .62)); fit('open-floor-front', 88, 50 if PRESS else 45, find('W_w_floor2_day', 'open-floor-front'), (.5, .6))
 paper('level-all', 88, 104, S('level-all')); paper('open-floor-iso', 100, 97, S('level-1')); fit('open-floor-long', 76, 97, find('W_w_floor_day', 'open-floor-long', 'open-floor'), (.58, .5))
 fit('lift-lobby', 210 + 2 * B, (90 if PRESS else 106) + B, find('H_w_hall_eve', 'W_w_hall_eve', 'lift-lobby'), (.5, .5))
@@ -42,7 +42,7 @@ else:
     cover('cover-plans', 210, 297, 30, 42)
     paper('open-g', 62, 43, S('level-g')); paper('open-1', 62, 43, S('level-1')); paper('open-4', 62, 66, S('level-4')); paper('open-all', 62, 66, S('level-all'))
     fit('parking-s', 62, 47, find('W_w_park_day', 'parking')); fit('open-floor-s', 62, 47, find('W_w_floor2_day', 'open-floor-front'), (.5, .6))
-    fit('site-front', 99, 103, os.path.join(web, 'photos/shrineva-site-front.webp'), (.41, .3)); [fit('site-' + n, w, 0, os.path.join(web, f'photos/shrineva-site-{n}.webp')) for n, w in (('floor-to-back', 75), ('floor-to-road', 75), ('towards-apollo', 87), ('towards-nift', 87))]
+    fit('site-front', 99, 103, os.path.join(web, 'photos/shrineva-varanasi-site-front.webp'), (.47, .3)); [fit('site-' + n, w, 0, os.path.join(web, f'photos/shrineva-varanasi-site-{n}.webp')) for n, w in (('floor-to-back', 75), ('floor-to-road', 75), ('towards-apollo', 87), ('towards-nift', 87))]
 # the SG mark on the colour of the page
 m = Image.open(f'{web}/logo-mark.webp').convert('RGBA'); p = Image.new('RGBA', m.size, (242, 238, 227, 255)); p.alpha_composite(m); p.convert('RGB').save(os.path.join(out, 'mark.png'))
 # the ground of the map as one picture; its names are drawn on top as vectors

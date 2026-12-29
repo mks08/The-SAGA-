@@ -22,13 +22,14 @@ const distDir = path.join(root, 'dist/shrineva');
 
 const { SEO_ROUTES, SEO_DOMAIN, SITE_UPDATED, INDEXNOW_KEY } = load(path.join(cfgDir, 'seo.config.ts'));
 const { PROPERTY, PLAN, MARKETING_AREA } = load(path.join(cfgDir, 'property.config.ts'));
-const { CORE_FAQ, STATUS_FAQ, HOME_ANSWER, faqForPath } = load(path.join(cfgDir, 'faq.config.ts'));
+const { BRAND_FAQ, CORE_FAQ, STATUS_FAQ, HOME_ANSWER, faqForPath } = load(path.join(cfgDir, 'faq.config.ts'));
 const { LANDING_PAGES, landingByPath } = load(path.join(cfgDir, 'landing.config.ts'));
 const { NEARBY_DISTANCES } = load(path.join(cfgDir, 'location.config.ts'));
 const { PROJECT_STATUS, LEVEL_INFO, LEASE_OPTIONS, LEASING_POINTS, LEASING_STEPS, SPEC_GROUPS, ASK_ITEMS } = load(path.join(cfgDir, 'content.config.ts'));
 const { FLOORS } = load(path.join(cfgDir, 'floors.config.ts'));
 const { TOUR_STOPS, SITE_PHOTOS, BROCHURE, BROCHURE_PAGES, PLANS } = load(path.join(cfgDir, 'media.config.ts'));
 const { HI } = load(path.join(cfgDir, 'hindi.config.ts'));
+const { agentFiles } = require('./lib/agent');
 
 if (!fs.existsSync(path.join(distDir, 'index.html'))) {
   console.error('dist/shrineva/index.html not found. Run `npm run build` (it runs the pre-render first).');
@@ -55,7 +56,7 @@ function facts() {
     `Address: ${PROPERTY.address.full}.`,
     ...(lat !== null && lng !== null ? [`GPS coordinates: ${lat}, ${lng}.`] : []),
     `Leasing phone: ${PROPERTY.contact.phoneDisplay} (also WhatsApp, https://wa.me/${PROPERTY.contact.whatsappE164}). Leasing email: ${PROPERTY.contact.publicEmail}.`,
-    `Location: opposite the upcoming Apollo Hospital (under construction, not yet operational) and about 100 m from the NIFT Varanasi campus, on a 24 m wide north-facing road in Bada Lalpur, about 1 km from Ring Road (NH 135B).`,
+    `Location: opposite the upcoming Apollo Hospital (under construction, not yet operational) and about 100 m from the NIFT Varanasi campus, on a 24 m wide north-facing road in Bada Lalpur, Chandmari, Varanasi, about 1 km from Ring Road (NH 135B).`,
     `Plot and road: ${PLAN.plot.areaSqM} sq m plot with ${PLAN.plot.frontage} of frontage on a ${PLAN.plot.roadWidthM} m wide road.`,
     `Floors: three upper floors, each ${MARKETING_AREA.gross} gross and ${MARKETING_AREA.carpet} carpet. Open-plan commercial floor plates with flexible tenant layouts, offered as open shells to rent or lease whole or in part. Areas are approximate.`,
     `Building: one ${PLAN.lift.adjective} lift, a fire exit on every level, Vastu-compliant layout, parking for 12+ cars at ground level.`,
@@ -71,13 +72,13 @@ function facts() {
 const photoImg = (p) => [p.src.replace(/^assets\/images\//, ''), `${p.title}: SHRINEVA site photograph, ${PROJECT_STATUS.photosTaken}`];
 const img = (m) => [m.src.replace(/^assets\/images\//, '').replace(/\.svg$/, '.webp'), m.alt];
 const SITEMAP_IMAGES = {
-  '': [['hero/shrineva-evening-wide-1920.webp', 'SHRINEVA commercial building, Bada Lalpur, Varanasi, indicative 3D render'], ['renders/front-day.webp', 'SHRINEVA front from the main road, indicative 3D render'], ...FLOORS.map((f) => img(f.open)), ...SITE_PHOTOS.slice(0, 2).map(photoImg)],
+  '': [['hero/shrineva-chandmari-varanasi-wide-1920.webp', 'SHRINEVA commercial building, Bada Lalpur, Chandmari, Varanasi, indicative 3D render'], ['renders/shrineva-front-day.webp', 'SHRINEVA front from the main road, indicative 3D render'], ...FLOORS.map((f) => img(f.open)), ...SITE_PHOTOS.slice(0, 2).map(photoImg)],
   walkthrough: [...TOUR_STOPS.map((r) => [r.src.replace(/^assets\/images\//, ''), `SHRINEVA, ${r.title.toLowerCase()}, indicative 3D render`]), ...SITE_PHOTOS.map(photoImg)],
   'floor-plans': [...Object.values(PLANS).map(img), ...FLOORS.map((f) => img(f.open))],
   brochure: [...BROCHURE_PAGES.map(img), ...Object.values(PLANS).map(img)],
   'healthcare-diagnostic-space': [['renders/lift-lobby.webp', 'SHRINEVA lift lobby, indicative 3D render'], ['renders/open-floor.webp', 'SHRINEVA open floor plate, indicative 3D render']],
   'office-bank-coaching-space': [['renders/open-floor.webp', 'SHRINEVA open floor plate, indicative 3D render'], ['renders/parking.webp', 'SHRINEVA covered parking, indicative 3D render']],
-  'retail-showroom-cafe-space': [['renders/front-lights.webp', 'SHRINEVA front in the evening, indicative 3D render'], ['renders/street-wall.webp', 'SHRINEVA street wall and gate, indicative 3D render']],
+  'retail-showroom-cafe-space': [['renders/shrineva-front-lights.webp', 'SHRINEVA front in the evening, indicative 3D render'], ['renders/shrineva-street-wall.webp', 'SHRINEVA street wall and gate, indicative 3D render']],
 };
 // Both PDFs are listed, so that a search for the brochure or the floor plans finds them here (owner, 28 Dec 2026).
 const DOCS = [[BROCHURE.href], [BROCHURE.plansHref]];
@@ -140,12 +141,15 @@ const AGENTS = [
   ['AI model crawlers and training controls', ['GPTBot', 'ClaudeBot', 'anthropic-ai', 'Google-Extended', 'Applebot-Extended', 'meta-externalagent', 'FacebookBot', 'Amazonbot', 'CCBot', 'Bytespider', 'cohere-ai', 'Diffbot']],
 ];
 const ALL_AGENTS = AGENTS.flatMap(([, bots]) => bots);
+// Owner, 29 Dec 2026: search and AI answers welcome, no training. PageSpeed Insights accepts the line since Lighthouse 13; older versions call it an unknown directive.
+const SIGNAL = 'Content-Signal: search=yes, ai-input=yes, ai-train=no';
 const robots = [
-  `# SHRINEVA robots.txt: search engines, AI search and answer assistants, and AI model crawlers are all welcome.`,
+  `# SHRINEVA robots.txt: search engines, AI search, answer assistants and AI crawlers may all read the site.`,
   `# Only the enquiry handler (/api/) is closed. Generated by scripts/build-seo.js; edit the list there.`,
   '',
-  `User-agent: *\nAllow: /\nDisallow: /api/\n`, // no "Content-Signal" line: Lighthouse and some validators report it as an unknown directive, and the Allow rules below already say everything is welcome
-  ...AGENTS.map(([label, bots]) => `# ${label}\n${bots.map((b) => `User-agent: ${b}`).join('\n')}\nAllow: /\nDisallow: /api/\n`),
+  `# How the content may be used: search results yes, answers of AI assistants yes, training of AI models no (contentsignals.org).`,
+  `User-agent: *\n${SIGNAL}\nAllow: /\nDisallow: /api/\n`,
+  ...AGENTS.map(([label, bots]) => `# ${label}\n${bots.map((b) => `User-agent: ${b}`).join('\n')}\n${SIGNAL}\nAllow: /\nDisallow: /api/\n`),
   `Sitemap: ${SEO_DOMAIN}/sitemap.xml\n`,
 ].join('\n');
 fs.writeFileSync(path.join(distDir, 'robots.txt'), robots);
@@ -244,7 +248,7 @@ const llmsFull = [
     ...l.faq.flatMap((f) => [`**${f.q}** ${f.a}`, '']),
   ]),
   '## Frequently asked questions',
-  ...[HOME_ANSWER, ...CORE_FAQ, ...STATUS_FAQ].flatMap((f) => [`### ${f.q}`, f.a, '']),
+  ...[...BRAND_FAQ, HOME_ANSWER, ...CORE_FAQ, ...STATUS_FAQ].flatMap((f) => [`### ${f.q}`, f.a, '']),
   '## हिंदी (Hindi)',
   `${HI.h1}. ${HI.sub}`,
   '',
@@ -271,6 +275,18 @@ fs.writeFileSync(path.join(root, 'src/llms.txt'), llms);
 fs.writeFileSync(path.join(distDir, 'llms-full.txt'), llmsFull);
 fs.writeFileSync(path.join(root, 'src/llms-full.txt'), llmsFull);
 console.log(`llms.txt (${llms.length} chars) and llms-full.txt (${llmsFull.length} chars) written`);
+
+// --- for AI assistants: the facts as data, the card of the read-only MCP server (src/api/mcp.php) and the catalogue that points to it --------------------------
+const agent = agentFiles({
+  domain: SEO_DOMAIN, property: PROPERTY, updated: SITE_UPDATED, summary: SUMMARY, facts: facts(), status: PROJECT_STATUS, floors: FLOORS, distances: NEARBY_DISTANCES, brochure: BROCHURE,
+  faq: [...BRAND_FAQ, HOME_ANSWER, ...CORE_FAQ, ...STATUS_FAQ, ...LANDING_PAGES.flatMap((l) => [{ q: l.answerQ, a: l.answer }, ...l.faq]), ...HI.faq],
+  pages: SEO_ROUTES.filter((r) => r.priority >= 0.5).map((r) => ({ title: pageLabel(r), url: url(r.path), description: r.description })),
+});
+const writeJson = (rel, o) => { const f = path.join(distDir, rel); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, JSON.stringify(o, null, rel.startsWith('api') ? 0 : 2)); };
+writeJson('api/property.json', agent.data);
+writeJson('.well-known/mcp/server-card.json', agent.card);
+writeJson('.well-known/ai-catalog.json', agent.catalog);
+console.log(`property.json (${agent.data.faq.length} answers, ${agent.data.tools.length} tools), MCP server card and AI catalogue written`);
 
 // --- every route must be covered by the whitelist in src/.htaccess ------------------------------------------
 const htaccess = fs.readFileSync(path.join(root, 'src/.htaccess'), 'utf8');
@@ -416,10 +432,10 @@ for (const r of SEO_ROUTES) {
 // the home page must preload the same image its hero shows
 {
   const home = fs.readFileSync(fileFor(SEO_ROUTES[0]), 'utf8');
-  for (const k of ['tall', 'wide']) if (!new RegExp(`<link rel="preload" as="image" media="[^"]+" href="assets/images/hero/shrineva-evening-${k}-`).test(home)) problems.push(`/: the ${k} hero picture is not preloaded`);
+  for (const k of ['tall', 'wide']) if (!new RegExp(`<link rel="preload" as="image" media="[^"]+" href="assets/images/hero/shrineva-chandmari-varanasi-${k}-`).test(home)) problems.push(`/: the ${k} hero picture is not preloaded`);
   if (!/<img[^>]*class="hero-lit"[^>]*fetchpriority="high"|<img[^>]*fetchpriority="high"[^>]*class="hero-lit"/.test(home)) problems.push('/: the hero picture is not the high-priority image');
   // no parked cars in the floors section (owner, 28 Dec 2026): it uses its own pictures, never the parking render
-  const fl = home.slice(home.indexOf('id="floors"'), home.indexOf('id="uses"'));
+  const fl = home.slice(home.indexOf('id="plan-levels"'), home.indexOf('id="uses"'));
   if (/renders\/parking/.test(fl) || !/images\/floors\/shrineva-/.test(fl)) problems.push('/: the floors section must use the opened-floor pictures without parked cars');
 }
 scanned.push(['llms.txt', llms]);
@@ -475,6 +491,12 @@ for (const u of urlsInSitemap) {
 for (const m of sitemap.matchAll(/<lastmod>([^<]+)<\/lastmod>/g)) if (!/^\d{4}-\d{2}-\d{2}$/.test(m[1]) || m[1] > new Date().toISOString().slice(0, 10)) problems.push(`sitemap.xml: bad lastmod ${m[1]}`);
 for (const m of sitemap.matchAll(/<image:loc>([^<]+)<\/image:loc>/g)) if (!fs.existsSync(path.join(distDir, m[1].replace(SEO_DOMAIN + '/', '')))) problems.push(`sitemap.xml: image missing ${m[1]}`);
 
+// the texts for assistants follow the same rules as the pages, and what the card promises is there
+scanned.push(['property.json', JSON.stringify(agent.data)], ['server-card.json', JSON.stringify(agent.card)]);
+if (!/^Content-Signal: search=yes, ai-input=yes, ai-train=no$/m.test(robots)) problems.push('robots.txt: the Content-Signal line is missing');
+if (!fs.existsSync(path.join(distDir, 'api/mcp.php'))) problems.push('the MCP server card names /mcp, but api/mcp.php is not in the build');
+if (!/RewriteRule \^mcp\/\?\$ api\/mcp\.php \[L\]/.test(fs.readFileSync(path.join(root, 'src/.htaccess'), 'utf8'))) problems.push('.htaccess: /mcp does not lead to api/mcp.php');
+for (const r of SEO_ROUTES) if (!fs.readFileSync(fileFor(r), 'utf8').includes('registerTool')) problems.push(`/${r.path}: the page offers no tools to an assistant (src/scripts/agent.js)`);
 // llms.txt: every link goes to a page, file or sitemap entry that exists
 for (const [label, body] of [['llms.txt', llms], ['llms-full.txt', llmsFull]]) {
   for (const m of body.matchAll(/\]\((https?:\/\/[^)\s]+)\)|\s(https:\/\/shrineva\.in\/[^\s)]*)/g)) {

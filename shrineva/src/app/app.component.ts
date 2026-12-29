@@ -12,7 +12,7 @@ import { jumpTo } from './shared/util/jump';
   styleUrls: ['./app.component.scss'],
 })
 export class AppComponent {
-  title = 'SHRINEVA — Commercial Space for Lease, Bada Lalpur, Varanasi';
+  title = 'SHRINEVA — Commercial Space for Lease, Bada Lalpur, Chandmari, Varanasi';
 
   /**
    * Soft fade between pages. The class is only on while the animation runs: a finished animation would otherwise keep

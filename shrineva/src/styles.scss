@@ -75,7 +75,8 @@
 /* A "soft" band: the calm, light surface used for every tinted section. It swaps the ink/paper tokens, so
    markup written as bg-ink / text-paper / border-paper/10 renders as a warm light surface with dark text.
    Higher ink-N = more elevated = lighter (cards sit above the band). */
-.theme-soft {
+/* the header wears the paper colours too, except over the dark first screen of the home page (src/scripts/head.js) */
+.theme-soft, html:not(.hd-night) .hd, .hd.is-menu {
   --ink: 233 226 212;
   --ink-2: 241 235 223;
   --ink-3: 247 243 234;
@@ -253,7 +254,7 @@
   }
   .theme-soft .btn-outline { color: rgb(var(--paper)); border-color: rgb(var(--paper) / 0.28); background: rgb(250 247 240 / 0.6); }
   .theme-soft .btn-outline:hover { border-color: rgb(var(--paper)); background: #faf7f0; }
-  .theme-soft .btn-ghost:hover { background: rgb(var(--paper) / 0.07); }
+  :is(.theme-soft, html:not(.hd-night) .hd) .btn-ghost:hover { background: rgb(var(--paper) / 0.07); }
 
   /* Compact button: header, secondary actions */
   .btn-sm { min-height: 40px !important; padding: 0.45rem 1.05rem !important; font-size: 0.82rem !important; gap: 0.45rem !important; }
@@ -444,6 +445,9 @@
 @keyframes heroSettle { from { transform: scale(1.06); } to { transform: scale(1); } }
 @keyframes progressGrow { to { transform: scaleX(1); } }
 @keyframes kenburns { from { transform: scale(1.04); } to { transform: scale(1.12) translate3d(-1%, -1%, 0); } }
+
+/* The scroll flow, before the app has started (it then changes the header itself): light letters need a dark bar once the first screen has turned to paper. */
+.flow-day header.is-night > div:first-child { background-color: rgb(15 17 25 / 0.94) !important; }
 
 /* Full-screen 3D walkthrough: stop the page behind it from scrolling. */
 html.wt-lock, html.wt-lock body { overflow: hidden; }

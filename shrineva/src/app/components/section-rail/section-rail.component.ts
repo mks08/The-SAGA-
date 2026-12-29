@@ -61,9 +61,11 @@ export class SectionRailComponent implements AfterViewInit, OnDestroy {
     this.zone.runOutsideAngular(() => {
       this.io = new IntersectionObserver((entries) => {
         const hit = entries.filter((e) => e.isIntersecting).sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
-        if (hit && hit.target.id !== this.active) this.zone.run(() => { this.active = hit.target.id; this.cdr.markForCheck(); });
+        const id = hit ? hit.target.id || (hit.target as HTMLElement).dataset['railFor'] || '' : '';
+        if (id && id !== this.active) this.zone.run(() => { this.active = id; this.cdr.markForCheck(); });
       }, { rootMargin: '-45% 0px -45% 0px', threshold: [0, 0.01, 0.5] });
-      nodes.forEach((n) => this.io?.observe(n));
+      // a section held by the scroll flow is watched through its visible part ([data-rail-for]), not through its jump mark
+      nodes.forEach((n) => this.io?.observe(document.querySelector<HTMLElement>(`[data-rail-for="${n.id}"]`) ?? n));
     });
   }
 }

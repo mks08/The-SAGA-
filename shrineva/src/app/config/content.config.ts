@@ -194,7 +194,7 @@ export const SPEC_GROUPS: SpecGroup[] = [
   {
     title: 'Project', icon: 'project',
     items: [
-      { label: 'Project', value: 'SHRINEVA, Bada Lalpur, Varanasi' },
+      { label: 'Project', value: 'SHRINEVA, Bada Lalpur, Chandmari, Varanasi' },
       { label: 'Status', value: 'Under construction' },
       { label: 'Target completion', value: `${PROJECT_STATUS.completion.value}, ${PROJECT_STATUS.completion.note.toLowerCase()}` },
       // shown only while the owner's switch is on (property.config.ts approvals.vda.show), as in the hero and the footer

@@ -5,8 +5,10 @@
  * (the opening, hero entrance) run without the app. The JavaScript only adds behaviour (menus, forms, the 3D view, the chat). So the
  * app bundle is not loaded while the page is first being painted; it is fetched quietly once the page has loaded and painted, and starts:
  *
- *   - on the visitor's first touch, scroll, key press or real mouse movement (so it is usually ready before they tap anything), or
- *   - after 4 seconds on a page nobody has touched, or
+ *   - at once when the visitor presses a button, types, or moves into a field, and when a mouse starts to move,
+ *   - at the first pause while the visitor scrolls (no scroll and no finger on the screen for 0.6 s): starting takes a slow phone about half a second, and in the
+ *     middle of a scroll that would be felt as a hitch, above all in the scroll flow of the home page, which does not need the app,
+ *   - after 7 seconds on a page nobody has touched, or
  *   - right after the first paint when the address names a part of the page (/floor-plans#ground), because the app then has to choose that part.
  *
  * Nothing is lost in between: a button pressed before the app is ready is pressed again as soon as it is (the first one only),
@@ -19,13 +21,14 @@ function bootLoader(files) {
   const src = `(function (w, d) {
   var files = ${JSON.stringify(files)};
   var state = 0, wanted = 0, pressed = null, typed = [];
-  var kinds = ['pointerdown', 'touchstart', 'keydown', 'wheel', 'scroll', 'focusin'];
+  var kinds = ['pointerdown', 'touchstart', 'touchend', 'touchcancel', 'keydown', 'wheel', 'scroll', 'focusin'];
   var opt = { capture: true, passive: true };
-  var mx = null, my = 0;
+  var mx = null, my = 0, last = -1e4, held = 0, timer = 0;
 
   function start() {
     if (state) return;
     state = 1;
+    clearTimeout(timer);
     d.documentElement.setAttribute('data-app', 'loading');
     for (var i = 0; i < kinds.length; i++) w.removeEventListener(kinds[i], touched, opt);
     w.removeEventListener('mousemove', moved, opt);
@@ -35,15 +38,27 @@ function bootLoader(files) {
       d.body.appendChild(s);
     }
   }
+  // The first pause in the scrolling, in a moment when the browser has nothing else to do.
+  function pause() {
+    clearTimeout(timer);
+    timer = setTimeout(function () {
+      if (state) return;
+      if (held || w.__svOpen || d.readyState !== 'complete' || performance.now() - last < 580) return pause();
+      if (w.requestIdleCallback) requestIdleCallback(function () { if (performance.now() - last < 500) pause(); else start(); }, { timeout: 1500 }); else start();
+    }, 600);
+  }
+  w.__svStart = start;                                                             // for the page's assistant tools (src/scripts/agent.js)
   // Only the visitor's own actions count (a script-made event never starts the app).
-  // While the opening runs (index.html) a scroll or a moving mouse only leaves a note: the app starts when the opening is over, so nothing
-  // competes with the animation. A press starts it at once.
+  // While the opening runs (index.html) a moving mouse only leaves a note: the app starts when the opening is over, so nothing competes with the animation.
+  // A press starts it at once. A finger on the screen or a scroll waits for the first pause.
   function touched(e) {
     if (e && e.isTrusted === false) return;
-    if (w.__svOpen && !(e && (e.type === 'click' || e.type === 'keydown'))) { wanted = 1; return; }
-    if (d.readyState === 'complete') start(); else wanted = 1;
+    var t = e ? e.type : '', scrolls = /^(wheel|scroll|touch)/.test(t) || (t === 'pointerdown' && e.pointerType !== 'mouse') || (t === 'keydown' && /^(Arrow|Page|Home|End| )/.test(e.key) && !/^(INPUT|TEXTAREA|SELECT|BUTTON|A)$/.test(e.target.tagName));
+    if (scrolls) { last = performance.now(); if (/^touch/.test(t)) held = e.touches.length; return pause(); }
+    if (w.__svOpen && t !== 'click' && t !== 'keydown') { wanted = 1; return; }
+    if (d.readyState === 'complete') { if (t === 'mousemove' && performance.now() - last < 600) pause(); else start(); } else wanted = 1;
   }
-  w.__svOpened = function () { if (wanted && d.readyState === 'complete') start(); };
+  w.__svOpened = function () { if (wanted && d.readyState === 'complete') pause(); };
   // When a page appears under a resting mouse the browser reports the pointer's position once, without any movement. That
   // first report only marks where the pointer rests; the app starts when the pointer actually moves away from it.
   function moved(e) {
@@ -83,7 +98,7 @@ function bootLoader(files) {
   };
 
   // Nothing is requested before the page has loaded and painted (so the first paint never competes with the app), then the bundle is
-  // fetched quietly (1.2 s later) and started (4 s later) unless a touch, scroll or key press has started it already.
+  // fetched quietly (1.2 s later) and started (7 s later) unless a touch, scroll or key press has started it already.
   function ahead() {
     if ((wanted && !w.__svOpen) || w.location.hash.length > 1) return start();
     setTimeout(function () {
@@ -95,7 +110,7 @@ function bootLoader(files) {
         d.head.appendChild(l);
       }
     }, 1200);
-    setTimeout(function () { if (w.__svOpen) wanted = 1; else start(); }, 4000);
+    setTimeout(function () { if (w.__svOpen) wanted = 1; else if (held || performance.now() - last < 600) pause(); else start(); }, 7000);
   }
   var parts = 0;
   function part() { if (++parts === 2) ahead(); }

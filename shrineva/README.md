@@ -12,7 +12,7 @@ npm start            # dev server
 npm run build        # browser build + server build, then prerender + SEO files + gates. Always run the full build.
 ```
 
-`npm run build` runs `ng build` (to `dist/shrineva`) and `ng run shrineva:server:production` (to `dist/shrineva-server`, build tool only, **never uploaded**). The initial bundle budget (`angular.json`) warns at 820 kB and fails at 1 MB; the ChaiX answers and engine (about 30 kB compressed) are a separate chunk that loads only when used. `postbuild` then runs:
+`npm run build` runs `ng build` (to `dist/shrineva`) and `ng run shrineva:server:production` (to `dist/shrineva-server`, build tool only, **never uploaded**). The initial bundle budget (`angular.json`) warns at 880 kB and fails at 1 MB; the ChaiX answers and engine (about 30 kB compressed) are a separate chunk that loads only when used. `postbuild` then runs:
 
 1. `scripts/prerender.js`: renders every route of the real app with `renderModule` and writes `dist/shrineva/<route>/index.html` (13 routes) plus `404.html`. Each file holds the page exactly as a visitor sees it, with title, description, canonical, hreflang, Open Graph and JSON-LD written by `SeoService` during the render. Nothing is hidden. The home page also gets two `<link rel="preload">` for the first picture (tall for phones, wide for computers; a browser takes one). Any render error or timeout fails the build.
 2. `scripts/build-seo.js`: writes `sitemap.xml` (hreflang alternates, the two PDFs, every picture with its description, and a `lastmod` that moves only when the content does), `robots.txt` (30 named search, AI-search, AI-assistant and AI-model crawlers, all allowed), `llms.txt`, `llms-full.txt` and the IndexNow key file, then runs the **quality gates**:
@@ -60,15 +60,18 @@ Old URLs (`/property`, `/spaces/*`, `/infrastructure`, `/growth`, `/gallery`, `/
 | The floors: status, area, height, facts, labels on the picture, plan. **When a floor is leased, change its entry in `FLOOR_STATUS`** | `src/app/config/floors.config.ts`, `src/app/components/floors/`; pictures in `src/assets/images/floors/` (`tools/pictures/floors.py`; no parked cars in them, owner, 28 Dec 2026) |
 | Plan viewer and plan sheets | `src/app/components/plan-stage/`; the drawings are made by `tools/plans/` (`geom_fp.py` reads the architect's two drawings of 27.04.26 from `tools/plans/cad/`, which is not in the repository, `export_site.py` writes `src/assets/images/plans/`; `print_plans.py` draws the 1:100 plan of the printed brochure) |
 | Specification sheet (`SPEC_GROUPS`, shown on the home page and in the brochure; ChaiX reads it too); key facts; the stack; the **project status and timeline** (`PROJECT_STATUS`: stages, targeted completion month, update date, tenant-changes note) and dated progress entries (`PROGRESS_UPDATES`); items still to be confirmed (`ASK_ITEMS`) | `src/app/config/content.config.ts`, `src/app/components/building-specs/` |
-| The enquiry form, one design everywhere: **name, mobile and email (required) and a query with an example as placeholder**, in three paths (schedule a visit, download the brochure, ask a question). The home-page section, the dialog, the contact / leasing / business pages and ChaiX's "Send my question" all use these four fields | `src/app/components/lead-form/` (fields and words in `lead-text.ts`, English and Hindi), `booking-popup/`, `contact/`, `src/app/core/ui-events.ts` (`openLeadPath`), `src/app/core/services/lead.service.ts` |
+| The form, one design everywhere (owner, 29 Dec 2026): **how to meet** (at the site, phone call, video call, just a question), day, time of day, **name, mobile, email (required)** and a note, with "Download brochure" beside the send button and again after sending. The home page, the dialog, the contact / leasing / business pages and the Hindi pages all use it | `src/app/components/lead-form/` (words in `lead-text.ts`, English and Hindi), `booking-popup/`, `contact/`, `src/app/core/ui-events.ts` (`openLeadPath`), `src/app/core/services/lead.service.ts` |
 | **ChaiX**, the chat assistant: everything it knows, the engine, the window, the build test (see `docs/chaix.md`) | `src/app/config/chaix.knowledge.ts`, `src/app/core/chaix/chaix-engine.ts`, `src/app/components/chaix/`, `scripts/test-chaix.js` |
 | The space finder (retired from the site; kept for reference, not built) | `parked/space-finder/` |
 | Language of the shell (switch, pop-up, action bar, ChaiX) | `navbar`, `lead-form/lead-text.ts`, `chaix/chaix.text.ts`, `core/services/page-lang.service.ts` |
 | Project progress section (stages + real site photographs, `#status`) | `src/app/components/project-timeline/` (photos from `SITE_PHOTOS` in `media.config.ts`) |
 | Prerender and SEO build | `scripts/prerender.js`, `scripts/build-seo.js`, `scripts/lib/load-ts.js`, `src/main.server.ts`, `src/app/app.server.module.ts` |
-| Images: first screen, tour stops (each in 640, 1000 and 1600 px, `pictureSet()` writes the `srcset`), plans, site photographs, film, brochure pages | `src/app/config/media.config.ts`, `src/assets/images/`, made by `tools/pictures/` (`hero_lights.py`, `floors.py`, `renders.py`, `photos.py`, `map.js`, `share.js`, `brochure_pages.py`). **Pictures are cached for a year: a changed picture needs a new file name** |
+| Images: first screen, tour stops (each in 640, 1000 and 1600 px, `pictureSet()` writes the `srcset`), plans, site photographs, film, brochure pages | `src/app/config/media.config.ts`, `src/assets/images/`, made by `tools/pictures/` (`hero.py`, `opening.py`, `flow.py`, `floors.py`, `renders.py`, `photos.py`, `map.js`, `share.js`, `film.py`, `brochure_pages.py`). **Pictures are cached for a year: a changed picture needs a new file name** |
 | Brochure (8 pages) and floor-plan set (6 pages) PDFs, and the printed edition: generated from the same facts, in the site's fonts and colours (see "Brochure" below) | `src/assets/shrineva-brochure.pdf`, `src/assets/shrineva-floor-plans.pdf`, `tools/brochure/` |
 | Logo (always the designed artwork, never typed text) | `src/app/components/brand-logo/`, `src/assets/images/logo-*.webp` |
+| The scroll flow of the home page: the building turns, its floors come apart, one goes to its plan, and the brochure opens | `src/scripts/flow.js`, `floors/`, `main-layout/`; pictures `src/assets/images/flow/` (`tools/pictures/flow.py`) |
+| The header while the page scrolls | `src/scripts/head.js`, `src/app/components/navbar/` |
+| For AI assistants: MCP server, its card, tools in the page | `src/api/mcp.php`, `scripts/lib/agent.js`, `src/scripts/agent.js` |
 | Structured data | `src/app/core/seo/schema.ts` |
 | Enquiry delivery | `src/app/core/services/lead.service.ts`, `src/api/lead.php`, `src/api/config.php` |
 | Apache rules | `src/.htaccess` |
@@ -89,12 +92,15 @@ Old URLs (`/property`, `/spaces/*`, `/infrastructure`, `/growth`, `/gallery`, `/
 
 ## The opening
 
-On every load and every refresh the page starts dark with the SHRINEVA lettering; the veil lifts and the lights of the building go on: ground level, Floors 1, 2, 3, the name, then the brick and the metal corner (about 3 seconds). It does not play while walking from page to page inside the site, nor when the visitor's device asks for reduced motion.
+On every load and every refresh of the home page the page starts dark with the SG mark and the name; the logo goes to its place in the header while the building goes up behind it: its outline, floor by floor, the outside closes, the lights go on (about 8 seconds in all). The words and buttons are there from the third second, and a tap, a key or scrolling ends it at once. It does not play while walking from page to page inside the site or after the back button. The other pages show the logo for a moment.
 
-- `src/index.html`: the veil and the small script that sets `sv-open`, `sv-go` and `sv-lights` on `<html>`. Only opacity is animated. It starts when the evening picture and its dark pieces have arrived, and never waits longer than a moment.
-- `src/app/components/home-hero/`: the evening picture with six dark pieces over it (one file per shape). Without the script the lit building is simply there.
-- `tools/pictures/hero_lights.py`: makes the pictures and `hero-lights.ts` from two renders of the same evening, with SHRINEVA's lights on and off.
-- `scripts/lib/boot-loader.js`: the app starts after the opening, so nothing competes with it.
+- `src/scripts/opening.js`, written into the page by `scripts/prerender.js`: seven pictures from one camera, blended by the graphics chip with one draw call per frame. `tools/pictures/opening.py` makes the pictures and the three small maps.
+- **It never costs a visitor time.** A device without a working graphics chip, one that cannot keep up, reduced motion, data saver or a 2G line: the logo for 0.6 s, then the finished building, and nothing else is loaded. Speed tests run on machines without a graphics chip, so they measure this version. `window.__svFilm = 1` before the page loads shows the film in such a browser (for our own tests).
+- The first picture: `home-hero/`, `tools/pictures/hero.py`. On computers the picture is always as high as the window and the building begins at 46 % of it (`--xb` in `home-hero.component.scss`): the words end before it at every size, and the sign is never cut.
+
+## The scroll flow (home page)
+
+`src/scripts/flow.js` runs without the app. Computers: the first screen and the floors lie over each other in one held frame while the page scrolls on under it; the building turns from the street to the view from above, its floors come apart, the first floor goes to its place beside its plan, and further down the building becomes the brochure, whose pages turn. Phones and tablets: the first screen is an ordinary one, the floors and the brochure are held. `<html class="flow-on">` switches the tall layout on; reduced motion or a very low window leave one ordinary page. Only `transform` and `opacity` change, nothing is laid out while scrolling, and the clock stops when nothing moves.
 
 ## Project timeline and site photographs
 
@@ -103,8 +109,11 @@ On every load and every refresh the page starts dark with the SHRINEVA lettering
 ## SEO and AI discoverability
 
 - **Crawlable by everything:** every page is pre-rendered, real HTML (no JavaScript needed to read it), with title, description, canonical, hreflang, Open Graph and JSON-LD.
-- **`robots.txt`:** names every search engine, AI-search crawler (OAI-SearchBot, Claude-SearchBot, PerplexityBot, DuckAssistBot, Meta-WebIndexer), AI assistant fetcher (ChatGPT-User, Claude-User, Perplexity-User, MistralAI-User, Meta-ExternalFetcher) and model crawler (GPTBot, ClaudeBot, Google-Extended, Applebot-Extended, meta-externalagent, Amazonbot, CCBot and others) and allows them; only `/api/` is closed. To keep a training crawler out, move its token in `AGENTS` (`scripts/build-seo.js`) to a `Disallow: /` group. A CDN or host "block AI bots" setting overrides this file: check `https://shrineva.in/robots.txt` after go-live.
+- **`robots.txt`:** names every search engine, AI-search crawler (OAI-SearchBot, Claude-SearchBot, PerplexityBot, DuckAssistBot, Meta-WebIndexer), AI assistant fetcher (ChatGPT-User, Claude-User, Perplexity-User, MistralAI-User, Meta-ExternalFetcher) and model crawler (GPTBot, ClaudeBot, Google-Extended, Applebot-Extended, meta-externalagent, Amazonbot, CCBot and others) and allows them; only `/api/` is closed. Every group carries `Content-Signal: search=yes, ai-input=yes, ai-train=no` (owner, 29 Dec 2026: search and AI answers yes, training no; `SIGNAL` in `scripts/build-seo.js`). To keep a training crawler out completely, move its token in `AGENTS` (`scripts/build-seo.js`) to a `Disallow: /` group. A CDN or host "block AI bots" setting overrides this file: check `https://shrineva.in/robots.txt` after go-live.
 - **`llms.txt` / `llms-full.txt`:** the summary and the whole site in Markdown, built from the same config as the pages. Google says Search does not use them; other assistants may.
+- **MCP server** (`https://shrineva.in/mcp`, `src/api/mcp.php`): six read-only tools (building facts, one floor, location, documents, find an answer, how to book a visit) for assistants that speak the Model Context Protocol, versions 2026-07-28 and 2025-03-26 to 2025-11-25. It answers from `api/property.json`, which the build writes from the same config as the pages; it stores nothing and sends nothing. Its card is `/.well-known/mcp/server-card.json` (also `/mcp/server-card`), the catalogue `/.well-known/ai-catalog.json`.
+- **Tools in the page** (WebMCP, `src/scripts/agent.js`): an assistant in the visitor's browser gets the same tools and one that opens the form filled in; the visitor sends it. The forms also carry `toolname` and `tooldescription`.
+- **The name.** Google reads "shrineva" as a misspelling of "srinivas" until it has learnt the brand (it corrects names that look like common words, and says this takes time). Titles, headings, structured data (`alternateName`), PDF titles and picture names therefore say "SHRINEVA Varanasi"; the Hindi spelling is in `PROPERTY.brand.also`. Keep the pair together in new texts and in profiles outside the site.
 - **IndexNow:** `npm run indexnow` (or the browser URL in `scripts/indexnow.js`) pings Bing and the other IndexNow engines after each upload. Google is told through Search Console.
 
 ## Content rules
@@ -135,16 +144,17 @@ npm run build
 
 ## Where enquiries go
 
-**One form, everywhere.** Every enquiry form on the site asks for the same four things: **name, mobile number and email (all required) and a query** (the placeholder shows an example question; the query is optional on "Schedule a visit" and "Brochure", required on "Ask a question"). It is one component (`lead-form`) with three paths: **Schedule a visit**, **Brochure** (the PDF downloads straight away) and **Ask a question**. The home page, the contact, leasing and business pages and the pop-up (the header and the phone bar open it; on `/hi` it is in Hindi) all use it, and ChaiX's "Send my question to the team" has the same four fields.
+**One form, everywhere.** How to meet (at the site, phone call, video call, just a question), a day (the next five, or another within 60 days), a time of day, then **name, mobile number and email (required)** and a note. "Just a question" leaves out day and time and asks for the question. "Download brochure" stands beside the send button and in the thank-you, with an entry for the visitor's own Google Calendar and the directions. ChaiX's "Send my question to the team" uses the same handler.
 
 ```
 visitor's browser ──► /api/lead.php (this site's hosting)
                           ├─ checks the fields, the host, the size; ignores bots (hidden field); at most 6 per visitor per 10 minutes
                           ├─ keeps a private copy: leads.csv + leads-YYYY-MM.jsonl  (folder "shrineva-leads" above public_html, else api/_data)
+                          ├─ checks that the address can get mail at all (its domain has a mail server); if not: error "mailbox"
                           └─ emails leasing@shrineva.in (Reply-To = the visitor, so Reply answers them)
                       if the handler cannot be reached ──► FormSubmit (third party) ──► the leasing inbox
-                      if that fails too ──► the page says "Your request was not sent", shows the phone and WhatsApp number,
-                                            and keeps what the visitor typed
+                      if that fails too, or the error is "mailbox" ──► the page says that the form could not send it, keeps what was typed
+                                            and offers the same request as a WhatsApp message with one tap
 ```
 
 The page shows "received" only when the handler confirms that the mail was handed to the mail system. If the mail system refuses it, the handler answers with an error (the visitor is told to call or WhatsApp) but the enquiry is still stored in `leads.csv`, so nothing is lost. The email subject names the path and the visitor (`[SHRINEVA] New site-visit request: <name> · <mobile>`, `New brochure download: …`, `New question: …`, `New question from the ChaiX chat: …`), and the body lists the name, mobile, email, the query, the page and the floor or business the visitor was looking at, and the UTM tags. The server checks the name and the mobile number; the email address is checked when one is given (the forms on the site require it).
@@ -153,7 +163,7 @@ The page shows "received" only when the handler confirms that the mail was hande
 
 **First deployment**
 
-1. Create the mailbox `leasing@shrineva.in` (Hostinger → Emails). Until it exists, mail to it bounces; the private copy in `leads.csv` is always kept.
+1. Create the mailbox `leasing@shrineva.in` (Hostinger → Emails). **On 29 Dec 2026 it did not exist: the domain had no mail plan and no MX record**, so no enquiry could reach it. Until it exists the form offers WhatsApp instead; the private copy in `leads.csv` is always kept.
 2. For reliable delivery add `api/config.local.php` on the server (git-ignored, never committed; the Hostinger zip leaves it out):
 
    ```php
@@ -188,13 +198,14 @@ Events: `shrineva_commercial_lead` (a submitted enquiry on any path, including t
 
 ## Performance
 
-The first download is pre-rendered HTML plus one application bundle (about 800 kB before compression; the build warns at 820 kB and fails at 1 MB). The ChaiX brain (about 30 kB compressed) is a separate download that loads when ChaiX is opened or its button is approached. The floors section uses pictures and drawings only (no 3D model to load). Other levers: Brotli and long caching in `.htaccess`, preloaded hero, tour images loaded on demand, the live map iframe only when near the viewport, a system Devanagari font on `/hi`, no CSS blur filters on large areas.
+The first download is pre-rendered HTML plus one application bundle (about 860 kB before compression; the build warns at 880 kB and fails at 1 MB). The ChaiX brain (about 30 kB compressed) is a separate download that loads when ChaiX is opened or its button is approached. The floors section uses pictures and drawings only (no 3D model to load). Other levers: Brotli and long caching in `.htaccess`, preloaded hero, tour images loaded on demand, the live map iframe only when near the viewport, a system Devanagari font on `/hi`, no CSS blur filters on large areas.
 
-**Measured on 24 Nov 2026.** Lighthouse 12.8.2, simulated slow 4G and 4x CPU slowdown, headless Chromium, served over HTTP/2: home 95-99 on mobile (usually 99) and 100 on desktop; walkthrough 99-100; floor plans about 98 on average (91-100 over 18 runs) and 100 on desktop; leasing 98-99; Hindi page 95-99. Layout shift is 0 in every Lighthouse run, and on a throttled phone (slow 4G, 4x CPU) none of the 12 sitemap pages shifted by more than 0.02. Opening a page directly at a section (for example `/walkthrough#status`) can make that section move once when the fonts arrive; this is a font-swap effect that existed before the `cv` work (it also occurs with `content-visibility` forced off). Lab runs vary by about 2 points from run to run, and a busy machine can drop a single run into the low 90s, so repeat a measurement before acting on it. PageSpeed Insights on the live site can differ from these lab runs. Re-measure on a phone-sized screen with throttling after big changes.
+**Measured on 29 Dec 2026.** Lighthouse 13.9.1, simulated slow 4G and 4x CPU slowdown, headless Chromium without a graphics chip (so without the film of the opening): home 96-99 on phones and 97-100 on computers, floor plans, leasing and walkthrough 99-100; accessibility, best practices and SEO 100 everywhere; layout shift 0. Scrolling through the whole flow of the home page on a processor slowed four times: no pause over 50 ms (the version before had one of 0.7 s, the start of the app in the middle of the first scroll).
 
 **What keeps the first screen cheap, and what not to undo:**
 
-- **Deferred app start** (`scripts/lib/boot-loader.js`). Every page is complete HTML; the Angular bundle is fetched quietly after the first paint and starts on the visitor's first touch, scroll, key press or mouse movement, at once when the address names a part of the page (`/floor-plans#ground`), or after about 4 seconds. The first navigation never moves the page (`navigation-memory.service.ts`): the visitor may already have scrolled. A button pressed earlier shows a busy state and is pressed again once the app is ready. `<html data-app="loading|ready">` shows the state.
+- **Deferred app start** (`scripts/lib/boot-loader.js`). Every page is complete HTML; the Angular bundle is fetched quietly after the first paint and starts at once when the visitor presses something, types or moves a mouse, **in the first pause of 0.6 s while they scroll** (starting takes a slow phone half a second: never in the middle of a scroll), at once when the address names a part of the page (`/floor-plans#ground`), or after 7 seconds. The first navigation never moves the page (`navigation-memory.service.ts`). A button pressed earlier shows a busy state and is pressed again once the app is ready. `<html data-app="loading|ready">` shows the state.
+- **The app does not listen to scrolling.** The header, the reading line and the flow are small scripts outside it; a scroll listener inside the app makes Angular check the whole page at every event. Keep it that way (use `runOutsideAngular`).
 - **Fonts never cause a fallback search.** The first layout is slow if the browser has to look through system fonts for a character the page font lacks. The four brand fonts are Latin subsets (`src/fonts/`), and a 1.3 kB symbols font (`SV Symbols`, Noto Sans Math under the SIL OFL) covers the arrows, primes and the approximately-equal sign that the subsets lack. It is embedded as a data URI in `src/styles.scss` so it is ready before the first layout; do not turn it into a file URL. SVG text names a bundled font too. `scripts/build-seo.js` fails the build if any page other than the Hindi pages contains a character that no bundled font has. To regenerate the symbols font see `src/fonts/README.md`.
 - **Sections below the first screen are skipped until they are near.** They carry the class `cv` (`content-visibility: auto`, in `src/styles.scss`), and the footer has measured placeholder heights, so the page does not change length when it is drawn. `layOutAllSections()` (`src/app/shared/util/cv.ts`) switches the skipping off (`<html class="cv-off">`) before a scripted jump: the section rail, ChaiX links and a `#hash` on the Hindi page. A plain `href="#enquiry"` link jumps before any script runs, so the lead-form sections on the English pages are deliberately not `cv`; keep it that way.
 - **The closed mobile menu is not laid out.** It is `content-visibility: hidden` while `inert`, with a discrete transition so that it still fades out (`navbar.component.scss`).
@@ -202,7 +213,7 @@ The first download is pre-rendered HTML plus one application bundle (about 800 k
 ## Known follow-ups
 
 - Angular 16 is out of support: plan an upgrade.
-- Add GA4 / Ads IDs and profile URLs (`sameAs`: Google Business Profile, LinkedIn, YouTube, listing portals) when available; `sameAs` is the strongest way to tie the site to the business for search and AI tools.
+- Add GA4 / Ads IDs and profile URLs (`sameAs`: LinkedIn, YouTube, Instagram, Facebook, listing portals; the Google Business Profile is there) when available; `sameAs` is the strongest way to tie the site to the business for search and AI tools.
 - Fill `PROGRESS_UPDATES` (`content.config.ts`) with dated entries; the section on `/walkthrough` appears with the first one. Update `PROJECT_STATUS` as stages complete.
 - Hindi pages do not carry the timeline yet; add it to `hindi.config.ts` once the English wording is final.
 - Floor-plan hotspots (lift, stairs, columns, windows, fire exit) need architect-verified coordinates before they are built. A labelled map needs the owner's pins (Google My Maps link).

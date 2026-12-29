@@ -51,7 +51,7 @@ export const LANDING_PAGES: LandingPage[] = [
     navLabel: 'Healthcare & Diagnostics',
     eyebrow: 'Healthcare & diagnostics',
     h1: 'Clinic, Pathology Lab & Diagnostic Space Opposite the Upcoming Apollo Hospital, Varanasi',
-    sub: 'Open floors on a 24 m wide north-facing road in Bada Lalpur, with the Apollo Hospital opposite (upcoming, under construction) and NIFT Varanasi about 100 m away.',
+    sub: 'Open floors on a 24 m wide north-facing road in Bada Lalpur, Chandmari, Varanasi, with the Apollo Hospital opposite (upcoming, under construction) and NIFT Varanasi about 100 m away.',
     answerQ: 'Is SHRINEVA suitable for a clinic, pathology lab or diagnostic centre?',
     answer: `SHRINEVA offers open-plan commercial floor plates of ${MARKETING_AREA.carpet} carpet directly opposite the upcoming Apollo Hospital on a 24-metre-wide north-facing road, with a 10-passenger lift, a fire exit on every level and 12+ car parking. The hospital is under construction and not yet operational. Healthcare use is subject to floor suitability and statutory approvals.`,
     cards: [
@@ -89,9 +89,9 @@ export const LANDING_PAGES: LandingPage[] = [
     navLabel: 'Office, Bank & Coaching',
     eyebrow: 'Offices, banks & coaching',
     h1: 'Bare-Shell Office, Bank Branch & Coaching Institute Space in Varanasi',
-    sub: 'Three open-shell floors on a 24 m wide north-facing road in Bada Lalpur: lease a whole floor, part of a floor or several floors.',
+    sub: 'Three open-shell floors on a 24 m wide north-facing road in Bada Lalpur, Chandmari, Varanasi: lease a whole floor, part of a floor or several floors.',
     answerQ: 'What office, bank or coaching space does SHRINEVA offer in Varanasi?',
-    answer: `SHRINEVA offers three open-shell floors of ${MARKETING_AREA.gross} gross (${MARKETING_AREA.carpet} carpet) each on a 24-metre-wide north-facing road in Bada Lalpur, with about 50 ft of frontage, a 10-passenger lift, 12+ car parking and a fire exit on every level. Lease a whole floor, part of a floor, or several floors.`,
+    answer: `SHRINEVA offers three open-shell floors of ${MARKETING_AREA.gross} gross (${MARKETING_AREA.carpet} carpet) each on a 24-metre-wide north-facing road in Bada Lalpur, Chandmari, Varanasi, with about 50 ft of frontage, a 10-passenger lift, 12+ car parking and a fire exit on every level. Lease a whole floor, part of a floor, or several floors.`,
     cards: [
       { title: 'Frontage and parking for branches', text: 'About 50 ft of frontage on a 24 m road and parking for 12+ cars suit customer-facing branches. Bank, ATM and NBFC formats depend on the operator’s own requirements and approvals.' },
       { title: 'Open plates for offices', text: 'Open-plan floor plates with flexible tenant layouts let corporate, IT and consulting teams plan their own space. The floors are open shells, so the fit-out is yours.' },
@@ -127,9 +127,9 @@ export const LANDING_PAGES: LandingPage[] = [
     navLabel: 'Retail, Showroom & Café',
     eyebrow: 'Retail, showrooms & cafés',
     h1: 'Main-Road Showroom, Retail & Café Space Near NIFT Varanasi',
-    sub: 'About 50 ft of frontage on a 24 m wide north-facing road in Bada Lalpur, about 100 m from the NIFT Varanasi campus and opposite the upcoming Apollo Hospital.',
+    sub: 'About 50 ft of frontage on a 24 m wide north-facing road in Bada Lalpur, Chandmari, Varanasi, about 100 m from the NIFT Varanasi campus and opposite the upcoming Apollo Hospital.',
     answerQ: 'Is SHRINEVA suitable for a showroom, retail store or café in Varanasi?',
-    answer: `SHRINEVA has about 50 ft of frontage on a 24-metre-wide north-facing road in Bada Lalpur, about 100 metres from the NIFT Varanasi campus and opposite the upcoming Apollo Hospital. Floors offer ${MARKETING_AREA.carpet} carpet, 12+ car parking and a 10-passenger lift. Restaurant and café use is subject to municipal, fire and FSSAI approvals.`,
+    answer: `SHRINEVA has about 50 ft of frontage on a 24-metre-wide north-facing road in Bada Lalpur, Chandmari, Varanasi, about 100 metres from the NIFT Varanasi campus and opposite the upcoming Apollo Hospital. Floors offer ${MARKETING_AREA.carpet} carpet, 12+ car parking and a 10-passenger lift. Restaurant and café use is subject to municipal, fire and FSSAI approvals.`,
     cards: [
       { title: 'Main-road visibility', text: 'About 50 ft of frontage on a 24-metre-wide road, with a glass front on each upper floor.' },
       { title: 'Near NIFT and the Trade Centre', text: 'The NIFT Varanasi campus is about 100 m away, and Deendayal Hastkala Sankul (Varanasi Trade Centre) is about 330 m along the road. Fashion, design and textile businesses can enquire.' },
@@ -164,7 +164,7 @@ export interface HeroIntent { key: string; title: string; sub: string; }
 
 export const HERO_DEFAULT: HeroIntent = {
   key: 'default',
-  title: 'Commercial space for rent & lease in Bada Lalpur, Varanasi',
+  title: 'Commercial space for rent & lease in Bada Lalpur, Chandmari, Varanasi',
   sub: `Three open floors of ${MARKETING_AREA.gross} on the 24 m wide main road, opposite the upcoming Apollo Hospital and about 100 m from NIFT Varanasi.`,
 };
 
@@ -176,17 +176,17 @@ export const HERO_INTENTS: Record<string, HeroIntent> = {
   },
   office: {
     key: 'office',
-    title: 'Office, bank & coaching space in Bada Lalpur, Varanasi',
+    title: 'Office, bank & coaching space in Bada Lalpur, Chandmari, Varanasi',
     sub: `Open-shell floors of ${MARKETING_AREA.gross} with 50 ft frontage, a 10-passenger lift and 12+ car parking. Lease a whole floor or part of one.`,
   },
   retail: {
     key: 'retail',
     title: 'Showroom, retail & café space near NIFT Varanasi',
-    sub: 'About 50 ft of frontage on a 24 m main road in Bada Lalpur, about 100 m from the NIFT Varanasi campus. Food use is subject to approvals.',
+    sub: 'About 50 ft of frontage on a 24 m main road in Bada Lalpur, Chandmari, Varanasi, about 100 m from the NIFT Varanasi campus. Food use is subject to approvals.',
   },
   floor: {
     key: 'floor',
-    title: 'Whole-floor commercial space for lease, Bada Lalpur, Varanasi',
+    title: 'Whole-floor commercial space for lease, Bada Lalpur, Chandmari, Varanasi',
     sub: `Three identical open floors of ${MARKETING_AREA.gross} (${MARKETING_AREA.carpet} carpet). Lease one floor, part of a floor or several floors.`,
   },
 };

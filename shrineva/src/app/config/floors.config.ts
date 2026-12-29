@@ -47,7 +47,7 @@ export interface Floor {
 
 const W = 1200, H = 1304, DIR = 'assets/images/floors/';
 const open = (file: string, title: string, caption: string, alt: string): MediaItem => ({
-  id: 'open-' + file, group: 'The building, floor by floor', title, caption, alt, src: `${DIR}shrineva-${file}-open-1200.webp`, thumb: `${DIR}shrineva-${file}-open-640.webp`, width: W, height: H,
+  id: 'open-' + file, group: 'The building, floor by floor', title, caption, alt, src: `${DIR}shrineva-${file}-opened-1200.webp`, thumb: `${DIR}shrineva-${file}-opened-640.webp`, width: W, height: H,
 });
 const gross = MARKETING_AREA.gross.replace('about', '≈').replace('About', '≈');
 const carpet = MARKETING_AREA.carpet.replace('about', '≈');
@@ -123,7 +123,7 @@ export const FLOORS: Floor[] = [
       { label: 'Way up', value: 'Stairs from the fourth floor' },
     ],
     open: open('terrace', 'The whole building, with the terrace', 'The terrace is at the top, behind the open part of the fourth floor.',
-      'The whole SHRINEVA building in Bada Lalpur, Varanasi, from above: ground level, three glass floors, the fourth floor and the terrace'),
+      'The whole SHRINEVA building in Bada Lalpur, Chandmari, Varanasi, from above: ground level, three glass floors, the fourth floor and the terrace'),
     tags: [{ text: 'Terrace', x: 61, y: 18.4 }, { text: 'Fourth floor', x: 36, y: 40.5 }],
     plan: PLANS.deck,
     text: 'Terrace (upper deck): planned, about 2,350 sq ft open to the sky above the covered part of the fourth floor, reached by stairs from the fourth floor.',

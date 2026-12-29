@@ -13,6 +13,7 @@ import { AttributionService } from '../../core/services/attribution.service';
 import { LeadService } from '../../core/services/lead.service';
 import { PageLangService } from '../../core/services/page-lang.service';
 import { ChaixRequest, OPEN_CHAIX_EVENT, downloadBrochure, openFloor, openLeadPath } from '../../core/ui-events';
+import { BROCHURE, PLANS, TOUR_STOPS } from '../../config/media.config';
 import { LEAD_EN, LEAD_HI, LeadText } from '../lead-form/lead-text';
 import { Block, KnownContacts, formatAnswer } from './chaix.format';
 import { CHAIX_EN, CHAIX_HI, ChaixText } from './chaix.text';
@@ -33,6 +34,8 @@ interface Msg {
   ids: string[];
   titles: string[];
   matched: boolean;
+  /** The greeting. Until the first question the window draws a welcome in its place (picture, topics, visit and brochure). */
+  hello?: boolean;
 }
 
 /** The contact details the site publishes: in an answer they become tap-to-call and tap-to-write links; anything else stays text. */
@@ -95,6 +98,12 @@ export class ChaixComponent implements OnInit, OnDestroy {
   property = PROPERTY;
   /** What the launcher says now. */
   say: 'help' | 'name' | 'ask' = 'ask';
+  brochure = BROCHURE;
+  /** The picture at the top of the window before the first question: the lit entrance. */
+  readonly pic = TOUR_STOPS.find((x) => x.id === 'entrance-lights')!.thumb;
+  readonly topicPic: Record<string, string> = { floors: 'assets/images/floors/shrineva-first-floor-opened-card.webp', floorplans: PLANS.typical.thumb, location: 'assets/images/shrineva-varanasi-location-map-near-640.webp' };
+  topics: ChaixChip[] = [];
+  moreTopics: ChaixChip[] = [];
   /** Which one-word example is showing. */
   example = 0;
   /** Only the avatar: the page is being scrolled down. */
@@ -186,6 +195,10 @@ export class ChaixComponent implements OnInit, OnDestroy {
   }
   /** A phone with the keyboard up: only the log and the message box stay, so the answer has room. */
   get compact(): boolean { return this.sheet && this.kbOffset > 100; }
+  /** Nothing asked yet: the welcome is showing. */
+  get fresh(): boolean { return !this.formOpen && this.msgs.every((m) => m.hello); }
+  /** The conversation without the greeting, which the welcome has already said. */
+  shown: Msg[] = [];
   get lastIsBot(): boolean { return this.msgs.length > 0 && this.msgs[this.msgs.length - 1].from === 'bot'; }
 
   ngOnInit(): void {
@@ -404,6 +417,7 @@ export class ChaixComponent implements OnInit, OnDestroy {
   private push(m: Partial<Msg> & Pick<Msg, 'from' | 'text'>): void {
     const blocks = m.from === 'bot' ? formatAnswer(m.text, KNOWN_CONTACTS) : [];
     this.msgs = [...this.msgs, { id: ++this.seq, blocks, pics: [], actions: [], chips: [], ids: [], titles: [], matched: true, ...m }];
+    this.shown = this.msgs.filter((x) => !x.hello);
     this.scrollSoon();
   }
 
@@ -412,10 +426,12 @@ export class ChaixComponent implements OnInit, OnDestroy {
     if (!this.engine) return;
     this.pinned = this.engine.pinned(this.lang);
     this.pinnedIds = new Set(this.pinned.map((c) => c.id));
+    this.topics = this.pinned.filter((c) => this.topicPic[c.id]);
+    this.moreTopics = this.pinned.filter((c) => !this.topicPic[c.id] && !['visit', 'brochure', 'businesses', 'footfall'].includes(c.id));   // the last four stay in the row above the message box
   }
 
-  private pushReply(r: ChaixReply): void {
-    this.push({ from: 'bot', text: r.text, pics: r.pics, actions: r.actions, chips: r.chips.filter((c) => !this.pinnedIds.has(c.id)), ids: r.ids, titles: r.titles, matched: r.matched });
+  private pushReply(r: ChaixReply, hello = false): void {
+    this.push({ from: 'bot', hello, text: r.text, pics: r.pics, actions: r.actions, chips: r.chips.filter((c) => !this.pinnedIds.has(c.id)), ids: r.ids, titles: r.titles, matched: r.matched });
   }
 
   private wait(ms: number): Promise<void> { return new Promise((resolve) => setTimeout(resolve, ms)); }
@@ -451,7 +467,7 @@ export class ChaixComponent implements OnInit, OnDestroy {
     await this.wait(this.reduced || !minDelay ? 0 : Math.min(900, minDelay + reply.text.length * 2));
     this.typing = false;
     this.busy = false;
-    this.pushReply(reply);
+    this.pushReply(reply, via === 'greeting');
     if (via !== 'greeting') {
       // Counts and topics only: what the visitor typed is never sent to analytics.
       this.analytics.event('chaix_question', { topic: reply.ids.join(',').slice(0, 80), matched: reply.matched ? 'yes' : 'no', via, lang: reply.lang, source: this.source });
@@ -490,6 +506,7 @@ export class ChaixComponent implements OnInit, OnDestroy {
     // Only the greeting so far: say it again in the new language
     if (this.msgs.length === 1 && this.msgs[0].from === 'bot' && !this.busy) {
       this.msgs = [];
+      this.shown = [];
       void this.greet();
     }
     this.analytics.event('chaix_language', { lang: this.lang, source: this.source });
@@ -501,12 +518,14 @@ export class ChaixComponent implements OnInit, OnDestroy {
     this.analytics.event('chaix_action', { kind: a.kind, source: this.source });
     if (a.kind === 'callback') { this.openForm('question'); return; }
     if (a.kind === 'brochure') { downloadBrochure('chaix'); return; } // the PDF just downloads; the chat stays open
-    if (a.kind === 'visit') {
-      // The enquiry dialog sits above everything; the chat steps aside (it is still here, with its history, when reopened).
-      const context = this.floorContext();
-      this.close(false);
-      setTimeout(() => openLeadPath({ path: 'visit', source: 'chaix', context }), 40);
-    }
+    if (a.kind === 'visit') this.visit();
+  }
+
+  /** The visit form sits above everything; the chat steps aside (it is still here, with its history, when reopened). */
+  visit(): void {
+    const context = this.floorContext();
+    this.close(false);
+    setTimeout(() => openLeadPath({ path: 'visit', source: 'chaix', context }), 40);
   }
 
   routePath(a: ResolvedAction): string { return (a.href || '/').split('#')[0] || '/'; }
@@ -667,6 +686,7 @@ export class ChaixComponent implements OnInit, OnDestroy {
     setTimeout(() => {
       const el = this.log?.nativeElement;
       if (!el) return;
+      if (this.fresh) { el.scrollTop = 0; return; }                       // the welcome is read from the top
       const behavior: ScrollBehavior = this.reduced ? 'auto' : 'smooth';
       const bots = el.querySelectorAll<HTMLElement>('.msg-bot');
       const last = bots[bots.length - 1];

@@ -1,4 +1,4 @@
-import { Inject, Injectable, PLATFORM_ID } from '@angular/core';
+import { Inject, Injectable, NgZone, PLATFORM_ID } from '@angular/core';
 import { isPlatformBrowser, Location, ViewportScroller } from '@angular/common';
 import { NavigationEnd, NavigationStart, Router } from '@angular/router';
 
@@ -20,9 +20,11 @@ export class NavigationMemoryService {
     private router: Router,
     private location: Location,
     private viewport: ViewportScroller,
+    private zone: NgZone,
     @Inject(PLATFORM_ID) platformId: object,
   ) {
     if (!isPlatformBrowser(platformId)) return; // scroll memory is a browser-only feature
+    this.zone.runOutsideAngular(() => this.samePageLinks());
     this.router.events.subscribe((event) => {
       if (event instanceof NavigationStart) {
         this.positions.set(this.normalize(this.router.url), this.currentY());
@@ -47,6 +49,16 @@ export class NavigationMemoryService {
 
         this.restore(0);
       }
+    });
+  }
+
+  /** A link to the page that is already open (the logo on the home page, the current entry of the menu) leads to its top: the router itself does nothing then. */
+  private samePageLinks(): void {
+    document.addEventListener('click', (e) => {
+      const a = (e.target as Element | null)?.closest?.('header a[href], footer a[href]') as HTMLAnchorElement | null;
+      if (!a || !e.defaultPrevented || a.origin !== location.origin || a.pathname !== location.pathname || a.hash || a.search) return;
+      const calm = window.scrollY > 4000 || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      window.scrollTo({ top: 0, left: 0, behavior: calm ? 'auto' : 'smooth' });
     });
   }
 

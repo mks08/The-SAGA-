@@ -6,14 +6,16 @@ import { FLOORS, Floor, FloorId } from '../../config/floors.config';
 import { BROCHURE, MediaItem } from '../../config/media.config';
 import { AnalyticsService } from '../../core/services/analytics.service';
 import { OPEN_FLOOR_EVENT, openLeadPath, openLightbox } from '../../core/ui-events';
+import { flowTop } from '../../shared/util/flow';
 import { PlanStageComponent } from '../plan-stage/plan-stage.component';
 
 /** Fragments that older links, the chat and search results use. */
 const OLD: Record<string, FloorId> = { typical: 'first', structure: 'fourth', 'floor-1': 'first', 'floor-2': 'second', 'floor-3': 'third', g: 'ground', roof: 'terrace' };
 
 /**
- * The floors (home page and /floor-plans): choose Ground, 1, 2, 3, Fourth or Terrace; the building opens at that floor, the plan, the area and the height
- * stand beside it. On computers and tablets all three are in view at once; on phones the open floor comes first and one key shows the plan.
+ * The floors (home page and /floor-plans): choose Ground, 1, 2, 3, Fourth or Terrace; the building opens at that floor, the figures and the plan stand beside
+ * it (on phones under it). On the home page the section is held for a moment while the building comes apart and the first floor goes to its place
+ * (src/scripts/flow.js); everything here works as soon as it has arrived.
  *
  * Pictures and drawings only (no 3D model to load), so a floor changes at once on any phone. The picture of the next floor is fetched when the pointer
  * comes near its key or when the page is idle, and the old one stays until the new one is there: nothing blinks.
@@ -30,12 +32,16 @@ export class FloorsComponent implements AfterViewInit, OnDestroy {
 
   readonly floors = FLOORS;
   readonly brochure = BROCHURE;
+  /** The parts of the building in the scroll flow, from the ground up. */
+  readonly parts = [
+    { n: 'G', name: 'Ground level', note: 'covered parking, 12+ cars' },
+    ...FLOORS.slice(1, 4).map((f) => ({ n: f.short, name: f.title, note: `${f.area}, ${f.statusLabel.toLowerCase()}` })),
+    { n: '4', name: 'Fourth floor and roof', note: '' },
+  ];
   /** The first floor to lease opens by itself. */
   now: Floor = FLOORS[1];
   /** The opened floor on screen: follows `now` as soon as its picture has arrived. */
   shown: Floor = FLOORS[1];
-  /** Phones: the plan instead of the open floor. */
-  plan = false;
   zoom = 1;
   /** Pictures that are in the page. */
   wanted: Partial<Record<FloorId, boolean>> = { first: true };
@@ -58,8 +64,8 @@ export class FloorsComponent implements AfterViewInit, OnDestroy {
     const floor = id ? FLOORS.find((x) => x.id === (OLD[id] ?? id)) : undefined;
     if (!floor) return;
     this.choose(floor);
-    this.plan = !!f && f.startsWith('plan-');
-    if (this.browser) setTimeout(() => this.toTop(), 60);
+    const plan = !!f && f.startsWith('plan-');
+    if (this.browser) setTimeout(() => this.toTop(plan), 60);
   }
 
   ngAfterViewInit(): void {
@@ -87,7 +93,6 @@ export class FloorsComponent implements AfterViewInit, OnDestroy {
     this.choose(f);
     this.analytics.event('floor_choose', { floor: f.id, page: this.page });
   }
-  show(plan: boolean): void { this.plan = plan; this.analytics.event('floor_view', { view: plan ? 'plan' : 'open' }); }
 
   /** Arrow keys, Home and End move along the selector (WAI-ARIA tabs). */
   keys(e: KeyboardEvent): void {
@@ -107,10 +112,11 @@ export class FloorsComponent implements AfterViewInit, OnDestroy {
   }
   visit(): void { openLeadPath({ source: 'floors', path: 'visit', context: this.now.title }); }
 
-  private toTop(): void {
-    const el = this.host.nativeElement.querySelector<HTMLElement>('#plan-levels');
+  /** To the selector, or (phones, "#plan-third") to the plan under it. */
+  private toTop(plan = false): void {
+    const el = this.host.nativeElement.querySelector<HTMLElement>(plan && window.innerWidth < 768 ? '#floor-plan' : this.page === 'home' ? '.fl-in' : '#plan-levels');
     if (!el) return;
     const nav = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--nav-h')) || 72;
-    window.scrollTo({ top: Math.max(0, el.getBoundingClientRect().top + window.scrollY - nav - 12) });
+    window.scrollTo({ top: flowTop(el) ?? Math.max(0, el.getBoundingClientRect().top + window.scrollY - nav - 12) });
   }
 }

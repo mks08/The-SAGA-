@@ -22,7 +22,7 @@ export class SeoService {
     const route = seoForPath(path);
     const canonical = this.canonicalFor(route.path);
     const image = route.image ?? PROPERTY.images.og;
-    const imageAlt = route.imageAlt ?? 'SHRINEVA commercial building, Bada Lalpur, Varanasi (indicative 3D render)';
+    const imageAlt = route.imageAlt ?? 'SHRINEVA commercial building, Bada Lalpur, Chandmari, Varanasi (indicative 3D render)';
 
     this.title.setTitle(route.title);
     this.meta.updateTag({ name: 'description', content: route.description });

@@ -1,11 +1,21 @@
-<div class="popup-overlay fixed inset-0 z-[1200] grid place-items-end bg-ink/60 sm:place-items-center sm:p-6" *ngIf="show" (click)="onOverlayClick($event)" role="dialog" aria-modal="true" [attr.aria-label]="txt.dialog" [attr.lang]="hindi ? 'hi' : null">
-  <div #card class="popup-card theme-light relative w-full max-w-[27rem] overflow-hidden rounded-t-3xl bg-white text-ink shadow-lift animate-rise sm:rounded-3xl">
-
-    <button type="button" class="popup-close absolute right-2.5 top-2.5 z-20 grid size-11 place-items-center rounded-full bg-ink/[0.08] text-ink hover:bg-ink/15" (click)="close()" [attr.aria-label]="txt.close">
-      <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+<div class="popup-overlay" *ngIf="show" (click)="onOverlayClick($event)" role="dialog" aria-modal="true" [attr.aria-label]="txt.dialog" [attr.lang]="hindi ? 'hi' : null">
+  <div #card class="popup-card theme-light">
+    <button type="button" class="popup-close" (click)="close()" [attr.aria-label]="txt.close">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
     </button>
 
-    <div class="max-h-[92dvh] overflow-y-auto p-5 pb-6 pt-14 sm:p-7 sm:pt-14">
+    <!-- computers only: where the visitor will stand -->
+    <aside class="popup-side" *ngIf="wide">
+      <img [src]="picture.mid" [alt]="picture.alt" width="1000" height="625" loading="eager" decoding="async">
+      <div>
+        <svg class="popup-mark" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.6"/></svg>
+        <p>{{ txt.address }}</p>
+        <a [href]="property.address.googleMapsUrl" target="_blank" rel="noopener">{{ txt.openMap }}</a>
+        <a [href]="'tel:' + property.contact.phoneE164" data-track-source="lead_dialog">{{ property.contact.phoneDisplay }}</a>
+      </div>
+    </aside>
+
+    <div class="popup-body">
       <app-lead-form [path]="path" [context]="context" [source]="source" [category]="category" [message]="message" [hindi]="hindi" idPrefix="dlg" [headingLevel]="2"></app-lead-form>
     </div>
   </div>

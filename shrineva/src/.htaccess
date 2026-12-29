@@ -37,6 +37,10 @@ RewriteCond %{HTTP_ACCEPT} text/markdown [NC]
 RewriteCond %{DOCUMENT_ROOT}/$1/index.md -f
 RewriteRule ^([a-z0-9-]+)/?$ $1/index.md [L]
 
+# 2d. For AI assistants: the read-only MCP server and its card (the card is also at /.well-known/mcp/server-card.json).
+RewriteRule ^mcp/?$ api/mcp.php [L]
+RewriteRule ^mcp/server-card/?$ .well-known/mcp/server-card.json [L]
+
 # 3a. /floor-plans (no slash) serves /floor-plans/index.html directly, so the URL matches the canonical (no 301 to /floor-plans/)
 RewriteCond %{REQUEST_FILENAME} -d
 RewriteCond %{REQUEST_FILENAME}/index.html -f
@@ -74,10 +78,19 @@ Header append Vary Accept
 # Tells AI assistants where the text version of the site is (the pages also link to it in <head>).
 <FilesMatch "\.html$">
 Header append Link "</llms.txt>; rel=\"alternate\"; type=\"text/plain\"; title=\"llms.txt\""
+Header append Link "</.well-known/mcp/server-card.json>; rel=\"mcp-server-card\"; type=\"application/json\""
 </FilesMatch>
 # Markdown alternates are for AI readers: serve them as Markdown and keep them out of search results (the HTML pages are the ones to rank).
 <FilesMatch "\.md$">
 Header set Content-Type "text/markdown; charset=utf-8"
+Header set X-Robots-Tag "noindex"
+</FilesMatch>
+# The card and the catalogue for AI assistants may be read from any website.
+<FilesMatch "^(server-card|ai-catalog|property)\.json$">
+Header set Access-Control-Allow-Origin "*"
+Header set Access-Control-Allow-Methods "GET"
+Header set Access-Control-Allow-Headers "Content-Type, If-None-Match"
+Header set Cache-Control "public, max-age=3600"
 Header set X-Robots-Tag "noindex"
 </FilesMatch>
 # The brochure and the floor plans may be found in searches (owner, 28 Dec 2026): both PDFs are open to search engines and tell them which page they belong to.

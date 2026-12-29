@@ -19,10 +19,10 @@ import { Component, Input } from '@angular/core';
     </ng-container>
     <ng-template #lockup>
       <span class="flex items-center gap-3">
-        <img [src]="light ? 'assets/images/logo-mark-light.webp' : 'assets/images/logo-mark.webp'" alt="" width="120" height="116" loading="eager" decoding="async" class="lk-mark w-auto select-none">
+        <img [src]="light ? 'assets/images/logo-mark-light.webp' : 'assets/images/logo-mark.webp'" alt="" width="120" height="116" [attr.loading]="lazy ? 'lazy' : 'eager'" decoding="async" class="lk-mark w-auto select-none">
         <span class="flex flex-col">
           <img *ngIf="light; else gold" src="assets/images/logo-wordmark-light.webp" alt="SHRINEVA" width="448" height="114" loading="eager" decoding="async" class="lk-word w-auto select-none self-start">
-          <ng-template #gold><img src="assets/images/logo-wordmark-sm.webp" srcset="assets/images/logo-wordmark-sm.webp 320w, assets/images/logo-wordmark-448.webp 448w, assets/images/logo-wordmark-md.webp 640w" sizes="(min-width: 800px) 27rem, 15rem" alt="SHRINEVA" width="320" height="82" loading="eager" decoding="async" class="lk-word w-auto select-none self-start"></ng-template>
+          <ng-template #gold><img src="assets/images/logo-wordmark-sm.webp" srcset="assets/images/logo-wordmark-sm.webp 320w, assets/images/logo-wordmark-448.webp 448w, assets/images/logo-wordmark-md.webp 640w" sizes="(min-width: 800px) 27rem, 15rem" alt="SHRINEVA" width="320" height="82" [attr.loading]="lazy ? 'lazy' : 'eager'" decoding="async" class="lk-word w-auto select-none self-start"></ng-template>
           <span *ngIf="tagline" class="brand-tagline mt-1 whitespace-nowrap font-mono text-[0.5rem] uppercase leading-none tracking-[0.115em]" [ngClass]="light ? 'text-[#fff7e8]/85' : 'text-brass-soft'">Commercial space · Varanasi</span>
         </span>
       </span>
@@ -36,6 +36,8 @@ export class BrandLogoComponent {
   @Input() tagline = false;
   /** Light lettering, for a dark ground (the first screen of the home page). */
   @Input() light = false;
+  /** Not in view yet: loaded when it is shown. */
+  @Input() lazy = false;
   /** Set when the brand name is already announced by neighbouring text (e.g. inside the page H1). */
   @Input() decorative = false;
 }

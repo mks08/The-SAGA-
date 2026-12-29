@@ -1,15 +1,15 @@
-<header class="fixed inset-x-0 top-0 z-50" [class.theme-soft]="!night" [class.is-night]="night" role="banner">
+<!-- Its colours while the page scrolls (dark over the first screen of the home page, paper below) and the reading line are set on <html> by src/scripts/head.js, not by the app -->
+<header class="hd fixed inset-x-0 top-0 z-50" [class.is-menu]="menuOpen" role="banner">
   <!-- Bar background lives on its own layer: a backdrop-filter on the header itself would trap the fixed mobile menu inside the 72px bar. -->
-  <div class="pointer-events-none absolute inset-0 -z-10 border-b transition-[background-color,border-color] duration-500 ease-out"
-       [ngClass]="scrolled || menuOpen ? (night ? 'bg-[#0f1119]/90 border-white/10' : 'bg-ink/95 border-paper/10') : 'bg-transparent border-transparent'" aria-hidden="true"></div>
-
+  <div class="hd-bg" aria-hidden="true"></div>
   <!-- Reading progress -->
-  <div class="absolute bottom-[-1px] left-0 h-px bg-brass origin-left" [style.width.%]="scrollProgress" aria-hidden="true"></div>
+  <div class="hd-p" aria-hidden="true"></div>
 
   <div class="container-srineva flex h-[var(--nav-h)] items-center justify-between gap-4">
     <!-- Logo -->
     <a routerLink="/" class="group flex items-center gap-3 min-h-[44px]" (click)="closeMenu()">
-      <app-brand-logo variant="lockup" [tagline]="true" [light]="night" class="transition-transform duration-500 ease-out group-hover:scale-[1.02]"></app-brand-logo>
+      <app-brand-logo *ngIf="home" variant="lockup" [tagline]="true" [light]="true" class="hd-light transition-transform duration-500 ease-out group-hover:scale-[1.02]"></app-brand-logo>
+      <app-brand-logo variant="lockup" [tagline]="true" [lazy]="home" class="hd-gold transition-transform duration-500 ease-out group-hover:scale-[1.02]"></app-brand-logo>
       <span class="sr-only">, home</span>
     </a>
 

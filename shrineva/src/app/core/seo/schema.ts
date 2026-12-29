@@ -64,9 +64,9 @@ export function buildGraph(path: string, canonical: string) {
   const org = {
     '@type': 'Organization',
     '@id': ID.org,
-    name: `${PROPERTY.brand.name} Leasing`,
-    alternateName: PROPERTY.brand.name,
-    description: `Leasing enquiries for ${PROPERTY.brand.name}, a commercial building on a 24 m wide north-facing road in Bada Lalpur, Varanasi, opposite the upcoming Apollo Hospital. Floors of ${MARKETING_AREA.gross} for lease, whole or in part.`,
+    name: PROPERTY.brand.name,
+    alternateName: PROPERTY.brand.also,
+    description: `Leasing enquiries for ${PROPERTY.brand.name}, a commercial building on a 24 m wide north-facing road in Bada Lalpur, Chandmari, Varanasi, opposite the upcoming Apollo Hospital. Floors of ${MARKETING_AREA.gross} for lease, whole or in part.`,
     url: `${SEO_DOMAIN}/`,
     logo: abs(PROPERTY.images.logo),
     image: [PROPERTY.images.og, ...RENDERS.slice(0, 3).map((r) => abs(r.src))],
@@ -94,7 +94,8 @@ export function buildGraph(path: string, canonical: string) {
   const place = {
     '@type': 'Place',
     '@id': ID.place,
-    name: `${PROPERTY.brand.name}, commercial building, Bada Lalpur, Varanasi`,
+    name: `${PROPERTY.brand.name} Varanasi`,
+    alternateName: `${PROPERTY.brand.name}, commercial building, Bada Lalpur, Chandmari, Varanasi`,
     description: `Commercial building under construction on a ${PLAN.plot.areaSqM} sq m plot at Plot No. D-15, Lalpur Housing Scheme, with ${PLAN.plot.frontage} of frontage on a ${PLAN.plot.roadWidthM} m wide north-facing road, opposite the upcoming Apollo Hospital and about 100 m from NIFT Varanasi. Three upper floors of ${MARKETING_AREA.gross} each.`,
     url: `${SEO_DOMAIN}/`,
     telephone: PROPERTY.contact.phoneE164,
@@ -121,6 +122,7 @@ export function buildGraph(path: string, canonical: string) {
     '@id': ID.website,
     url: `${SEO_DOMAIN}/`,
     name: PROPERTY.brand.name,
+    alternateName: [...PROPERTY.brand.also, SEO_DOMAIN.replace('https://', '')],
     inLanguage: ['en-IN', 'hi-IN'],
     publisher: { '@id': ID.org },
   };
@@ -170,7 +172,7 @@ function filmSchema(canonical: string) {
     name: f.title,
     description: f.description,
     thumbnailUrl: [abs(f.poster)],
-    uploadDate: '2026-11-24',
+    uploadDate: '2026-12-29T18:00:00+05:30',                                       // the film of 29 Dec 2026, with the lamps at the entrance; Google asks for a time zone
     duration: `PT${f.seconds}S`,
     contentUrl: abs(f.src),
     inLanguage: 'en-IN',
@@ -187,8 +189,8 @@ function documents() {
     thumbnailUrl: abs(cover), image: abs(cover), dateModified: SITE_UPDATED, isAccessibleForFree: true, about: { '@id': ID.place }, publisher: { '@id': ID.org }, size: `${pages} pages, A4`,
   });
   return [
-    doc(BROCHURE.href, 'SHRINEVA brochure (PDF)', 'Brochure of the SHRINEVA commercial building in Bada Lalpur, Varanasi: key facts, distances, floors, floor plans, site photographs, location map, specification and contact.', BROCHURE.pages, BROCHURE.cover),
-    doc(BROCHURE.plansHref, 'SHRINEVA floor plans (PDF)', 'Floor plans of the SHRINEVA commercial building in Bada Lalpur, Varanasi: ground level, Floors 1 to 3, fourth floor and terrace, each with area and height.', BROCHURE.plansPages, BROCHURE.plansCover),
+    doc(BROCHURE.href, 'SHRINEVA Varanasi brochure (PDF)', 'Brochure of the SHRINEVA commercial building in Bada Lalpur, Chandmari, Varanasi: key facts, distances, floors, floor plans, site photographs, location map, specification and contact.', BROCHURE.pages, BROCHURE.cover),
+    doc(BROCHURE.plansHref, 'SHRINEVA Varanasi floor plans (PDF)', 'Floor plans of the SHRINEVA commercial building in Bada Lalpur, Chandmari, Varanasi: ground level, Floors 1 to 3, fourth floor and terrace, each with area and height.', BROCHURE.plansPages, BROCHURE.plansCover),
   ];
 }
 
@@ -205,7 +207,7 @@ function listing(path: string, canonical: string) {
   return {
     '@type': 'RealEstateListing',
     '@id': `${canonical}#listing`,
-    name: 'Commercial floors for lease at SHRINEVA, Bada Lalpur, Varanasi',
+    name: 'Commercial floors for lease at SHRINEVA, Bada Lalpur, Chandmari, Varanasi',
     description: `Three upper floors of ${MARKETING_AREA.gross} gross (${MARKETING_AREA.carpet} carpet) each, offered as open shells for lease, whole or in part. Construction is ongoing. Use is subject to approvals.`,
     url: path ? canonical : `${SEO_DOMAIN}/leasing`,
     about: { '@id': ID.place },

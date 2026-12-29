@@ -7,12 +7,11 @@ import { BROCHURE, HERO } from '../../config/media.config';
 import { KEY_FACTS } from '../../config/content.config';
 import { AnalyticsService } from '../../core/services/analytics.service';
 import { openLeadPath } from '../../core/ui-events';
-import { HERO_LIGHTS } from './hero-lights';
 
 /**
  * Home hero: the answer to "what, where, how big, what next" on the first screen, dark like the cover of the brochure.
  * The building in the evening (preloaded, so it paints first), the headline, visit, brochure and location, the contact line and the six facts a
- * tenant checks first. On every load the lights of the building go on floor by floor: see "The opening" in the README, index.html and hero-lights.ts.
+ * tenant checks first. On every load the building goes up in front of the visitor and its lights go on: see "The opening" in the README and src/scripts/opening.js.
  */
 @Component({
   selector: 'app-home-hero',
@@ -22,7 +21,6 @@ import { HERO_LIGHTS } from './hero-lights';
 export class HomeHeroComponent implements OnDestroy {
   readonly property = PROPERTY;
   readonly image = HERO;
-  readonly lights = HERO_LIGHTS;
   readonly facts = KEY_FACTS;
   readonly brochure = BROCHURE;
   readonly waHref = waLink();

@@ -75,7 +75,7 @@ function clean($v, int $max): string
     return mb_substr($v, 0, $max, 'UTF-8');
 }
 
-// The website's three paths are 'site-visit', 'brochure' and 'query'; 'chaix' is a question (name, mobile, email, question and the chat so far) sent from inside the ChaiX assistant.
+// The website's form sends 'site-visit' (a visit, a phone call or a video call, see meeting_type) or 'query'; 'brochure' is kept for older pages; 'chaix' is a question (name, mobile, email, question and the chat so far) sent from inside the ChaiX assistant.
 // 'leasing' and 'broker' are the older long forms and still work.
 $kinds = [
     'leasing' => 'leasing enquiry', 'site-visit' => 'site-visit request', 'brochure' => 'brochure download', 'query' => 'question',
@@ -101,6 +101,10 @@ $fields = [
     'preferred_floor'    => clean($in['preferred_floor'] ?? '', 30),
     'expected_occupancy' => clean($in['expected_occupancy'] ?? '', 60),
     'timeline'           => clean($in['timeline'] ?? '', 60),
+    // Visit or meeting: how, which day, what time (words, as chosen in the form).
+    'meeting_type'       => clean($in['meeting_type'] ?? '', 40),
+    'preferred_day'      => clean($in['preferred_day'] ?? '', 60),
+    'preferred_time'     => clean($in['preferred_time'] ?? '', 60),
     'message'            => clean($in['message'] ?? '', 2000),
     // Campaign attribution, captured in the browser (AttributionService) so each lead can be tied to the ad or page that produced it.
     'utm_source'         => clean($in['utm_source'] ?? '', 80),
@@ -184,6 +188,13 @@ if ($dir !== '') {
     $line = json_encode($record, JSON_UNESCAPED_UNICODE) . "\n";
     $stored = @file_put_contents($dir . '/leads-' . date('Y-m') . '.jsonl', $line, FILE_APPEND | LOCK_EX) !== false;
     $csv = $dir . '/leads.csv';
+    if (is_file($csv) && ($old = @fopen($csv, 'rb'))) { // the form has got new questions since: keep the old list as it is and start a new one with the new columns
+        $head = fgetcsv($old);
+        fclose($old);
+        if ($head !== array_keys($record)) {
+            @rename($csv, $dir . '/leads-until-' . date('Y-m-d-His') . '.csv');
+        }
+    }
     $fresh = !is_file($csv);
     $fh = @fopen($csv, 'ab');
     if ($fh) {
@@ -213,9 +224,14 @@ function b64subject(string $s): string
 
 $label = $kinds[$kind];
 $who = ($fields['name'] !== '' ? $fields['name'] . ' · ' : '') . $fields['phone'];
-$subject = '[SHRINEVA] New ' . $label . ': ' . $who;
+$when = trim($fields['preferred_day'] . ($fields['preferred_time'] !== '' ? ', ' . $fields['preferred_time'] : ''), ', ');
+if ($kind === 'site-visit' && $fields['meeting_type'] !== '') {
+    $label = ['Visit at the site' => 'site visit', 'Phone call' => 'phone call', 'Video call' => 'video call'][$fields['meeting_type']] ?? 'site-visit';
+    $label .= ' request';
+}
+$subject = '[SHRINEVA] New ' . $label . ': ' . $who . ($when !== '' ? ' · ' . $when : '');
 $rows = [
-    'Type' => ucfirst($label), 'Name' => $fields['name'], 'Phone' => $fields['phone'], 'Email' => $fields['email'],
+    'Type' => ucfirst($label), 'Day' => $fields['preferred_day'], 'Time' => $fields['preferred_time'], 'Name' => $fields['name'], 'Phone' => $fields['phone'], 'Email' => $fields['email'],
     'Company / brand' => $fields['company'], 'Designation' => $fields['designation'],
     'Business category' => $fields['business_category'], 'Space type' => $fields['space_type'], 'Other details' => $fields['other_details'],
     'Space required' => $fields['space_required'], 'Preferred floor' => $fields['preferred_floor'],
@@ -236,6 +252,15 @@ $body .= "\r\nReply to this email to answer the enquirer directly" . ($fields['e
 $body .= "A copy is also kept in the leads folder on the server.\r\n";
 
 $recipients = array_values(array_filter(array_map('trim', (array)$cfg['recipients']), function ($r) { return filter_var($r, FILTER_VALIDATE_EMAIL); }));
+/**
+ * Can this address get mail at all? A domain without a mail server (no MX record: the mailbox was never created) would lose the enquiry silently, while the web
+ * server still says it took the mail. The visitor must then not read "sent": the website offers to send the same request by WhatsApp instead.
+ */
+function can_receive(string $address): bool
+{
+    $domain = substr((string)strrchr($address, '@'), 1);
+    return $domain !== '' && (!function_exists('checkdnsrr') || checkdnsrr($domain . '.', 'MX'));
+}
 $from = filter_var($cfg['from'], FILTER_VALIDATE_EMAIL) ? (string)$cfg['from'] : 'no-reply@' . ($bare ?: 'localhost');
 $fromName = header_safe((string)$cfg['from_name']);
 $replyTo = $fields['email'] !== '' ? header_safe($fields['email']) : '';
@@ -303,12 +328,14 @@ $sent = false;
 if (!empty($cfg['dry_run'])) {
     respond(200, ['ok' => true, 'dry_run' => true, 'stored' => $stored, 'to' => $recipients, 'subject' => $subject]);
 }
-if ($recipients) {
-    if (($cfg['transport'] ?? 'mail') === 'smtp') {
-        $sent = smtp_send((array)$cfg['smtp'], $from, $recipients, b64subject($subject), $headers, $body);
-    } else {
-        $sent = @mail(implode(', ', $recipients), b64subject($subject), $body, implode("\r\n", $headers), '-f' . $from);
-    }
+$recipients = array_values(array_filter($recipients, 'can_receive'));
+if (!$recipients) {
+    respond(502, ['ok' => false, 'error' => 'mailbox', 'stored' => $stored]);
+}
+if (($cfg['transport'] ?? 'mail') === 'smtp') {
+    $sent = smtp_send((array)$cfg['smtp'], $from, $recipients, b64subject($subject), $headers, $body);
+} else {
+    $sent = @mail(implode(', ', $recipients), b64subject($subject), $body, implode("\r\n", $headers), '-f' . $from);
 }
 
 if ($sent) {

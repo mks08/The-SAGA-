@@ -2,10 +2,13 @@ import { Component, ElementRef, HostListener, Inject, OnDestroy, OnInit, PLATFOR
 import { DOCUMENT, isPlatformBrowser } from '@angular/common';
 import { AnalyticsService } from '../../core/services/analytics.service';
 import { LeadPath, LeadPathRequest, OPEN_LEAD_EVENT } from '../../core/ui-events';
+import { PROPERTY } from '../../config/property.config';
+import { TOUR_STOPS } from '../../config/media.config';
 import { LEAD_EN, LEAD_HI, LeadText } from '../lead-form/lead-text';
 
 /**
- * The site-wide enquiry dialog: one short form for a visit or a question (the brochure downloads directly, with no form).
+ * The site-wide dialog with the one form: a visit at the site, a call, a video call or a question, and the brochure as a button beside it.
+ * On computers the lit entrance and the address stand beside the form; phones get the form alone.
  * It slides up from the bottom on phones and sits centred on larger screens. Any button opens it through openLeadPath()
  * (core/ui-events.ts), which dispatches the original 'open-booking-popup' window event, so older callers still work.
  * It never opens by itself.
@@ -24,6 +27,9 @@ export class BookingPopupComponent implements OnInit, OnDestroy {
   message = '';
   hindi = false;
   txt: LeadText = LEAD_EN;
+  wide = false;
+  property = PROPERTY;
+  picture = TOUR_STOPS.find((t) => t.id === 'entrance-lights')!;
 
   @ViewChild('card') card?: ElementRef<HTMLElement>;
 
@@ -48,6 +54,7 @@ export class BookingPopupComponent implements OnInit, OnDestroy {
     this.source = req.source || 'popup';
     this.category = req.category || '';
     this.message = req.message || '';
+    this.wide = this.browser && window.innerWidth >= 1024;
     this.show = true;
     this.returnFocusTo = this.doc.activeElement as HTMLElement | null;
     this.doc.body.style.overflow = 'hidden';

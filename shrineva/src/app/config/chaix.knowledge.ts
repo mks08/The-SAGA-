@@ -144,9 +144,9 @@ const planPic = (m: MediaItem, id: FloorId, en: string, hi: string): ChaixPic =>
 const PIC = {
   ground: openPic('ground'),
   plans: [planPic(PLANS.ground, 'ground', 'Ground level', 'ग्राउंड लेवल'), planPic(PLANS.typical, 'first', 'Floors 1 to 3', 'मंज़िल 1 से 3'), planPic(PLANS.structure, 'fourth', 'Fourth floor', 'चौथी मंज़िल')],
-  map: { src: '/assets/images/shrineva-location-map-near-640.webp', alt: 'Map: SHRINEVA on the 24 m wide main road in Bada Lalpur, Varanasi, opposite the upcoming Apollo Hospital, near NIFT', width: 640, height: 644, label: { en: 'Open the map', hi: 'नक्शा खोलें' }, href: '/location-contact' } as ChaixPic,
+  map: { src: '/assets/images/shrineva-varanasi-location-map-near-640.webp', alt: 'Map: SHRINEVA on the 24 m wide main road in Bada Lalpur, Chandmari, Varanasi, opposite the upcoming Apollo Hospital, near NIFT', width: 640, height: 644, label: { en: 'Open the map', hi: 'नक्शा खोलें' }, href: '/location-contact' } as ChaixPic,
   brochure: { src: '/' + BROCHURE.cover, alt: 'Cover of the SHRINEVA brochure', width: BROCHURE.coverWidth, height: BROCHURE.coverHeight, label: { en: 'Look inside', hi: 'पेज देखें' }, href: '/brochure', tall: true } as ChaixPic,
-  site: { src: '/' + SITE_PHOTOS[0].thumb, alt: SITE_PHOTOS[0].alt, width: 720, height: 540, label: { en: 'The building today', hi: 'इमारत आज' }, href: '/#status' } as ChaixPic,
+  site: { src: '/' + SITE_PHOTOS[0].thumb, alt: SITE_PHOTOS[0].alt, width: 640, height: 427, label: { en: 'The building today', hi: 'इमारत आज' }, href: '/#status' } as ChaixPic,
 };
 
 /** "Not confirmed yet" answer for the items in ASK_ITEMS (content.config.ts). Never states a figure or a feature. */
@@ -354,13 +354,13 @@ export const KB: KbEntry[] = [
     id: 'overview', title: 'About SHRINEVA', weight: 0.9, chip: { en: 'About SHRINEVA', hi: 'SHRINEVA के बारे में' },
     keys: ['overview', 'about shrineva', 'what is shrineva', 'tell me about shrineva', 'tell me about the building', 'tell me about this property', 'about the project', 'about the building', 'about this', 'tell me more', 'more details', 'full details', 'complete details', 'project details', 'property details', 'summary', 'info', 'information', 'jankari', 'project kya hai', 'what is this property', 'what is this building', 'what is this place', 'what is this project', 'what is this', 'about this property', 'about this place', 'tell me about this', 'tell me about this building', 'tell me about this project', 'property overview', 'project overview', 'brief', 'introduction', 'project name', 'name of the project', 'name of the building', 'building name', 'property name', 'name of the property', 'project ka naam', 'building ka naam', '~name', '~details', '~detail', 'shrineva', 'building', 'property', 'project'],
     a: {
-      en: ans('SHRINEVA is a commercial building in Bada Lalpur, Varanasi.', pts(
+      en: ans('SHRINEVA is a commercial building in Bada Lalpur, Chandmari, Varanasi.', pts(
         'Ground level for parking and three commercial floors, on a 24 m wide north-facing road',
         `Directly opposite the upcoming Apollo Hospital (under construction), about ${D_NIFT} from NIFT Varanasi`,
         `Floors 1, 2 and 3: open floors of ${GROSS} gross each`,
         `A ${PLAN.lift.adjective} lift and parking for ${CARS} cars`,
         `Under construction: project completion is targeted for ${TARGET}`)),
-      hi: ans('SHRINEVA बड़ा लालपुर, वाराणसी में एक कमर्शियल बिल्डिंग है।', pts(
+      hi: ans('SHRINEVA बड़ा लालपुर, चाँदमारी, वाराणसी में एक कमर्शियल बिल्डिंग है।', pts(
         'ग्राउंड (पार्किंग) और तीन मंज़िलें, 24 मीटर चौड़ी उत्तरमुखी सड़क पर',
         `निर्माणाधीन Apollo Hospital के ठीक सामने, NIFT वाराणसी से लगभग ${hiKm(D_NIFT)} दूर`,
         'मंज़िल 1, 2 और 3: हर एक लगभग 3,500 वर्ग फुट ग्रॉस की खुली मंज़िल',
@@ -697,7 +697,7 @@ export const KB: KbEntry[] = [
         'Directly opposite the upcoming Apollo Hospital (under construction, not yet operational)',
         `About ${D_NIFT} from the NIFT Varanasi campus`,
         `The Ring Road is about ${D_RING} away by road`)),
-      hi: ans('SHRINEVA प्लॉट नं. D-15, लालपुर हाउसिंग स्कीम, बड़ा लालपुर, वाराणसी 221003 में है।', pts(
+      hi: ans('SHRINEVA प्लॉट नं. D-15, लालपुर हाउसिंग स्कीम, बड़ा लालपुर, चाँदमारी, वाराणसी 221003 में है।', pts(
         `${PLAN.plot.roadWidthM} मीटर चौड़ी सड़क पर`,
         'निर्माणाधीन (अभी चालू नहीं) Apollo Hospital के ठीक सामने',
         `NIFT वाराणसी कैंपस से लगभग ${hiKm(D_NIFT)} दूर`,
@@ -1145,7 +1145,7 @@ export const KB: KbEntry[] = [
     keys: ['project specification', 'project specifications', 'project spec', 'project specs', 'specification of the project', 'project data'],
     a: {
       en: specList('Project', 'Project specification:'),
-      hi: `प्रोजेक्ट स्पेसिफिकेशन:\n• प्रोजेक्ट: SHRINEVA, बड़ा लालपुर, वाराणसी\n• स्थिति: निर्माणाधीन\n• लक्ष्य पूर्णता: मार्च 2027, अनुमतियों के अधीन\n${VDA_ON ? '• स्वीकृति: VDA से स्वीकृत\n' : ''}• दिशा: वास्तु अनुकूल`,
+      hi: `प्रोजेक्ट स्पेसिफिकेशन:\n• प्रोजेक्ट: SHRINEVA, बड़ा लालपुर, चाँदमारी, वाराणसी\n• स्थिति: निर्माणाधीन\n• लक्ष्य पूर्णता: मार्च 2027, अनुमतियों के अधीन\n${VDA_ON ? '• स्वीकृति: VDA से स्वीकृत\n' : ''}• दिशा: वास्तु अनुकूल`,
     },
     actions: [A.specs, A.brochure], next: ['spec-site', 'spec-building', 'spec-access'],
   },
@@ -1208,8 +1208,8 @@ export const KB: KbEntry[] = [
     keys: ['developer', 'builder', 'promoter', 'owner', 'who built', 'who owns', 'who is the owner', 'who is building', 'company behind', 'about the company', 'track record', 'previous projects', 'other projects', 'malik', 'banane wala'],
     weight: 1.1,
     a: {
-      en: `SHRINEVA is a family-promoted commercial development in Bada Lalpur, Varanasi. For more about the promoters, please ask the leasing team.`,
-      hi: 'SHRINEVA बड़ा लालपुर, वाराणसी में एक पारिवारिक प्रवर्तकों द्वारा बनाया जा रहा कमर्शियल प्रोजेक्ट है। प्रवर्तकों के बारे में और जानने के लिए कृपया लीज़िंग टीम से पूछिए।',
+      en: `SHRINEVA is a family-promoted commercial development in Bada Lalpur, Chandmari, Varanasi. For more about the promoters, please ask the leasing team.`,
+      hi: 'SHRINEVA बड़ा लालपुर, चाँदमारी, वाराणसी में एक पारिवारिक प्रवर्तकों द्वारा बनाया जा रहा कमर्शियल प्रोजेक्ट है। प्रवर्तकों के बारे में और जानने के लिए कृपया लीज़िंग टीम से पूछिए।',
     },
     actions: [A.callback],
   },

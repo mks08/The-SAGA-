@@ -9,7 +9,7 @@ export interface LeadResult {
   /** Which route delivered it (for diagnostics only). */
   via?: 'handler' | 'formsubmit';
   /** Short machine-readable reason, never shown to visitors. */
-  reason?: 'network' | 'rejected' | 'invalid' | 'rate-limited' | 'not-activated';
+  reason?: 'network' | 'rejected' | 'invalid' | 'rate-limited' | 'not-activated' | 'mailbox';
 }
 
 /**
@@ -32,7 +32,8 @@ export class LeadService {
     const { intent: _intent, ...campaign } = this.attribution.get();
     const fields: Record<string, string> = { ...campaign, ...form };
     const viaHandler = await this.viaHandler(kind, fields);
-    if (viaHandler.ok || viaHandler.reason === 'invalid' || viaHandler.reason === 'rate-limited') return viaHandler;
+    // 'mailbox': the leasing address has no mail server yet, so the second route would lose the enquiry too.
+    if (viaHandler.ok || ['invalid', 'rate-limited', 'mailbox'].includes(viaHandler.reason ?? '')) return viaHandler;
     const viaFormSubmit = await this.viaFormSubmit(subject, fields);
     return viaFormSubmit.ok ? viaFormSubmit : viaHandler.reason === 'network' ? viaFormSubmit : viaHandler;
   }
@@ -47,11 +48,11 @@ export class LeadService {
       const type = response.headers.get('content-type') ?? '';
       // A 404, or the app's own index.html coming back, means there is no handler on this host: use the backup route.
       if (!type.includes('application/json')) return { ok: false, reason: 'network' };
-      const body = (await response.json().catch(() => null)) as { ok?: boolean } | null;
+      const body = (await response.json().catch(() => null)) as { ok?: boolean; error?: string } | null;
       if (response.ok && body?.ok === true) return { ok: true, via: 'handler' };
       if (response.status === 422) return { ok: false, reason: 'invalid' };
       if (response.status === 429) return { ok: false, reason: 'rate-limited' };
-      return { ok: false, reason: 'rejected' };
+      return { ok: false, reason: body?.error === 'mailbox' ? 'mailbox' : 'rejected' };
     } catch {
       return { ok: false, reason: 'network' };
     }

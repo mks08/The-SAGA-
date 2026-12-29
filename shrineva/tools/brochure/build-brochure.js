@@ -89,7 +89,7 @@ img,svg{display:block}
 .c1{background:${NIGHT};color:${CREAM};padding:0}
 .c1 .shot{position:absolute;left:0;top:0;width:100%;height:100%}.c1 .shot img{width:100%;height:100%}
 .c1 .logo{position:absolute;left:calc(15mm + var(--b));top:calc(14mm + var(--b))}.c1 .logo svg{height:19mm;width:auto}
-.c1 h1{position:absolute;left:calc(15mm + var(--b));bottom:calc(47mm + var(--b));font-size:44pt;line-height:.98;width:150mm}
+.c1 h1{position:absolute;left:calc(15mm + var(--b));bottom:calc(47mm + var(--b));font-size:39pt;line-height:1;width:182mm;white-space:nowrap}
 .c1 .low{position:absolute;left:calc(15mm + var(--b));right:calc(15mm + var(--b));bottom:var(--b);height:43mm;display:grid;grid-template-columns:1.25fr 1fr;gap:10mm;align-items:start}
 .c1 .low p{font-size:10.4pt;line-height:1.5;color:${CREAM2}}.c1 .low b{color:${CREAM};font-weight:700}
 .c1 .low .r a{display:block;font-weight:700;font-size:11pt;line-height:1.6}
@@ -164,7 +164,7 @@ img,svg{display:block}
 `;
 
 /* ── pieces ─────────────────────────────────────────────────────────────────────────────────────── */
-const foot = (n, t = 'Plot D-15, Bada Lalpur, Varanasi') => `<div class="foot">${word(BRASS)}<span>${t}</span><span><a href="mailto:${EMAIL}">${EMAIL}</a> &nbsp; <a href="tel:${PHONE_E}">${PHONE}</a> &nbsp; ${n}</span></div>`;
+const foot = (n, t = 'Plot D-15, Bada Lalpur, Chandmari, Varanasi') => `<div class="foot">${word(BRASS)}<span>${t}</span><span><a href="mailto:${EMAIL}">${EMAIL}</a> &nbsp; <a href="tel:${PHONE_E}">${PHONE}</a> &nbsp; ${n}</span></div>`;
 const FACTS = [['50 ft', 'Road frontage', 'About, facing north'], ['24 m', 'Wide main road', '80 ft, Stadium–Lamhi Road'], ['12+', 'Covered parking', 'Cars, at ground level'], ['10', 'Passenger lift', 'Serves every level'], ['≈ 3,500', 'Sq ft per floor', 'Gross, Floors 1 to 3']];
 const facts = `<div class="facts">${FACTS.map((f) => `<div><p class="num">${f[0]}</p><b>${f[1]}</b><span>${f[2]}</span></div>`).join('')}</div>`;
 const row = (r) => `<div class="rw"><span class="k">${r[0]}</span><span class="v">${r[1]}</span></div>`;
@@ -201,13 +201,13 @@ const map = `<div class="map"><img src="${I('map-base')}" alt="Location map">${m
 const cover = (plans = false) => `<section class="pg c1${plans ? ' cp' : ''}" id="p1">
   <figure class="shot"><img src="${I(plans ? 'cover-plans' : 'cover')}" alt="Indicative 3D render of the SHRINEVA building in the evening"></figure>
   <div class="logo">${word(CREAM)}</div><span class="tag">${plans ? '<b>Floor plans</b>' : ''}Indicative 3D render</span>
-  <h1>Commercial space for lease in Bada Lalpur, Varanasi</h1>
+  <h1>Commercial space for rent &amp; lease<br>in Bada Lalpur, Chandmari, Varanasi</h1>
   <div class="low"><p>Three open floors of about 3,500 sq ft on the <b>24 m wide main road</b>, opposite the <b>upcoming Apollo Hospital</b> and about 100 m from <b>NIFT Varanasi</b>. Whole floors, part of a floor, or more than one.</p>
     <div class="r"><a href="tel:${PHONE_E}">${PHONE}</a><a href="mailto:${EMAIL}">${EMAIL}</a><a href="${SITE}">${SITE_SHOW}</a></div></div>${plans ? `<div class="go1">${loc}</div>` : ''}
 </section>`;
 
 const lastPage = (f, n) => `<section class="pg${PRESS ? ' hp' : ''}" id="p${n}">
-  <div class="in" style="margin-top:${PRESS ? 14 : 12}mm;display:flex;justify-content:space-between;align-items:flex-end;gap:8mm"><h2 style="font-size:30pt">Plot D-15, <em>Bada Lalpur.</em></h2><p class="cap" style="text-align:right">Stadium–Lamhi Road, 24 m wide main road<br>opposite the upcoming Apollo Hospital, Varanasi 221003</p></div>
+  <div class="in" style="margin-top:${PRESS ? 11 : 8}mm"><h2 style="font-size:28pt">Plot D-15, <em>Bada Lalpur, Chandmari, Varanasi.</em></h2><p class="cap" style="margin-top:.6mm">Stadium–Lamhi Road, 24 m wide main road, opposite the upcoming Apollo Hospital. PIN 221003</p></div>
   <div class="in" style="margin-top:4.4mm">${map}</div>${PRESS ? '' : `
   <div class="in" style="margin-top:4mm">${loc}</div>`}
   <div class="in" style="margin-top:${PRESS ? 6 : 5}mm">${g3}<p style="font-size:8.4pt;line-height:1.42;margin-top:2.2mm"><b style="color:${BRASS}">Completion:</b> target ${PROJECT_STATUS.completion.value}, subject to approvals. <b style="color:${BRASS}">Services, planned provision:</b> ${SERV}</p></div>
@@ -275,7 +275,7 @@ const printPages = () => `${cover()}
   ${foot(7)}
 </section>
 ${lastPage('', 8)}`;
-const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>SHRINEVA brochure: commercial space for lease, Bada Lalpur, Varanasi</title><style>${css}</style></head><body>
+const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>SHRINEVA Varanasi brochure: commercial space for rent and lease, Bada Lalpur, Chandmari</title><style>${css}</style></head><body>
 ${PRESS ? printPages() : `${cover()}
 
 <section class="pg" id="p2">
@@ -336,7 +336,7 @@ const planPage = (n, title, file, a, b, f, legend, pics) => `<section class="pg"
     <div class="side"><dl>${f.map((x) => `<div><dt>${x[0]}</dt><dd>${x[1]}</dd></div>`).join('')}</dl><ul>${legend.join('')}</ul><div class="op${pics.length < 2 ? ' one' : ''}">${pics.map((q) => `<img src="${I(q[0])}" alt="${q[1]}"><p class="cap"><b>${q[1]}</b>${q[2]}</p>`).join('')}</div></div></div>
   ${pfoot(n)}</section>`;
 const COL = sw('#1c1914', 'Column'), CORE = sw('#fcfbf6', 'Lift and stairs', 'border:.2mm solid #6f6a5e'), EXITK = sw(GREEN, 'Fire exit');
-const planHtml = PRESS ? '' : `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>SHRINEVA floor plans: ground level, Floors 1 to 3, fourth floor and upper deck, Varanasi</title><style>${css}</style></head><body>
+const planHtml = PRESS ? '' : `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>SHRINEVA Varanasi floor plans: ground level, Floors 1 to 3, fourth floor and upper deck</title><style>${css}</style></head><body>
 ${cover(true)}
 ${planPage(2, 'Ground level', 'plan-ground.svg', ['≈ 5,600 sq ft', 'Complete ground area'], ['≈ 9′-6″', 'Floor to floor'], [['Plot', '49′-5½″ × 115′-6½″'], ['Use', 'Parking for 12+ cars, entries, lift lobby'], ['Entries', 'West and east, to the lift lobby'], ['Fire exit', 'To the open space at the back']], [COL, CORE, EXITK, sw('#2f6b4f', 'Entries')], [['open-g', 'The ground level, opened', 'Cars behind the gate, the walk on the east side.'], ['parking-s', 'Covered parking', '12+ cars under the building.']])}
 ${planPage(3, 'Floors 1, 2 and 3', 'plan-typical.svg', ['≈ 3,500 sq ft', 'Gross, ≈ 3,100 sq ft carpet'], ['≈ 11′-6″', 'Floor to floor'], [['Floors', '1, 2 and 3 are the same'], ['Outline', '40′-6″ × 94′-6″'], ['Beside the lift and stairs', '23′-4½″ clear'], ['Fire exit', 'In the back wall, at its east end'], ['Condition', 'Open shell, fitted out by the tenant']], [COL, CORE, EXITK, sw('#dbe6e0', 'Glass front', 'border:.2mm solid #8fb4ac'), sw('#e5ce9c', 'Projection of the floor')], [['open-1', 'A floor, opened', 'Glass front, lift and stairs on the east side.'], ['open-floor-s', 'As it is offered', 'An open shell with a glass front.']])}

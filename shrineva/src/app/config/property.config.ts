@@ -147,9 +147,11 @@ export const PLAN = {
 export const PROPERTY = {
   brand: {
     name: 'SHRINEVA',
+    /** Other ways the name is written; in the structured data they help a search engine to tell the name from a misspelling. Hindi spelling to be confirmed by the owner. */
+    also: ['SHRINEVA Varanasi', 'श्रीनेवा', 'श्रीनेवा वाराणसी'] as string[],
     monogram: 'SG',
     tagline: 'COMMERCIAL · GROUND + 3 FLOORS',
-    legalNote: 'A family-promoted commercial development in Bada Lalpur, Varanasi.',
+    legalNote: 'A family-promoted commercial development in Bada Lalpur, Chandmari, Varanasi.',
   },
 
   domain: {
@@ -181,7 +183,7 @@ export const PROPERTY = {
     phoneE164: '+918114080609',
     whatsappDisplay: '+91 81140 80609',
     whatsappE164: '918114080609',
-    whatsappMessage: 'Hi, I am interested in commercial space at SHRINEVA Bada Lalpur',
+    whatsappMessage: 'Hi, I am interested in commercial space at SHRINEVA, Bada Lalpur, Chandmari, Varanasi',
     /**
      * Where enquiry forms are delivered (see src/api/lead.php and README "Enquiry forms"): every enquiry goes to the
      * leasing mailbox (owner, 19 Nov 2026). This list documents the intent; the PHP handler on the web host reads its own
@@ -197,7 +199,7 @@ export const PROPERTY = {
     state: 'Uttar Pradesh',
     pin: '221003',
     country: 'India',
-    full: 'Plot No. D-15, Lalpur Housing Scheme, Bada Lalpur, Varanasi, Uttar Pradesh 221003, India',
+    full: 'Plot No. D-15, Lalpur Housing Scheme, Bada Lalpur, Chandmari, Varanasi, Uttar Pradesh 221003, India',
     /**
      * The plot's map pin. These are the coordinates printed in the brochure's map link and QR code (owner, 20 Nov 2026:
      * "the plot in the brochure coordinates is correct, so use that only"). The map embed, "Open map", "Directions", the
@@ -509,9 +511,9 @@ export const PROPERTY = {
   preferredFloorOptions: ['Any', 'Floor 1', 'Floor 2', 'Floor 3'],
 
   images: {
-    hero: 'assets/images/renders/front-day.webp',
+    hero: 'assets/images/renders/shrineva-front-day.webp',
     logo: 'assets/images/shrineva-logo.webp',
-    og: 'https://shrineva.in/assets/images/shrineva-share.jpg',
+    og: 'https://shrineva.in/assets/images/shrineva-varanasi-share.jpg',
   },
 
   legal: {

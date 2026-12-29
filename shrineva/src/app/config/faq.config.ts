@@ -15,15 +15,32 @@ const EMAIL = PROPERTY.contact.publicEmail;
 
 /** Answer-first block at the top of the home page body (visible, and repeated in the static HTML and llms.txt). 40–60 words. */
 export const HOME_ANSWER: Faq = {
-  q: 'Where can I lease commercial space in Bada Lalpur, Varanasi?',
-  a: `SHRINEVA is a commercial building on a 24 m wide north-facing road in Bada Lalpur, Varanasi, opposite the upcoming Apollo Hospital and about 100 metres from NIFT Varanasi. Three open floors of ${MARKETING_AREA.gross} gross can be leased whole or in part, with a 10-passenger lift, parking for 12+ cars and about 50 ft of frontage.`,
+  q: 'Where can I lease commercial space in Bada Lalpur, Chandmari, Varanasi?',
+  a: `SHRINEVA Varanasi is a commercial building on a 24 m wide north-facing road in Bada Lalpur, Chandmari, Varanasi, opposite the upcoming Apollo Hospital and about 100 metres from NIFT Varanasi. Three open floors of ${MARKETING_AREA.gross} gross can be leased whole or in part, with a 10-passenger lift, parking for 12+ cars and about 50 ft of frontage.`,
 };
+
+/** The name, and the word many people type instead of "floor": hall. */
+export const BRAND_FAQ: Faq[] = [
+  {
+    q: 'What is SHRINEVA Varanasi?',
+    a: `SHRINEVA Varanasi (श्रीनेवा) is a commercial building at Plot D-15, Bada Lalpur, Chandmari, opposite the upcoming Apollo Hospital and about 100 metres from NIFT. Three open floors of ${MARKETING_AREA.gross} each are for rent or lease to clinics, banks, offices, showrooms, coaching institutes and restaurants. Project completion is targeted for March 2027, subject to approvals.`,
+  },
+  {
+    q: 'Can I rent a commercial hall in Varanasi at SHRINEVA?',
+    a: `Yes. Each upper floor is one open hall of ${MARKETING_AREA.gross} gross (${MARKETING_AREA.carpet} carpet) with a glass front on a 24 m wide road. You can rent or lease the whole hall, part of it, or more than one floor of the building, and plan the inside yourself: the floors are offered as open shells.`,
+  },
+  {
+    // the other words people search with (owner, 29 Dec 2026): complex, property, tower. It is not a tower, and the answer says so.
+    q: 'Is SHRINEVA a commercial complex, an office building or a tower?',
+    a: `It is one commercial building in Varanasi: a ground level with parking and three upper floors to rent or lease. Each floor can become an office, a showroom, a clinic, a bank branch or a coaching institute. It is not a high-rise tower or a shopping mall, and a tenant can take a floor, part of a floor or several floors.`,
+  },
+];
 
 /** The five tenant questions asked most often, plus the two transparency answers. */
 export const CORE_FAQ: Faq[] = [
   {
     q: 'Where is SHRINEVA located in Varanasi and how wide is the access road?',
-    a: 'SHRINEVA is at Plot No. D-15, Lalpur Housing Scheme, Bada Lalpur, Varanasi 221003, directly opposite the upcoming Apollo Hospital and about 100 metres from the NIFT Varanasi campus. It has about 50 ft of frontage on a 24-metre-wide north-facing road, with quick connectivity to the Varanasi Ring Road.',
+    a: 'SHRINEVA is at Plot No. D-15, Lalpur Housing Scheme, Bada Lalpur, Chandmari, Varanasi 221003, directly opposite the upcoming Apollo Hospital and about 100 metres from the NIFT Varanasi campus. It has about 50 ft of frontage on a 24-metre-wide north-facing road, with quick connectivity to the Varanasi Ring Road.',
   },
   {
     q: 'What is the carpet area and gross area per floor at SHRINEVA?',
@@ -59,7 +76,7 @@ export function faqForPath(path: string, extra: Faq[] = []): Faq[] {
   switch (path) {
     case '':
     case 'leasing':
-      return [...CORE_FAQ, STATUS_FAQ[0]];
+      return [...BRAND_FAQ, ...CORE_FAQ, STATUS_FAQ[0]];
     case 'location-contact':
       return [...CORE_FAQ, ...STATUS_FAQ];
     case 'hi':

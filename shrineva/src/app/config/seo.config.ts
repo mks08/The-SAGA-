@@ -33,7 +33,7 @@ const domain = PROPERTY.domain.canonical;
  * Search engines learn to ignore a lastmod that changes on every build, so change it only when a page's text, pictures or plans change.
  * The date of the building status is separate (PROJECT_STATUS.updatedISO in content.config.ts).
  */
-export const SITE_UPDATED = '2026-12-28';
+export const SITE_UPDATED = '2026-12-29';
 
 /**
  * IndexNow key (https://www.indexnow.org). Bing, Yandex and other engines that take IndexNow pings are told about new and
@@ -47,53 +47,58 @@ const LANG_ALTERNATES = [
   { hreflang: 'x-default', href: `${domain}/` },
 ];
 
+/**
+ * Titles, one job each. Google takes the young name "shrineva" for a misspelling of "srinivas" until it has learnt it, so the pages people look for by name
+ * (home, floor plans, brochure, location, about, walkthrough) carry the name and the city side by side: "SHRINEVA Varanasi". The other pages lead with what
+ * people type when they do not know the building yet: commercial hall or floor, office space, clinic space, showroom and shop for rent in Varanasi.
+ */
 export const SEO_ROUTES: RouteSeo[] = [
   {
     path: '',
-    title: 'Commercial Space for Rent in Varanasi | SHRINEVA Bada Lalpur',
-    description: 'Commercial space for rent in Bada Lalpur, Varanasi: open floors of about 3,500 sq ft on a 24 m north-facing road, opposite the upcoming Apollo Hospital.',
-    h1: 'Commercial space for rent & lease in Bada Lalpur, Varanasi',
+    title: 'SHRINEVA Varanasi | Commercial Space for Rent, Chandmari',
+    description: 'SHRINEVA Varanasi: commercial space for rent in Bada Lalpur, Chandmari. Open floors of about 3,500 sq ft on a 24 m road, opposite the upcoming Apollo.',
+    h1: 'Commercial space for rent & lease in Bada Lalpur, Chandmari, Varanasi',
     priority: 1.0,
     changefreq: 'weekly',
     alternates: LANG_ALTERNATES,
   },
   {
     path: 'floor-plans',
-    title: 'Floor Plans & Area: Commercial Building, Varanasi | SHRINEVA',
-    description: 'Floor plans of SHRINEVA, Varanasi: ground level, three open floors of about 3,500 sq ft, fourth floor and terrace, with areas, heights and a PDF.',
-    h1: 'Floor Plans',
+    title: 'SHRINEVA Varanasi Floor Plans | Commercial Building, PDF',
+    description: 'Floor plans of SHRINEVA Varanasi: ground level with parking, three open floors of about 3,500 sq ft, fourth floor and terrace, with areas and a PDF.',
+    h1: 'SHRINEVA floor plans',
     priority: 0.9,
     changefreq: 'monthly',
-    image: `${domain}/assets/images/shrineva-share.jpg`,
+    image: `${domain}/assets/images/shrineva-varanasi-share.jpg`,
   },
   {
     path: 'healthcare-diagnostic-space',
-    title: 'Clinic & Lab Space for Rent Near Upcoming Apollo | SHRINEVA',
-    description: 'Space for rent for clinics, pathology labs and diagnostic centres opposite the upcoming Apollo Hospital, Bada Lalpur, Varanasi. Open floors, lift, parking.',
+    title: 'Clinic & Diagnostic Space for Rent, Varanasi | SHRINEVA',
+    description: 'Space for rent for clinics, labs and diagnostic centres opposite the upcoming Apollo Hospital, Bada Lalpur, Chandmari, Varanasi. Open floors and a lift.',
     h1: 'Clinic, Pathology Lab & Diagnostic Space Opposite the Upcoming Apollo Hospital, Varanasi',
     priority: 0.9,
     changefreq: 'monthly',
   },
   {
     path: 'office-bank-coaching-space',
-    title: 'Office Space for Rent in Varanasi, Bada Lalpur | SHRINEVA',
-    description: 'Office, bank branch and coaching space for rent in Bada Lalpur, Varanasi: open floors of about 3,500 sq ft, 50 ft frontage, lift and 12+ car parking.',
+    title: 'Office Space for Rent in Varanasi, Chandmari | SHRINEVA',
+    description: 'Office, bank and coaching space for rent in Bada Lalpur, Chandmari, Varanasi: open floors of about 3,500 sq ft, 50 ft frontage, lift and 12+ parking.',
     h1: 'Bare-Shell Office, Bank Branch & Coaching Institute Space in Varanasi',
     priority: 0.9,
     changefreq: 'monthly',
   },
   {
     path: 'retail-showroom-cafe-space',
-    title: 'Showroom & Shop Space for Rent Near NIFT Varanasi | SHRINEVA',
-    description: 'Showroom, shop and café space for rent near NIFT Varanasi: 50 ft frontage on a 24 m road in Bada Lalpur, with parking and a lift. Food use needs approvals.',
+    title: 'Showroom & Shop for Rent in Varanasi, Chandmari | SHRINEVA',
+    description: 'Showroom, shop and café space for rent in Varanasi: 50 ft frontage in Bada Lalpur, Chandmari, near NIFT, with parking and a lift. Food needs approvals.',
     h1: 'Main-Road Showroom, Retail & Café Space Near NIFT Varanasi',
     priority: 0.9,
     changefreq: 'monthly',
   },
   {
     path: 'location-contact',
-    title: 'Location: Near Ring Road, NIFT, Upcoming Apollo | SHRINEVA',
-    description: 'Find SHRINEVA in Bada Lalpur, Varanasi, on a 24 m road: map, distances to NIFT, the upcoming Apollo Hospital and Ring Road, plus a site visit booking form.',
+    title: 'SHRINEVA Varanasi Location: Map, NIFT & Upcoming Apollo',
+    description: 'Find SHRINEVA Varanasi at Plot D-15, Bada Lalpur, Chandmari: map, distances to NIFT, the upcoming Apollo Hospital and Ring Road, and a visit form.',
     h1: 'Location, Map & Site Visit',
     priority: 0.9,
     changefreq: 'monthly',
@@ -101,32 +106,32 @@ export const SEO_ROUTES: RouteSeo[] = [
   {
     path: 'leasing',
     title: 'Commercial Hall & Floor for Rent in Varanasi | SHRINEVA',
-    description: 'Rent or lease a whole floor or part of a floor at SHRINEVA, Bada Lalpur, Varanasi. Open-shell floors of about 3,500 sq ft each; terms on request.',
-    h1: 'Lease a Space at SHRINEVA',
+    description: 'Commercial hall, showroom or office floor for rent in Varanasi: about 3,500 sq ft at SHRINEVA, Bada Lalpur, Chandmari, whole or in part, as open shell.',
+    h1: 'A commercial hall or a whole floor for rent in Varanasi',
     priority: 0.9,
     changefreq: 'weekly',
   },
   {
     path: 'brochure',
-    title: 'SHRINEVA Brochure & Floor Plans PDF | Bada Lalpur, Varanasi',
-    description: 'Download the SHRINEVA brochure and floor plans (PDF): commercial space for lease in Bada Lalpur, Varanasi. See every page, the areas and the map.',
+    title: 'SHRINEVA Varanasi Brochure PDF | Commercial Space, Lalpur',
+    description: 'Download the SHRINEVA Varanasi brochure and floor plans as PDF: commercial space for rent in Bada Lalpur, Chandmari. Every page, area and the map here.',
     h1: 'SHRINEVA brochure and floor plans',
     priority: 0.9,
     changefreq: 'monthly',
-    image: `${domain}/assets/images/shrineva-share.jpg`,
+    image: `${domain}/assets/images/shrineva-varanasi-share.jpg`,
   },
   {
     path: 'about',
-    title: 'About SHRINEVA: Commercial Building for Lease, Varanasi',
-    description: 'About SHRINEVA, a commercial building leased directly by its owner in Bada Lalpur, Varanasi: open floors, parking, lift, location and how leasing works.',
+    title: 'About SHRINEVA Varanasi | Commercial Building for Lease',
+    description: 'About SHRINEVA Varanasi, a commercial building leased directly by its owner in Bada Lalpur, Chandmari: open floors, parking, lift and how leasing works.',
     h1: 'About SHRINEVA',
     priority: 0.8,
     changefreq: 'monthly',
   },
   {
     path: 'walkthrough',
-    title: 'Walkthrough Film, Map & Pictures | SHRINEVA, Varanasi',
-    description: 'Watch the 50-second SHRINEVA film, walk from the road to the open floors picture by picture, and see the map of Bada Lalpur and the site as it stands.',
+    title: 'SHRINEVA Varanasi Walkthrough | Film, Photos & 3D Views',
+    description: 'Watch the 50-second SHRINEVA Varanasi film, walk from the road to the open floors in 3D views, and see photographs of the site in Bada Lalpur as it is.',
     h1: 'Walk through SHRINEVA before you visit',
     priority: 0.8,
     changefreq: 'monthly',
@@ -144,7 +149,7 @@ export const SEO_ROUTES: RouteSeo[] = [
   {
     path: 'privacy-disclaimer',
     title: 'Privacy Policy & Approvals Disclaimer | SHRINEVA, Varanasi',
-    description: 'How SHRINEVA uses enquiry details, plus the statutory approvals, construction status and rendering disclaimers for the Bada Lalpur, Varanasi building.',
+    description: 'How SHRINEVA uses enquiry details, plus the approvals, construction status and rendering disclaimers for the Bada Lalpur, Chandmari, Varanasi building.',
     h1: 'Privacy Policy & Disclaimer',
     priority: 0.3,
     changefreq: 'yearly',
@@ -152,7 +157,7 @@ export const SEO_ROUTES: RouteSeo[] = [
   {
     path: 'terms',
     title: 'Terms of Use for the SHRINEVA Leasing Website | Varanasi',
-    description: 'Terms of use for the SHRINEVA leasing website: information accuracy, indicative renders and enquiries for the Bada Lalpur, Varanasi commercial building.',
+    description: 'Terms of use for the SHRINEVA leasing website: information accuracy, indicative renders and enquiries for the building in Bada Lalpur, Chandmari, Varanasi.',
     h1: 'Terms of Use',
     priority: 0.2,
     changefreq: 'yearly',

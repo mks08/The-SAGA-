@@ -16,6 +16,8 @@ const fs = require('fs');
 const path = require('path');
 const { load, root } = require('./lib/load-ts');
 const { deferApp } = require('./lib/boot-loader');
+const { script } = require('./lib/page-script');
+const { pageTools } = require('./lib/agent');
 
 const distDir = path.join(root, 'dist/shrineva');
 const serverMain = path.join(root, 'dist/shrineva-server/main.js');
@@ -31,6 +33,8 @@ for (const f of [path.join(distDir, 'index.html'), serverMain]) {
 const template = fs.readFileSync(path.join(distDir, 'index.html'), 'utf8');
 
 const { AppServerModule, renderModule } = require(serverMain);
+const headScript = script('head');
+const agentScript = script('agent').replace('__TOOLS__', () => pageTools());
 
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
@@ -62,7 +66,14 @@ async function renderRoute(route) {
     html = html.replace('</head>', `  ${fontPreloads()}\n</head>`);
     // Text alternatives for AI readers: this page as Markdown (served for "Accept: text/markdown", see src/.htaccess) and llms.txt.
     html = html.replace('</head>', `  <link rel="alternate" type="text/markdown" href="${route.path ? '/' + route.path : ''}/index.md">\n  <link rel="alternate" type="text/plain" href="/llms.txt" title="llms.txt">\n</head>`);
-    if (route.path === '') html = html.replace('</head>', `  ${heroPreload()}\n</head>`);
+    // Tools for an assistant in the visitor's browser (src/scripts/agent.js): a few lines that end at once in browsers without one.
+    html = html.replace('</app-root>', () => `</app-root>\n  <script>${headScript}</script>\n  <script>${agentScript}</script>`);
+    if (route.path === '') {
+      html = html.replace(/<html([^>]*)>/, (_, a) => (/class="/.test(a) ? `<html${a.replace('class="', 'class="hd-night ')}>` : `<html${a} class="hd-night">`));                 // the header begins dark (src/scripts/head.js)
+      html = html.replace('</head>', `  ${heroPreload()}\n</head>`);
+      // The opening and the scroll flow of the home page run without the app: they stand in the page itself, before the app's loader.
+      html = html.replace('</app-root>', () => `</app-root>\n  <script>${script('opening')}</script>\n  <script>${script('flow')}</script>`);
+    }
     return { html, errors };
   } finally {
     console.error = origError;
@@ -87,6 +98,10 @@ async function renderRoute(route) {
     }
   }
   if (failed) process.exit(1);
+
+  // The scroll flow as a file, for visitors who reach the home page from inside the site (src/app/shared/util/flow.ts).
+  fs.mkdirSync(path.join(distDir, 'assets/js'), { recursive: true });
+  fs.writeFileSync(path.join(distDir, 'assets/js/flow.js'), script('flow'));
 
   // 404.html: the plain app shell (starts the app, which sends the visitor home), marked noindex. .htaccess serves it with a real 404 status.
   let nf = template.replace(/<title>[\s\S]*?<\/title>/i, `<title>Page not found | ${esc(PROPERTY.brand.name)}</title>`);
