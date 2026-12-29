@@ -208,7 +208,7 @@ const cover = (plans = false) => `<section class="pg c1${plans ? ' cp' : ''}" id
 
 const lastPage = (f, n) => `<section class="pg${PRESS ? ' hp' : ''}" id="p${n}">
   <div class="in" style="margin-top:${PRESS ? 11 : 8}mm"><h2 style="font-size:28pt">Plot D-15, <em>Bada Lalpur, Chandmari, Varanasi.</em></h2><p class="cap" style="margin-top:.6mm">Stadium–Lamhi Road, 24 m wide main road, opposite the upcoming Apollo Hospital. PIN 221003</p></div>
-  <div class="in" style="margin-top:4.4mm">${map}</div>${PRESS ? '' : `
+  <div class="in" style="margin-top:${PRESS ? 3.9 : 4.4}mm">${map}</div>${PRESS ? '' : `
   <div class="in" style="margin-top:4mm">${loc}</div>`}
   <div class="in" style="margin-top:${PRESS ? 6 : 5}mm">${g3}<p style="font-size:8.4pt;line-height:1.42;margin-top:2.2mm"><b style="color:${BRASS}">Completion:</b> target ${PROJECT_STATUS.completion.value}, subject to approvals. <b style="color:${BRASS}">Services, planned provision:</b> ${SERV}</p></div>
   <div class="in" style="margin-top:${PRESS ? 6 : 4}mm">${PRESS ? `<div class="end"><div><h3>Come and see it.</h3><div class="l"><span>Call</span><b>${PHONE}</b><span>WhatsApp</span><b>${PHONE}</b><span>Email</span><b>${EMAIL}</b><span>Website</span><b>${SITE_SHOW}</b></div></div>

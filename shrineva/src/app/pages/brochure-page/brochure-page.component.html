@@ -8,7 +8,7 @@
 <section class="bg-paper pb-12 pt-2 md:pb-16" aria-label="Downloads">
   <div class="container-srineva grid gap-4 md:grid-cols-2 md:gap-6">
     <article class="grid grid-cols-[7.5rem_minmax(0,1fr)] items-center gap-4 rounded-[1.6rem] border border-ink/10 bg-white p-4 sm:grid-cols-[11rem_minmax(0,1fr)] sm:gap-6 sm:p-5">
-      <img [src]="file.cover" [attr.width]="file.coverWidth" [attr.height]="file.coverHeight" loading="eager" decoding="async" alt="Cover of the SHRINEVA brochure: the building in the evening, commercial space for lease in Bada Lalpur, Chandmari, Varanasi" class="block h-auto w-full rounded-lg shadow-lift">
+      <img [src]="file.cover" [attr.srcset]="file.coverSm + ' 420w, ' + file.cover + ' 909w'" sizes="(min-width: 640px) 11rem, 7.5rem" [attr.width]="file.coverWidth" [attr.height]="file.coverHeight" loading="eager" decoding="async" alt="Cover of the SHRINEVA brochure: the building in the evening, commercial space for lease in Bada Lalpur, Chandmari, Varanasi" class="block h-auto w-full rounded-lg shadow-lift">
       <div>
         <h2 class="font-display text-[1.7rem] leading-tight text-ink">The brochure</h2>
         <p class="mt-1.5 text-[0.92rem] leading-relaxed text-ink/75">Key facts, distances, all floors, plans, site photographs, map and specification.</p>
@@ -18,7 +18,7 @@
       </div>
     </article>
     <article class="grid grid-cols-[7.5rem_minmax(0,1fr)] items-center gap-4 rounded-[1.6rem] border border-ink/10 bg-white p-4 sm:grid-cols-[11rem_minmax(0,1fr)] sm:gap-6 sm:p-5">
-      <img [src]="file.plansCover" [attr.width]="file.coverWidth" [attr.height]="file.coverHeight" loading="eager" decoding="async" alt="Cover of the SHRINEVA floor plan set with the Google Maps button" class="block h-auto w-full rounded-lg shadow-lift">
+      <img [src]="file.plansCover" [attr.srcset]="file.plansCoverSm + ' 420w, ' + file.plansCover + ' 909w'" sizes="(min-width: 640px) 11rem, 7.5rem" [attr.width]="file.coverWidth" [attr.height]="file.coverHeight" loading="eager" decoding="async" alt="Cover of the SHRINEVA floor plan set with the Google Maps button" class="block h-auto w-full rounded-lg shadow-lift">
       <div>
         <h2 class="font-display text-[1.7rem] leading-tight text-ink">The floor plans</h2>
         <p class="mt-1.5 text-[0.92rem] leading-relaxed text-ink/75">One plan per page with area, height and the opened floor beside it; map and specification at the end.</p>

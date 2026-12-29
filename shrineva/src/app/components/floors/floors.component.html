@@ -20,7 +20,7 @@
         <figure class="fl-open">
           <div class="fl-cam" [ngClass]="'at-' + shown.id">
             <ng-container *ngFor="let f of floors; trackBy: byId">
-              <img *ngIf="wanted[f.id]" [class.is-on]="f === shown" [src]="f.open.thumb" [attr.srcset]="f.open.thumb + ' 640w, ' + f.open.src + ' 1200w'" sizes="(min-width: 1024px) 40vw, (min-width: 768px) 56vw, 92vw"
+              <img *ngIf="wanted[f.id]" [class.is-on]="f === shown" [src]="f.open.thumb" [attr.srcset]="f.open.thumb + ' 640w, ' + f.open.src + ' 1200w'" sizes="(min-width: 1024px) 40vw, (min-width: 768px) 56vw, 88vw"
                    [attr.width]="f.open.width" [attr.height]="f.open.height" [alt]="f.open.alt" [attr.aria-hidden]="f === shown ? null : 'true'" loading="lazy" decoding="async" (load)="here(f)" (error)="here(f)">
             </ng-container>
             <span *ngFor="let t of shown.tags" class="fl-tag" [class.is-minor]="t.minor" [style.left.%]="t.x" [style.top.%]="t.y" aria-hidden="true">{{ t.text }}</span>

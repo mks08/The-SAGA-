@@ -45,19 +45,22 @@
     var text = q('.hero-text', root), facts = q('.hero-facts', root), note = q('.hero-note', root), shade = q('.shade', root), paper = q('.flow-paper', root), head = q('.fl-head', root), sub = q('.fl-head p', root), tabs = q('.fl-tabs', root), rest = qa('.fl-open, .fl-info, .fl-plan', root), mark = q('#floors');
     var o = { p: 0, cur: -1, kind: 'floors' }, m = {};
     o.measure = function () {
-      var y = w.scrollY, W = r.clientWidth, H = w.innerHeight, wide = w.matchMedia('(min-width: 1024px)').matches; m.wide = wide; m.side = w.innerWidth >= 768; m.on = on(); m.H = H;
-      if (!m.on) { reset(); m.start = box(fl).top + y; m.len = 1; mark.style.top = Math.max(0, m.start - box(root).top - y) + 'px'; return; }
-      var c = wide ? root : fl, s = wide ? q('.flow-pin', root) : stick; m.start = box(c).top + y; m.len = Math.max(1, box(c).height - box(s).height); mark.style.top = m.start + m.len - (box(root).top + y) + 84 + 'px';
-      m.end = m.start + m.len; F.paper = wide ? m.start + m.len * 0.15 : 0; r.style.setProperty('--flow-night', wide ? '1' : '0');
-      var g = box(stage), k = box(cam); m.x = k.left - g.left + k.width / 2; m.y = k.top - g.top + k.height / 2; m.K1 = k.height / 136; m.w0 = k.width; m.W = g.width;
-      f.forEach(function (i) { i.style.width = k.width + 'px'; i.style.height = k.height + 'px'; });
-      var nav = parseFloat(getComputedStyle(r).getPropertyValue('--nav-h')) || 72, t0 = wide ? nav + 6 : box(tabs).bottom - g.top + 8, b0 = H - (wide ? 12 : w.matchMedia('(max-width: 767.98px)').matches ? 94 : 16);
+      // what is hidden or shortened comes back first, then everything is read at once, then written: the page is laid out once, not six times
+      stage.style.display = ''; lab.forEach(function (e) { if (e.classList.contains('is-tight')) e.classList.remove('is-tight'); });
+      var y = w.scrollY, W = r.clientWidth, H = w.innerHeight, wide = w.matchMedia('(min-width: 1024px)').matches, top = box(root).top + y; m.wide = wide; m.side = w.innerWidth >= 768; m.on = on(); m.H = H; m.W = W;
+      if (!m.on) { m.start = box(fl).top + y; m.len = 1; reset(); mark.style.top = Math.max(0, m.start - top) + 'px'; return; }
+      var c = box(wide ? root : fl), s = box(wide ? q('.flow-pin', root) : stick), g = box(stage), k = box(cam), z = wide ? box(q('.scene', root)) : null, keys = box(tabs).bottom, nav = parseFloat(getComputedStyle(r).getPropertyValue('--nav-h')) || 72;
+      lw = lab.map(function (e) { return e.offsetWidth; });
+      m.start = c.top + y; m.len = Math.max(1, c.height - s.height); m.end = m.start + m.len; F.paper = wide ? m.start + m.len * 0.15 : 0;
+      m.x = k.left - g.left + k.width / 2; m.y = k.top - g.top + k.height / 2; m.K1 = k.height / 136; m.w0 = k.width;
+      var t0 = wide ? nav + 6 : keys - g.top + 8, b0 = H - (wide ? 12 : m.side ? 16 : 94);
       m.K0 = Math.min((b0 - t0) / 181, W * (wide ? 0.6 : 0.9) / 100); m.cx = wide ? W * 0.53 : W * 0.475; m.cyo = b0 - 58 * m.K0; m.cyc = (t0 + b0) / 2;
+      if (wide) { m.ox = z.left - g.left + 0.425 * z.width; m.oy = z.top - g.top + 0.035 * z.height; m.os = 0.52 * z.width; }
+      drawn = -1; mark.style.top = m.end - top + 84 + 'px';
+      f.forEach(function (i) { i.style.width = k.width + 'px'; i.style.height = k.height + 'px'; });
       // the names stay inside the window: one that would run out of it goes without its note (tablets) and moves in (the ground level on phones)
-      lab.forEach(function (e) { e.classList.remove('is-tight'); }); lw = lab.map(function (e) { return e.offsetWidth; });
-      lab.forEach(function (e, i) { if (m.cx + (0.362 * 136 * R + (i ? 4 : 30)) * m.K0 + lw[i] > W - 14) { e.classList.add('is-tight'); lw[i] = e.offsetWidth; } });
-      if (wide) { var z = box(q('.scene', root)); m.ox = z.left - g.left + 0.425 * z.width; m.oy = z.top - g.top + 0.035 * z.height; m.os = 0.52 * z.width; }
-      drawn = -1;
+      var long = lab.filter(function (e, i) { return m.cx + (0.362 * 136 * R + (i ? 4 : 30)) * m.K0 + lw[i] > W - 14; });
+      if (long.length) { long.forEach(function (e) { e.classList.add('is-tight'); }); lw = lab.map(function (e) { return e.offsetWidth; }); }
     };
     function reset() { [text, facts, note, shade, head, sub, tabs].concat(rest).forEach(function (e) { if (e) { e.style.opacity = e.style.visibility = e.style.transform = ''; e.__o = undefined; } }); show(paper, 0); stage.style.display = 'none'; fl.classList.add('is-live', 'is-in'); fl.style.pointerEvents = ''; }
     o.fetch = function () {
@@ -110,8 +113,9 @@
     var stick = q('.bk-stick', col), book = q('.bk-book', col), stage = q('.bk-stage', col), leaves = qa('.bk-leaf', col), f = qa('.fs-f', col), bar = q('.bk-bar', col), top = q('.bk-top', col), count = q('.bk-n', col), prev = q('.bk-prev', col), next = q('.bk-next', col), o = { p: 0, cur: -1, kind: 'book' }, m = {}, extra = 0, aim = 0, turn = -1, asked = false, N = leaves.length;
     if (!stick || !book || !stage) return null;
     o.measure = function () {
-      var y = w.scrollY, H = w.innerHeight; m.on = on(); m.H = H; m.start = box(col).top + y; m.len = Math.max(1, box(col).height - box(stick).height); book.style.transform = 'none';
-      var g = box(stage), b = book.offsetWidth, h = book.offsetHeight, k = box(book); m.pw = b / 2; m.x = k.left + k.width / 2 - g.left; m.y = k.top + k.height / 2 - g.top; m.W = g.width;
+      stage.style.display = ''; book.style.transform = 'none';
+      var y = w.scrollY, H = w.innerHeight, c = box(col), s = box(stick), g = box(stage), b = book.offsetWidth, h = book.offsetHeight, k = box(book); m.on = on(); m.H = H; m.start = c.top + y; m.len = Math.max(1, c.height - s.height);
+      m.pw = b / 2; m.x = k.left + k.width / 2 - g.left; m.y = k.top + k.height / 2 - g.top; m.W = g.width;
       m.big = w.innerWidth < 768 ? (H < 720 ? 1.3 : 1.42) : 1.06; m.K = Math.min((g.height - 20) / 176, g.width / 104, h * m.big / 104); m.K2 = m.pw * m.big / 100; m.w0 = 136 * m.K * R; f.forEach(function (i) { i.style.width = m.w0 + 'px'; i.style.height = 136 * m.K + 'px'; });
       if (!m.on) { stage.style.display = 'none'; show(book, 1); show(bar, 1); show(top, 1); m.big = 1; }
       turn = -1;
@@ -154,8 +158,9 @@
   function wake() { if (!raf) raf = requestAnimationFrame(tick); }
   function layout() { dirty = false; [A, B].forEach(function (o) { if (o) { o.measure(); o.cur = -1; } }); if (w.__svHead) w.__svHead(); wake(); }
   var size = [0, 0], rt = 0;
+  function seen() { size = [w.innerWidth, w.innerHeight]; }
   function resized() {
-    var W = w.innerWidth, H = w.innerHeight; if (W === size[0] && Math.abs(H - size[1]) < 130) return;                 // a phone's address bar comes and goes: not a new layout
+    if (!size[0]) return; var W = w.innerWidth, H = w.innerHeight; if (W === size[0] && Math.abs(H - size[1]) < 130) return;                 // a phone's address bar comes and goes: not a new layout
     size = [W, H]; clearTimeout(rt); rt = setTimeout(function () { F.check(); if (!dirty) layout(); }, 80);
   }
   function calm() { idle = true; if (A) { A.fetch(); A.live(); } setTimeout(function () { layout(); }, 60); }
@@ -164,14 +169,16 @@
   var F = w.__svFlow = {
     paper: 0,
     /** True when the tall layout suits this window and this visitor. */
-    check: function () { var H = w.innerHeight, ok = !w.matchMedia('(prefers-reduced-motion: reduce)').matches && H >= 540 && H <= 1900 && w.innerWidth >= 320 && w.innerHeight * 2.6 > w.innerWidth; r.classList.toggle('flow-on', ok); return ok; },
+    // (asked as media queries: reading the window's size while the page is being built would make the browser lay it out twice)
+    check: function () { var M = function (x) { return w.matchMedia(x).matches; }, ok = !M('(prefers-reduced-motion: reduce)') && M('(min-height: 540px) and (max-height: 1900px) and (min-width: 320px) and (max-aspect-ratio: 26/10)'); r.classList.toggle('flow-on', ok); return ok; },
     mount: function () {
-      var a = q('#flow'), b = q('.bk-col'); if (!a) return;
+      var a = q('#flow'), b = q('.bk-col'), early = d.readyState === 'loading'; if (!a) return;
       if (A && A.root === a) { if (idle || w.scrollY > 40) A.live(); layout(); return; }                  // the app has just started: it writes the class names of its templates again, so put ours back before the next picture
-      F.unmount(); F.check(); size = [w.innerWidth, w.innerHeight];
-      A = floors(a); if (A) A.root = a; B = b ? booklet(b) : null; if (w.scrollY > 40) layout(); else dirty = true;                       // at the top nothing of it shows yet: it is measured in the first quiet moment or at the first scroll, not while the page is being painted
+      F.unmount(); F.check(); if (!early) seen();
+      // at the top nothing of it shows yet: it is measured in the first quiet moment or at the first scroll, not while the page is being built and painted
+      A = floors(a); if (A) A.root = a; B = b ? booklet(b) : null; if (!early && w.scrollY > 40) layout(); else dirty = true;
       w.addEventListener('scroll', wake, { passive: true }); w.addEventListener('resize', resized);
-      if (d.readyState === 'complete') rest(); else w.addEventListener('load', rest, { once: true }); if (d.fonts && d.fonts.ready) d.fonts.ready.then(function () { if (!dirty) layout(); });
+      if (d.readyState === 'complete') rest(); else w.addEventListener('load', function () { seen(); F.check(); rest(); }, { once: true }); if (d.fonts && d.fonts.ready) d.fonts.ready.then(function () { if (!dirty) layout(); });
     },
     unmount: function () { [A, B].forEach(function (o) { if (o) o.off(); }); A = B = null; w.removeEventListener('scroll', wake); w.removeEventListener('resize', resized); r.classList.remove('flow-day'); },
     /** Where to scroll so that this element of the floors section is in view, or null when the element is not held by the flow. */
